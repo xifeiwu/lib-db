@@ -24,7 +24,7 @@ export class Asset<T extends Model<T>> extends Model<T> {
   @Is('shouldBetween0And100', shouldBetween0And100)
   @Column({
     field: 'level',
-    type: DataTypes.TINYINT.UNSIGNED,
+    type: DataTypes.TINYINT,
     defaultValue: 0,
     comment: 'asset quality',
   })
@@ -43,7 +43,7 @@ export class Asset<T extends Model<T>> extends Model<T> {
   public lastAccessDate: Date;
   @Column({
     field: 'access_count',
-    type: DataTypes.INTEGER.UNSIGNED,
+    type: DataTypes.INTEGER,
     defaultValue: 0,
   })
   public accessCount: number;
@@ -52,7 +52,6 @@ export class Asset<T extends Model<T>> extends Model<T> {
     /** 8Byte */
     type: DataTypes.BIGINT.UNSIGNED,
     allowNull: false,
-    defaultValue: 0,
   })
   public size: number;
   @Column({
