@@ -1,19 +1,7 @@
 import {DataTypes} from 'sequelize';
-import {Column, CreatedAt, Is, Model, UpdatedAt} from 'sequelize-typescript';
+import {Column, CreatedAt, Is, Model, Unique, UpdatedAt} from 'sequelize-typescript';
 import {shouldBetween0And100} from '../service';
 
-// export interface AssetsProps {
-//   id: string;
-//   sha1: string;
-//   level: number;
-//   createDate: Date;
-//   modifyDate: Date;
-//   isDeleted: boolean;
-//   size: number;
-//   relativePath: string;
-//   createAt: Date;
-//   updatedAt: Date;
-// }
 export class Assets<T extends Model<T>> extends Model<T> {
   @Column({
     type: 'char(27)',
@@ -70,17 +58,20 @@ export class Assets<T extends Model<T>> extends Model<T> {
     field: 'relative_path',
     allowNull: false,
     type: DataTypes.STRING,
+    unique: true,
   })
   public relativePath: string;
   @Column({
     field: 'change_date',
     type: DataTypes.DATE(3),
+    comment: 'record unix ctime, with accuracy to second',
     allowNull: false,
   })
   public changeDate: Date;
   @Column({
     field: 'modify_date',
     type: DataTypes.DATE(3),
+    comment: 'record unix mtime, with accuracy to second',
     allowNull: false,
   })
   public modifyDate: Date;
