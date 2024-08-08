@@ -63,14 +63,14 @@ export class Asset<T extends Model<T>> extends Model<T> {
   @Column({
     field: 'change_date',
     type: DataTypes.DATE(3),
-    comment: 'record unix ctime, with accuracy to second',
+    comment: 'unix ctime, with accuracy to integet part of millisecond',
     allowNull: false,
   })
   public changeDate: Date;
   @Column({
     field: 'modify_date',
     type: DataTypes.DATE(3),
-    comment: 'record unix mtime, with accuracy to second',
+    comment: 'unix mtime, with accuracy to integet part of millisecond',
     allowNull: false,
   })
   public modifyDate: Date;
