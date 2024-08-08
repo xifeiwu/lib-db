@@ -7,4 +7,6 @@ export {
   logColorful,
   getFileInfoList,
   hashStream,
+  FileInfoTreeItem,
+  getFileInfoTree,
 } from '../../lib/node';

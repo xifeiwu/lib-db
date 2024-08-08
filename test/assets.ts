@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {Table} from 'sequelize-typescript';
-import {Assets as AssetsBase} from '../assets/assets.model';
+import {Assets as AssetsBase} from '../asset/asset.model';
 import {getInstance} from '../service';
 import {forceSync} from '../service/utils';
 import {getFileInfoList, logColorful, hashStream} from '../service/external';
