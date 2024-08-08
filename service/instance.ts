@@ -1,14 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import {
-  MysqlConfig,
-  getDbConfig,
-  isString,
-  logColorful,
-  toCamelCase,
-} from './external';
+import {MysqlConfig, getDbConfig, isString, logColorful, toCamelCase} from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
-// import {dirSrc} from '@src/service/config';
 
 /** config for mysql */
 export type MysqlDbSource = 'local_explorer_explore';
@@ -90,6 +83,8 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
  * 1. first param is filename without .ts suffix, second param is variable name exported
  * 2. It's purpose it to find Sequelize Model from all exported variables of the file, it will stop lookup one found one
  * 3. If not export matched, will throw Error: No default export defined for file "palyer.model" or export does not satisfy filename
+ *
+ * NOTICE: For modelDir, only file ends with `*.model.ts` are treated as Model.
  */
 export async function getInstance(
   sequelizeOptions?: SequelizeOptions,
@@ -105,6 +100,9 @@ export async function getInstance(
     if (fs.existsSync(modelDir)) {
       if (models.some(it => !isString(it))) {
         throw new Error(`In param models array, path string can not exist together with ModelCtor`);
+      }
+      if (modelDir.endsWith('/')) {
+        modelDir = modelDir.substring(-1);
       }
       (models as string[]).push(`${modelDir}/**/*.model.ts`);
     }
