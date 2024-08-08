@@ -2,7 +2,10 @@ import {DataTypes} from 'sequelize';
 import {Column, CreatedAt, Is, Model, Unique, UpdatedAt} from 'sequelize-typescript';
 import {shouldBetween0And100} from '../service';
 
-export class Assets<T extends Model<T>> extends Model<T> {
+/**
+ * This is just a Base Model to make sure it's extensible for different kinds of case
+ */
+export class Asset<T extends Model<T>> extends Model<T> {
   @Column({
     type: 'char(27)',
     field: 'id',

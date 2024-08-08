@@ -20,17 +20,20 @@ export class Tag extends Model<Tag> {
   @Column({
     type: DataType.TEXT,
     field: 'comment',
+    comment: 'description for this tag'
   })
   public comment: string;
   @ForeignKey(() => Tag)
   @Column({
     field: 'p_id',
     type: DataType.INTEGER,
+    comment: 'id of parent tag'
   })
   public pid: number;
   @Column({
     type: DataType.SMALLINT,
     field: 'order',
+    comment: 'what the position of this tag should be in tag list'
   })
   public order: string;
 

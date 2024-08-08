@@ -1,18 +1,18 @@
 import fs from 'fs';
 import path from 'path';
 import {Table} from 'sequelize-typescript';
-import {Assets as AssetsBase} from '../asset/asset.model';
+import {Asset as AssetsBase} from '../asset/asset.model';
 import {getInstance} from '../service';
 import {forceSync} from '../service/utils';
 import {getFileInfoList, logColorful, hashStream} from '../service/external';
 
 @Table({
-  tableName: 'assets',
+  tableName: 'asset',
 })
-class Assets extends AssetsBase<Assets> {}
+class Asset extends AssetsBase<Asset> {}
 
 export async function reCreateTable() {
-  const sequelize = await getInstance({models: [Assets]}, {dbSource: 'local_explorer_explore'});
+  const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
   await forceSync(sequelize);
   await sequelize.close();
 }
@@ -28,11 +28,11 @@ export async function insertAssets() {
       return !fileName.startsWith('.');
     },
   });
-  const duplicateFile: string[][] = [];
-  const assetsInfoList: Partial<Assets>[] = [];
-  const assetsInfoMap: {
-    [key: string]: Partial<Assets>;
+  const assetInfoMap: {
+    [key: string]: Partial<Asset>;
   } = {};
+  const duplicateFile: string[][] = [];
+  const assetInfoList: Partial<Asset>[] = [];
   for (const fileInfo of fileInfoList) {
     const {
       children,
@@ -50,7 +50,7 @@ export async function insertAssets() {
     const fullPath = path.resolve(rootDir, relativePath);
     const sha1 = await hashStream(fs.createReadStream(fullPath), {algorithm: 'sha1', encode: 'base64url'});
     const shortId = sha1.substring(0, 6);
-    const assetsInfo: Partial<Assets> = {
+    const assetInfo: Partial<Asset> = {
       id: sha1,
       shortId,
       size,
@@ -59,17 +59,17 @@ export async function insertAssets() {
       modifyDate: mtime,
     };
     /** Avoid insert file info with same sha1 */
-    if (assetsInfoMap[sha1]) {
-      duplicateFile.push([sha1, relativePath, assetsInfoMap[sha1].relativePath]);
+    if (assetInfoMap[sha1]) {
+      duplicateFile.push([sha1, relativePath, assetInfoMap[sha1].relativePath]);
       continue;
     }
-    assetsInfoMap[sha1] = assetsInfo;
-    assetsInfoList.push(assetsInfo);
-    // const record = await Assets.create(assetsInfo);
+    assetInfoMap[sha1] = assetInfo;
+    assetInfoList.push(assetInfo);
+    // const record = await Asset.create(assetInfo);
   }
-  const sequelize = await getInstance({models: [Assets]}, {dbSource: 'local_explorer_explore'});
+  const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
   await forceSync(sequelize);
-  await Assets.bulkCreate(assetsInfoList);
+  await Asset.bulkCreate(assetInfoList);
   await sequelize.close();
-  logColorful({}, assetsInfoList);
+  logColorful({}, assetInfoList);
 }

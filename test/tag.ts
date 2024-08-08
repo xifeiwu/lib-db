@@ -74,6 +74,43 @@ export async function getTagTree() {
   await sequelize.close();
 }
 
+// Related sql command:
+/**
+SELECT
+	`Tag`.*,
+	`childTags`.`id` AS `childTags.id`,
+	`childTags`.`name` AS `childTags.name`,
+	`childTags`.`order` AS `childTags.order`,
+	`childTags`.`comment` AS `childTags.comment`,
+	`childTags`.`p_id` AS `childTags.pid`,
+	`childTags`.`createdAt` AS `childTags.createdAt`,
+	`childTags`.`updatedAt` AS `childTags.updatedAt`,
+	`parentTag`.`id` AS `parentTag.id`,
+	`parentTag`.`name` AS `parentTag.name`,
+	`parentTag`.`order` AS `parentTag.order`,
+	`parentTag`.`comment` AS `parentTag.comment`,
+	`parentTag`.`p_id` AS `parentTag.pid`,
+	`parentTag`.`createdAt` AS `parentTag.createdAt`,
+	`parentTag`.`updatedAt` AS `parentTag.updatedAt` 
+FROM
+	(
+	SELECT
+		`Tag`.`id`,
+		`Tag`.`name`,
+		`Tag`.`order`,
+		`Tag`.`comment`,
+		`Tag`.`p_id` AS `pid`,
+		`Tag`.`createdAt`,
+		`Tag`.`updatedAt` 
+	FROM
+		`tag` AS `Tag` 
+	WHERE
+		`Tag`.`name` = 'node' 
+		LIMIT 1 
+	) AS `Tag`
+	LEFT OUTER JOIN `tag` AS `childTags` ON `Tag`.`id` = `childTags`.`p_id`
+	LEFT OUTER JOIN `tag` AS `parentTag` ON `Tag`.`pid` = `parentTag`.`id`;
+ */
 export async function getTreeByName() {
   const sequelize = await getCurrentInstance();
   const tag = await Tag.findOne({
