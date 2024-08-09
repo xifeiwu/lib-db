@@ -25,8 +25,8 @@ export async function insertData() {
   const codeDir = path.resolve(process.env.HOME, 'code');
   const fileTree = getFileInfoTree(codeDir, {
     maxDepth: 2,
-    fileFilter({fileName}) {
-      return !fileName.startsWith('.');
+    fileFilter({basename}) {
+      return !basename.startsWith('.');
     },
   });
   console.log(fileTree);

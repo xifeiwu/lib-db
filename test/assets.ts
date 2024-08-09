@@ -21,11 +21,11 @@ const maxSize = 1024 * 1024 * 50;
 export async function insertAssets() {
   const rootDir = path.resolve(process.env.HOME, 'Downloads');
   const fileInfoList = getFileInfoList(rootDir, {
-    dirFilter({fileName, relativePath}) {
-      return !fileName.startsWith('.');
+    dirFilter({basename, relativePath}) {
+      return !basename.startsWith('.');
     },
-    fileFilter({fileName, relativePath}) {
-      return !fileName.startsWith('.');
+    fileFilter({basename, relativePath}) {
+      return !basename.startsWith('.');
     },
   });
   const assetInfoMap: {

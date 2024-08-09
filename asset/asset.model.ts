@@ -14,7 +14,7 @@ export class Asset<T extends Model<T>> extends Model<T> {
   })
   public id: string;
   @Column({
-    type: 'char(6)',
+    type: 'char(8)',
     field: 'short_id',
     allowNull: false,
     unique: true,
