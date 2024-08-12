@@ -44,13 +44,14 @@ function appendSqliteDbOptions(dbSource: SqliteDbSource, options?: SequelizeOpti
   if (dialect && dialect !== 'sqlite') {
     throw new Error(`Can get mysql instance only, the dialect passed is ${dialect}`);
   }
-  if (!sqliteDbList.includes(dbSource)) {
-    throw new Error(`No in sqliteDbList: ${dbSource}`);
-  }
+  /** Shouldn't check existence when getting configuration */
+  // if (!sqliteDbList.includes(dbSource)) {
+  //   throw new Error(`No in sqliteDbList: ${dbSource}`);
+  // }
   const finalStorage = path.resolve(defaultSqliteDbDir, dbSource);
-  if (!fs.existsSync(finalStorage)) {
-    fs.writeFileSync(finalStorage, Buffer.alloc(0));
-  }
+  // if (!fs.existsSync(finalStorage)) {
+  //   fs.writeFileSync(finalStorage, Buffer.alloc(0));
+  // }
   options = {
     ...options,
     ...{
@@ -86,7 +87,7 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
  *
  * NOTICE: For modelDir, only file ends with `*.model.ts` are treated as Model.
  */
-export async function getSequelizeOptions(
+export function getSequelizeOptions(
   options?: SequelizeOptions,
   customize?: {dbSource?: DbSource; modelDir?: string}
 ) {
@@ -115,11 +116,11 @@ export async function getSequelizeOptions(
   };
 }
 
-export async function getInstance(
+export function getInstance(
   options?: SequelizeOptions,
   customize?: {dbSource?: DbSource; modelDir?: string}
 ) {
-  const sequelizeOptions = await getSequelizeOptions(options, customize);
+  const sequelizeOptions = getSequelizeOptions(options, customize);
   const sequelize = new Sequelize(sequelizeOptions);
   return sequelize;
 }
