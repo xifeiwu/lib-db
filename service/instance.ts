@@ -86,12 +86,13 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
  *
  * NOTICE: For modelDir, only file ends with `*.model.ts` are treated as Model.
  */
-export async function getInstance(
-  sequelizeOptions?: SequelizeOptions,
-  customOptions?: {dbSource?: DbSource; modelDir?: string}
+export async function getSequelizeOptions(
+  options?: SequelizeOptions,
+  customize?: {dbSource?: DbSource; modelDir?: string}
 ) {
-  sequelizeOptions = sequelizeOptions ?? {};
-  let {dbSource, modelDir} = customOptions ?? {};
+  // options = options ?? {};
+  let sequelizeOptions = {...(options ?? {})};
+  let {dbSource, modelDir} = customize ?? {};
   if (dbSource) {
     sequelizeOptions = appendDbOptions(dbSource, sequelizeOptions);
   }
@@ -108,6 +109,17 @@ export async function getInstance(
     }
     sequelizeOptions.models = models;
   }
+  return {
+    modelMatch: defaultModelMatch,
+    ...sequelizeOptions,
+  };
+}
+
+export async function getInstance(
+  options?: SequelizeOptions,
+  customize?: {dbSource?: DbSource; modelDir?: string}
+) {
+  const sequelizeOptions = getSequelizeOptions(options, customize);
   const sequelize = new Sequelize({
     modelMatch: defaultModelMatch,
     ...sequelizeOptions,
