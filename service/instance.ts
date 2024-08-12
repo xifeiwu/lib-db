@@ -119,10 +119,7 @@ export async function getInstance(
   options?: SequelizeOptions,
   customize?: {dbSource?: DbSource; modelDir?: string}
 ) {
-  const sequelizeOptions = getSequelizeOptions(options, customize);
-  const sequelize = new Sequelize({
-    modelMatch: defaultModelMatch,
-    ...sequelizeOptions,
-  });
+  const sequelizeOptions = await getSequelizeOptions(options, customize);
+  const sequelize = new Sequelize(sequelizeOptions);
   return sequelize;
 }
