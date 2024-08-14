@@ -18,7 +18,7 @@ export class Asset<T extends Model<T>> extends Model<T> {
     field: 'short_id',
     allowNull: false,
     unique: true,
-    comment: 'first 6 char of id',
+    comment: 'first 8 char of id',
   })
   public shortId: string;
   @Is('shouldBetween0And100', shouldBetween0And100)
@@ -36,6 +36,13 @@ export class Asset<T extends Model<T>> extends Model<T> {
     comment: 'is asset deleted',
   })
   public isDeleted: boolean;
+  @Column({
+    type: 'varchar(16)',
+    field: 'extname',
+    allowNull: false,
+    comment: 'file extname',
+  })
+  public extname: string;
   @Column({
     field: 'access_date',
     type: DataTypes.DATE(3),
