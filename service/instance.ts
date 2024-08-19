@@ -48,7 +48,7 @@ function appendSqliteDbOptions(dbSource: SqliteDbSource, options?: SequelizeOpti
   // if (!sqliteDbList.includes(dbSource)) {
   //   throw new Error(`No in sqliteDbList: ${dbSource}`);
   // }
-  const finalStorage = path.resolve(defaultSqliteDbDir, dbSource, '.sqlite');
+  const finalStorage = path.resolve(defaultSqliteDbDir, dbSource);
   // if (!fs.existsSync(finalStorage)) {
   //   fs.writeFileSync(finalStorage, Buffer.alloc(0));
   // }
