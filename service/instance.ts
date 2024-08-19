@@ -13,8 +13,9 @@ const mysqlDbConfig: {
 
 /** config for sqlite */
 export const defaultSqliteDbDir = path.resolve(process.env.HOME, 'sqlite-db');
-export type SqliteDbSource = 'explore';
-const sqliteDbList: SqliteDbSource[] = ['explore'];
+type SqliteDbName = 'explore';
+export type SqliteDbSource = `${SqliteDbName}.sqlite`;
+const sqliteDbList: SqliteDbSource[] = ['explore.sqlite'];
 
 export type DbSource = MysqlDbSource | SqliteDbSource;
 
