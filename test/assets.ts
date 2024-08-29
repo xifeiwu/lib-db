@@ -5,6 +5,7 @@ import {Asset as AssetsBase} from '../asset/asset.model';
 import {getInstance} from '../service';
 import {forceSync} from '../service/utils';
 import {getFileInfoList, logColorful, hashStream} from '../service/external';
+import assert from 'assert';
 
 @Table({
   tableName: 'asset',
@@ -21,10 +22,10 @@ const maxSize = 1024 * 1024 * 50;
 export async function insertAssets() {
   const rootDir = path.resolve(process.env.HOME, 'Downloads');
   const fileInfoList = getFileInfoList(rootDir, {
-    dirFilter({basename, relativePath}) {
+    dirFilter({basename}) {
       return !basename.startsWith('.');
     },
-    fileFilter({basename, relativePath}) {
+    fileFilter({basename}) {
       return !basename.startsWith('.');
     },
   });
@@ -72,4 +73,15 @@ export async function insertAssets() {
   await Asset.bulkCreate(assetInfoList);
   await sequelize.close();
   logColorful({}, assetInfoList);
+}
+
+export async function findAsset() {
+  const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
+  const asset = await Asset.findOne({
+    raw: true,
+  });
+  assert(asset.modifyDate instanceof Date);
+  /** Date will be converted to string during stringify */
+  console.log(asset);
+  await sequelize.close();
 }

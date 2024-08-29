@@ -2,9 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {MysqlConfig, getDbConfig, isString, logColorful, toCamelCase} from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
-
-/** config for mysql */
-export type MysqlDbSource = 'local_explorer_explore';
+import {DbSource, MysqlDbSource, SequelizeCustomizedConfig, SqliteDbSource} from './types';
 const mysqlDbConfig: {
   [key in MysqlDbSource]: MysqlConfig;
 } = {
@@ -13,11 +11,6 @@ const mysqlDbConfig: {
 
 /** config for sqlite */
 export const defaultSqliteDbDir = path.resolve(process.env.HOME, 'sqlite-db');
-type SqliteDbName = 'explore';
-export type SqliteDbSource = `${SqliteDbName}.sqlite`;
-const sqliteDbList: SqliteDbSource[] = ['explore.sqlite'];
-
-export type DbSource = MysqlDbSource | SqliteDbSource;
 
 function appendMysqlDbOptions(dbSource: MysqlDbSource, options?: SequelizeOptions) {
   options = options ?? {};
@@ -90,7 +83,7 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
  */
 export function getSequelizeOptions(
   options?: SequelizeOptions,
-  customize?: {dbSource?: DbSource; modelDir?: string}
+  customize?: SequelizeCustomizedConfig
 ) {
   // options = options ?? {};
   let sequelizeOptions = {...(options ?? {})};
