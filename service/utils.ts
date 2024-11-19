@@ -1,4 +1,12 @@
-import {Sequelize, SequelizeOptions} from 'sequelize-typescript';
+import {
+  Attributes,
+  CreationAttributes,
+  InferAttributes,
+  ModelAttributes,
+  ModelStatic,
+  WhereOptions,
+} from 'sequelize';
+import {Sequelize, SequelizeOptions, Model} from 'sequelize-typescript';
 
 const disableForeignKeyCheckCmd: Partial<{
   [dialect in SequelizeOptions['dialect']]: string;
@@ -23,4 +31,19 @@ export async function forceSync(sequelize: Sequelize) {
   await sequelize.sync({force: true});
   const enabldCmd = enableForeignKeyCheckCmd[dialect];
   enabldCmd && (await sequelize.query(enabldCmd));
+}
+//
+export async function createOrUpdate<M extends Model = any>(
+  TheModel: ModelStatic<M>,
+  value: Partial<InferAttributes<M>>,
+  where: WhereOptions<Partial<InferAttributes<M>>>
+) {
+  const item = await TheModel.findOne({
+    where,
+  });
+  if (item) {
+    await item.update(value);
+  } else {
+    await TheModel.create(value as CreationAttributes<M>);
+  }
 }
