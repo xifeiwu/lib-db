@@ -1,6 +1,6 @@
 import {DataTypes} from 'sequelize';
 import {Column, CreatedAt, Is, Model, Unique, UpdatedAt} from 'sequelize-typescript';
-import {shouldBetween0And100} from '../service';
+import {shouldBetween0And100} from '../../service';
 
 /**
  * This is just a Base Model to make sure it's extensible for different kinds of case
@@ -39,7 +39,7 @@ export class Asset<T extends Model<T>> extends Model<T> {
   @Column({
     type: 'varchar(16)',
     field: 'extname',
-    allowNull: false,
+    // allowNull: true,
     comment: 'file extname',
   })
   public extname: string;

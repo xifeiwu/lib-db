@@ -76,7 +76,7 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
  * Get db instance by customized dbSource and models
  * Some summary about modelMatch:
  * 1. first param is filename without .ts suffix, second param is variable name exported
- * 2. It's purpose it to find Sequelize Model from all exported variables of the file, it will stop lookup one found one
+ * 2. It's purpose is to find Sequelize Model from all exported variables of the file, it will stop lookup one found one
  * 3. If not export matched, will throw Error: No default export defined for file "palyer.model" or export does not satisfy filename
  *
  * NOTICE: For modelDir, only file ends with `*.model.ts` are treated as Model.

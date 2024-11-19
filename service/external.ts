@@ -1,4 +1,4 @@
-export {toCamelCase, isString} from '../../lib/fe/common';
+export {toCamelCase, isString} from '../../fe/common';
 export {
   getDbConfig,
   getFileList,
@@ -9,4 +9,4 @@ export {
   hashStream,
   FileInfoTreeItem,
   getFileInfoTree,
-} from '../../lib/node';
+} from '../../node';

@@ -2,9 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import {Table} from 'sequelize-typescript';
 import {Asset as AssetsBase} from '../asset/asset.model';
-import {getInstance} from '../service';
-import {forceSync} from '../service/utils';
-import {getFileInfoList, logColorful, hashStream} from '../service/external';
+import {getInstance, forceSync} from '../../service';
+import {getFileInfoList, logColorful, hashStream} from '../../service/external';
 import assert from 'assert';
 
 @Table({
@@ -49,6 +48,7 @@ export async function insertAssets() {
       continue;
     }
     const fullPath = path.resolve(rootDir, relativePath);
+    const extname = path.extname(fullPath);
     const sha1 = await hashStream(fs.createReadStream(fullPath), {algorithm: 'sha1', encode: 'base64url'});
     const shortId = sha1.substring(0, 6);
     const assetInfo: Partial<Asset> = {
@@ -56,6 +56,7 @@ export async function insertAssets() {
       shortId,
       size,
       relativePath,
+      extname,
       changeDate: ctime,
       modifyDate: mtime,
     };

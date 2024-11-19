@@ -1,6 +1,6 @@
 import path from 'path';
-import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../service/external';
-import {forceSync, getInstance} from '../service';
+import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../../service/external';
+import {forceSync, getInstance} from '../../service';
 import {Tag} from '../tag/tag.model';
 
 async function getCurrentInstance() {
