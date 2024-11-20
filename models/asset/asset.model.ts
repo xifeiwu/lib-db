@@ -1,10 +1,14 @@
 import {DataTypes} from 'sequelize';
-import {Column, CreatedAt, Is, Model, Unique, UpdatedAt} from 'sequelize-typescript';
+import {Column, CreatedAt, Is, Model, Table, Unique, UpdatedAt} from 'sequelize-typescript';
 import {shouldBetween0And100} from '../../service';
 
 /**
  * This is just a Base Model to make sure it's extensible for different kinds of case
  */
+@Table({
+  tableName: 'asset',
+  // timestamps: true,
+})
 export class Asset<T extends Model<T>> extends Model<T> {
   @Column({
     type: 'char(27)',
