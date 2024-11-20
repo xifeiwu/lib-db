@@ -1,8 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import {MysqlConfig, getDbConfig, isString, logColorful, toCamelCase} from './external';
+import {MysqlConfig, customDeepMerge, getDbConfig, isString, logColorful, toCamelCase} from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
 import {DbSource, MysqlDbSource, SequelizeCustomizedConfig, SqliteDbSource} from './types';
+import {PROJECT_DIR} from './utils';
 const mysqlDbConfig: {
   [key in MysqlDbSource]: MysqlConfig;
 } = {
@@ -73,6 +74,9 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
   return matched;
 };
 
+function appendModelFileFilter(dirPath: string) {
+  return path.join(dirPath, '**/*.model.ts');
+}
 /**
  * Get db instance by customized dbSource and models
  * Some summary about modelMatch:
@@ -98,7 +102,7 @@ export function getSequelizeOptions(options?: SequelizeOptions, customize?: Sequ
       if (modelDir.endsWith('/')) {
         modelDir = modelDir.substring(-1);
       }
-      (models as string[]).push(`${modelDir}/**/*.model.ts`);
+      (models as string[]).push(appendModelFileFilter(modelDir));
     }
     sequelizeOptions.models = models;
   }
@@ -114,5 +118,15 @@ export function getInstance(
 ) {
   const sequelizeOptions = getSequelizeOptions(options, customize);
   const sequelize = new Sequelize(sequelizeOptions);
+  return sequelize;
+}
+
+export function getInstanceWithDefaultConfig(
+  options?: SequelizeOptions,
+  customize?: {dbSource?: DbSource; modelDir?: string}
+) {
+  const deepMerge = customDeepMerge({mergeArraySolution: 'concat'});
+  options = deepMerge({}, {models: [appendModelFileFilter(path.resolve(PROJECT_DIR, 'models'))]});
+  const sequelize = getInstance(options, customize);
   return sequelize;
 }

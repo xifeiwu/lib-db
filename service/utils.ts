@@ -1,3 +1,4 @@
+import path from 'path';
 import {
   CreationAttributes,
   InferAttributes,
@@ -5,6 +6,8 @@ import {
   WhereOptions,
 } from 'sequelize';
 import {Sequelize, SequelizeOptions, Model} from 'sequelize-typescript';
+
+export const PROJECT_DIR = path.resolve(__dirname, '..');
 
 const disableForeignKeyCheckCmd: Partial<{
   [dialect in SequelizeOptions['dialect']]: string;

@@ -1,4 +1,4 @@
-export {toCamelCase, isString} from '../../fe/common';
+export {toCamelCase, isString, customDeepMerge, deepMerge} from '../../fe/common';
 export {
   getDbConfig,
   getFileList,
