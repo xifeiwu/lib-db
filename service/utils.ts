@@ -1,8 +1,6 @@
 import {
-  Attributes,
   CreationAttributes,
   InferAttributes,
-  ModelAttributes,
   ModelStatic,
   WhereOptions,
 } from 'sequelize';

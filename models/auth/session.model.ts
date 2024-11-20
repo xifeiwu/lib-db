@@ -18,6 +18,21 @@ export class Session extends Model<Session> {
     comment: 'session data in format of string',
   })
   public data: string;
+  public get json(): Record<string, any> | '' {
+    const data = this.getDataValue('data');
+    if (!data) {
+      return '';
+    }
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      return {};
+    }
+  }
+  public set json(value: Record<string, any>[]) {
+    this.setDataValue('data', JSON.stringify(value));
+  }
+
   @Column({
     field: 'expire_date',
     type: DataType.DATE(3),
