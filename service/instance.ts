@@ -7,6 +7,7 @@ const mysqlDbConfig: {
   [key in MysqlDbSource]: MysqlConfig;
 } = {
   local_explorer_explore: getDbConfig({site: 'local', username: 'explorer', database: 'explore'}),
+  local_project_assist: getDbConfig({site: 'local', username: 'project', database: 'assist'}),
 };
 
 /** config for sqlite */
@@ -81,10 +82,7 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
  *
  * NOTICE: For modelDir, only file ends with `*.model.ts` are treated as Model.
  */
-export function getSequelizeOptions(
-  options?: SequelizeOptions,
-  customize?: SequelizeCustomizedConfig
-) {
+export function getSequelizeOptions(options?: SequelizeOptions, customize?: SequelizeCustomizedConfig) {
   // options = options ?? {};
   let sequelizeOptions = {...(options ?? {})};
   let {dbSource, modelDir} = customize ?? {};
