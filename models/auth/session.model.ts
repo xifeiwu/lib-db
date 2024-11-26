@@ -23,10 +23,10 @@ export class Session extends Model<Session> {
     comment: 'session data in format of string',
   })
   public data: string;
-  public get json(): Record<string, any> | '' {
+  public get json(): Record<string, any> {
     const data = this.getDataValue('data');
     if (!data) {
-      return '';
+      return {};
     }
     try {
       return JSON.parse(data);
@@ -37,7 +37,7 @@ export class Session extends Model<Session> {
   /**
    * Should take case of json set, change one propery of json will not trigger propery data value update
    */
-  public set json(value: Record<string, any>[]) {
+  public set json(value: Record<string, any>) {
     this.setDataValue('data', JSON.stringify(value));
   }
 
