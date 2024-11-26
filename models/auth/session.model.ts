@@ -54,4 +54,13 @@ export class Session extends Model<Session> {
     comment: 'expire date of session',
   })
   public expireDate: Date;
+  public toJSON() {
+    const {key, json, refreshCount, expireDate} = this;
+    return {
+      key,
+      data: json,
+      refreshCount,
+      expireDate,
+    };
+  }
 }
