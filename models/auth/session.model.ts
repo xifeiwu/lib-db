@@ -42,12 +42,13 @@ export class Session extends Model<Session> {
   public set json(value: Record<string, any>) {
     this.setDataValue('data', JSON.stringify(value));
   }
-  public async saveSessionInfo(
-    json: Record<string, any>,
+  public async updateData(
+    json?: Record<string, any>,
     options?: {
       maxAge?: number;
     }
   ) {
+    json = json ?? this.json;
     const {maxAge = json._maxAge} = options ?? {};
     const dataToUpdate: Partial<InferAttributes<Session>> = {};
     let expireDate: number;
