@@ -1,11 +1,11 @@
 import path from 'path';
-import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../../service/external';
-import {forceSync, getInstance} from '../../service';
-import {Tag} from '../tag/tag.model';
+import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../service/external';
+import {getInstanceWithDefaultConfig} from '../service';
+import {Tag} from '../models';
+import {syncTableTag} from './tag';
 
-async function getCurrentInstance() {
-  return await getInstance({models: [Tag]}, {dbSource: 'local_explorer_explore'});
-}
+const sequelize = getInstanceWithDefaultConfig({}, {dbSource: 'explore'});
+
 async function insertItem(item: FileInfoTreeItem, pid?: number) {
   const {relativePath, children} = item;
   const tag = await Tag.create({name: relativePath, pid});
@@ -19,17 +19,18 @@ async function insertItem(item: FileInfoTreeItem, pid?: number) {
   return tag;
 }
 
-export async function insertData() {
-  const sequelize = await getCurrentInstance();
-  await forceSync(sequelize);
+export async function reInsertData() {
+  // const sequelize = await getCurrentInstance();
+  // await forceSync(sequelize);
+  await syncTableTag({force: true});
   const codeDir = path.resolve(process.env.HOME, 'code');
   const fileTree = getFileInfoTree(codeDir, {
-    maxDepth: 2,
+    maxDepth: 3,
     fileFilter({basename}) {
       return !basename.startsWith('.');
     },
   });
-  console.log(fileTree);
+  // console.log(fileTree);
   await insertItem(fileTree);
   await sequelize.close();
 }
@@ -41,7 +42,7 @@ interface TagItem {
   children?: TagItem[];
 }
 export async function getTagTree() {
-  const sequelize = await getCurrentInstance();
+  // const sequelize = await getCurrentInstance();
   const tagList = await Tag.findAll();
   const idToItem = tagList.reduce<{[id: number]: TagItem}>((sum, it) => {
     const {id, name, pid} = it;
@@ -112,7 +113,7 @@ FROM
 	LEFT OUTER JOIN `tag` AS `parentTag` ON `Tag`.`pid` = `parentTag`.`id`;
  */
 export async function getTreeByName() {
-  const sequelize = await getCurrentInstance();
+  // const sequelize = await getCurrentInstance();
   const tag = await Tag.findOne({
     where: {
       name: 'node',
@@ -129,11 +130,5 @@ export async function getTreeByName() {
     ],
   });
   console.log(tag.toJSON());
-  await sequelize.close();
-}
-
-export async function reCreateTable() {
-  const sequelize = await getCurrentInstance();
-  await forceSync(sequelize);
   await sequelize.close();
 }
