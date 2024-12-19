@@ -2,7 +2,7 @@ import path from 'path';
 import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../service/external';
 import {getInstanceWithDefaultConfig} from '../service';
 import {Tag} from '../models';
-import {syncTableTag} from './tag';
+import {syncTableTag} from '../operation';
 
 const sequelize = getInstanceWithDefaultConfig({}, {dbSource: 'explore'});
 

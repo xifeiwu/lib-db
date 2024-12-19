@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import {Table} from 'sequelize-typescript';
-import {Asset as AssetsBase} from '../asset/asset.model';
-import {getInstance, forceSync} from '../../service';
-import {getFileInfoList, logColorful, hashStream} from '../../service/external';
+import {Asset as AssetsBase} from '../models';
+import {getInstance, forceSync} from '../service';
+import {getFileInfoList, logColorful, hashStream} from '../service/external';
 import assert from 'assert';
 
 @Table({
