@@ -4,10 +4,10 @@ import {DataTypes, InferAttributes} from 'sequelize';
 import {shouldBetween0And100} from '../../service';
 
 @Table({
-  tableName: 'bookmark_tag',
+  tableName: 'bookmark_tag_value',
   timestamps: true,
 })
-export class BookmarkTag extends Model<BookmarkTag> {
+export class BookmarkTagValue extends Model<BookmarkTagValue> {
   @Column({
     type: 'char(27)',
     field: 'id',
