@@ -8,7 +8,7 @@ import {InferAttributes} from 'sequelize';
 })
 export class Session extends Model<Session> {
   @BeforeUpdate
-  static actionBeforeUpdate(instance) {
+  static actionBeforeUpdate(instance: Session) {
     const {refreshCount} = instance;
     instance.refreshCount = refreshCount + 1;
   }

@@ -14,7 +14,7 @@ export class Asset<T extends Model<T>> extends Model<T> {
     type: 'char(27)',
     field: 'id',
     primaryKey: true,
-    comment: 'sha1 encode with base64url',
+    comment: 'sha1 base64url digest for asset content',
   })
   public id: string;
   @Column({
@@ -25,6 +25,9 @@ export class Asset<T extends Model<T>> extends Model<T> {
     comment: 'first 8 char of id',
   })
   public shortId: string;
+  /**
+   * TODO: rename to quality
+   */
   @Is('shouldBetween0And100', shouldBetween0And100)
   @Column({
     field: 'level',
