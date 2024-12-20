@@ -53,6 +53,10 @@ const allTestCases: Partial<{
     },
   ],
 
+  /**
+   * A variable-length string. M represents the maximum column length in characters. The range of M is 0 to 65,535.
+   * The effective maximum length of a VARCHAR is subject to the maximum row size (65,535 bytes, which is shared among all columns) and the character set used
+   */
   varchar6: [
     {
       value: getRandomBase64String(5),
@@ -77,13 +81,8 @@ const allTestCases: Partial<{
       errorMessage: `Data too long for column 'varchar_1024' at row 1`,
     },
   ],
+  /** A TEXT column with a maximum length of 65,535 (216 − 1) characters. */
   text: [
-    // {
-    //   value: getRandomBase64String(8 * 1024),
-    // },
-    // {
-    //   value: getRandomBase64String(12 * 1024),
-    // },
     {
       value: getRandomBase64String(32 * 1024),
     },
@@ -104,22 +103,6 @@ const allTestCases: Partial<{
       errorMessage: `Data truncated for column 'enum_size' at row 1`,
     },
   ],
-};
-
-const dataTypeCheck: Partial<{
-  [t in keyof DataTypeExploreOnMysql]: ValueTypeChecker;
-}> = {
-  // bit: typeIsBuffer,
-  // bit4: typeIsBuffer,
-  // tinyInt: typeIsNumber,
-  // tinyIntUnsign: typeIsNumber,
-  // boolean: typeIsBoolean,
-  // smallInt: typeIsNumber,
-  // smallIntUnsigned: typeIsNumber,
-  // mediumInt: typeIsNumber,
-  // mediumIntUnsigned: typeIsNumber,
-  // integer: typeIsNumber,
-  // integerUnsigned: typeIsNumber,
 };
 
 async function saveItem(

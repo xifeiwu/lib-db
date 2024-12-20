@@ -1,9 +1,9 @@
 import assert from 'assert';
-import {DataTypeExploreOnMysql} from '../../models';
-import {isBoolean, isNumber, logColorful} from '../../service/external';
-import {getInstanceByShortCut} from '../../service';
-import {syncTableDataTypeExploreOnMysql} from '../../operation/data-type-explore';
-import {isBuffer, TestCaseInfo, ValueTypeChecker} from './service';
+import {DataTypeExploreOnMysql} from '../../../models';
+import {isBoolean, isNumber, logColorful} from '../../../service/external';
+import {getInstanceByShortCut} from '../../../service';
+import {syncTableDataTypeExploreOnMysql} from '../../../operation';
+import {isBuffer, TestCaseInfo, ValueTypeChecker} from '../service';
 
 const allTestCases: Partial<{
   [t in keyof DataTypeExploreOnMysql]: TestCaseInfo[];
@@ -27,6 +27,10 @@ const allTestCases: Partial<{
       typeChecker: isNumber,
     },
   ],
+  /**
+   * A bit-value type. M indicates the number of bits per value, from 1 to 64. The default is 1 if M is omitted.
+   * Type of bit returned from db is Buffer.
+   */
   bit: [
     {
       value: 0,
@@ -132,13 +136,13 @@ const allTestCases: Partial<{
   /* A normal-size integer. The signed range is -2147483648 to 2147483647. The unsigned range is 0 to 4294967295. */
   integer: [
     {
-      value: -2147483648,
+      value: Math.pow(2, 31) * -1,
     },
     {
-      value: 2147483647,
+      value: Math.pow(2, 31) - 1,
     },
     {
-      value: 2147483648,
+      value: Math.pow(2, 32),
       errorMessage: `Out of range value for column 'integer' at row 1`,
     },
     /** 对于小数部分，会四舍五入 */
@@ -157,13 +161,34 @@ const allTestCases: Partial<{
       value: 0,
     },
     {
-      value: 4294967295,
+      value: Math.pow(2, 32) - 1,
     },
     {
-      value: 4294967296,
+      value: Math.pow(2, 32),
       errorMessage: `Out of range value for column 'integer_unsigned' at row 1`,
     },
   ],
+  // bigInt: [
+  //   {
+  //     value: Math.pow(2, 63) * -1,
+  //   },
+  //   {
+  //     value: Math.pow(2, 63) - 1,
+  //   },
+  //   {
+  //     value: Math.pow(2, 63),
+  //     errorMessage: `Out of range value for column 'big_int' at row 1`,
+  //   },
+  // ],
+  // bigIntUnsigned: [
+  //   {
+  //     value: Math.pow(2, 64) - 1,
+  //   },
+  //   {
+  //     value: Math.pow(2, 64),
+  //     errorMessage: `Out of range value for column 'big_int_unsigned' at row 1`,
+  //   },
+  // ],
 };
 
 /**
@@ -184,6 +209,8 @@ const generalDataTypeCheck: Partial<{
   mediumIntUnsigned: isNumber,
   integer: isNumber,
   integerUnsigned: isNumber,
+  // bigInt: isNumber,
+  // bigIntUnsigned: isNumber,
 };
 
 function toNumber(v) {
@@ -209,7 +236,7 @@ async function saveItem(
 }
 
 export async function testNumber() {
-  const sequelize = await getInstanceByShortCut({}, {logging: false});
+  const sequelize = await getInstanceByShortCut({dbSource: 'local_explorer_explore'}, {logging: false});
   await syncTableDataTypeExploreOnMysql({force: true});
   let index = 1;
   for (const [key, cases] of Object.entries(allTestCases)) {

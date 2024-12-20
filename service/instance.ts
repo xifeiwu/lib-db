@@ -135,6 +135,7 @@ export function getSequelizeOptions(options?: SequelizeOptions, shortCut?: Seque
 export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOptionsShortCut) {
   const sequelizeOptions = getSequelizeOptions(options, shortCut);
   const sequelize = new Sequelize(sequelizeOptions);
+  // const {models, options: option1} = sequelize;
   return sequelize;
 }
 

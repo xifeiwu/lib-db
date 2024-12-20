@@ -17,3 +17,7 @@ This module contains commonly used functionality of db, it may used as submodule
 
 1. Depends on lib/node
 1. The host project should set dependencies of this project in it's dependencies
+
+## Sqlite vs Mysql
+
+SQLite does not support 'INTEGER' with UNSIGNED or ZEROFILL. Plain 'INTEGER' will be used instead.
