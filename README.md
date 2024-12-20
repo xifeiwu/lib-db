@@ -1,6 +1,19 @@
 ## Intro
 
+This module contains commonly used functionality of db, it may used as submodule of ths host project.
+
+## Structure
+
+├── README.md
+├── index.ts
+├── models                  Commonly used Models
+├── operation               Frequently used Operation of Models
+├── package.json
+├── service                 Common logic used for db operation, models, operation of models or test
+├── test                    Test againest Model Design or Model Operation Api
+└── tsconfig.json
+
 ## Notice
 
-Depends on lib/node
-The main project should add dependencies of this project
+1. Depends on lib/node
+1. The host project should set dependencies of this project in it's dependencies

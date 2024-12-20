@@ -1,10 +1,9 @@
 import path from 'path';
 import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../service/external';
-import {getInstanceWithDefaultConfig} from '../service';
+import {getInstanceByShortCut} from '../service';
 import {Tag} from '../models';
 import {syncTableTag} from '../operation';
 
-const sequelize = getInstanceWithDefaultConfig({}, {dbSource: 'explore'});
 
 async function insertItem(item: FileInfoTreeItem, pid?: number) {
   const {relativePath, children} = item;
@@ -20,8 +19,7 @@ async function insertItem(item: FileInfoTreeItem, pid?: number) {
 }
 
 export async function reInsertData() {
-  // const sequelize = await getCurrentInstance();
-  // await forceSync(sequelize);
+  const sequelize = await getInstanceByShortCut();
   await syncTableTag({force: true});
   const codeDir = path.resolve(process.env.HOME, 'code');
   const fileTree = getFileInfoTree(codeDir, {
@@ -42,7 +40,7 @@ interface TagItem {
   children?: TagItem[];
 }
 export async function getTagTree() {
-  // const sequelize = await getCurrentInstance();
+  const sequelize = await getInstanceByShortCut();
   const tagList = await Tag.findAll();
   const idToItem = tagList.reduce<{[id: number]: TagItem}>((sum, it) => {
     const {id, name, pid} = it;

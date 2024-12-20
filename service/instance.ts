@@ -83,13 +83,16 @@ function appendDbOptions(dbSource: DbSource, options?: SequelizeOptions) {
   }
 }
 
-const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
-  const matched = (member + '.model').toLowerCase() === toCamelCase(filename).toLowerCase();
-  if (matched) {
-    logColorful({color: 'red'}, `${filename} -> ${member}`);
-  }
-  return matched;
-};
+function getModelMatch(options: SequelizeOptions) {
+  const {dialect} = options;
+  const modelMatch: ModelMatch = (filename: string, member: string) => {
+    const basename = filename.replace(/\.model/, '');
+    const classname = toCamelCase(basename, {includeFirstLetter: true});
+    const classnameWithDbSuffix = `${classname}On${toCamelCase(dialect, {includeFirstLetter: true})}`;
+    return [classname, classnameWithDbSuffix].includes(member);
+  };
+  return modelMatch;
+}
 
 function appendGlobForModelFile(dirPath: string) {
   if (!fs.existsSync(dirPath)) {
@@ -124,7 +127,7 @@ export function getSequelizeOptions(options?: SequelizeOptions, shortCut?: Seque
     sequelizeOptions.models = models;
   }
   return {
-    modelMatch: defaultModelMatch,
+    modelMatch: getModelMatch(sequelizeOptions),
     ...sequelizeOptions,
   };
 }

@@ -1,4 +1,13 @@
-export {toCamelCase, isString, customDeepMerge, deepMerge, isNumber, isBoolean} from '../../fe/common';
+export {
+  toCamelCase,
+  isString,
+  customDeepMerge,
+  deepMerge,
+  isNumber,
+  isBoolean,
+  deepEqual,
+  getRandomBase64String,
+} from '../../fe/common';
 export {
   getDbConfig,
   getFileList,
