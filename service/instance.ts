@@ -1,8 +1,16 @@
 import fs from 'fs';
 import path from 'path';
-import {MysqlConfig, customDeepMerge, getDbConfig, isString, logColorful, toCamelCase} from './external';
+import {
+  MysqlConfig,
+  customDeepMerge,
+  getDbConfig,
+  isString,
+  logColorful,
+  selectOption,
+  toCamelCase,
+} from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
-import {DbSource, MysqlDbSource, SequelizeCustomizedConfig, SqliteDbSource} from './types';
+import {DbSource, MysqlDbSource, SequelizeOptionsShortCut, SqliteDbSource} from './types';
 import {PROJECT_DIR} from './utils';
 const mysqlDbConfig: {
   [key in MysqlDbSource]: MysqlConfig;
@@ -10,6 +18,15 @@ const mysqlDbConfig: {
   local_explorer_explore: getDbConfig({site: 'local', username: 'explorer', database: 'explore'}),
   local_project_assist: getDbConfig({site: 'local', username: 'project', database: 'assist'}),
 };
+const dbSources: {
+  [db in DbSource]: null;
+} = {
+  explore: null,
+  assist: null,
+  local_explorer_explore: null,
+  local_project_assist: null,
+};
+const dbSourceList = Object.keys(dbSources);
 
 /** config for sqlite */
 export const defaultSqliteDbDir = path.resolve(process.env.HOME, 'sqlite-db');
@@ -74,7 +91,10 @@ const defaultModelMatch: ModelMatch = (filename: string, member: string) => {
   return matched;
 };
 
-function appendModelFileFilter(dirPath: string) {
+function appendGlobForModelFile(dirPath: string) {
+  if (!fs.existsSync(dirPath)) {
+    throw new Error(`dir not exist: ${dirPath}`);
+  }
   return path.join(dirPath, '**/*.model.ts');
 }
 /**
@@ -86,23 +106,20 @@ function appendModelFileFilter(dirPath: string) {
  *
  * NOTICE: For modelDir, only file ends with `*.model.ts` are treated as Model.
  */
-export function getSequelizeOptions(options?: SequelizeOptions, customize?: SequelizeCustomizedConfig) {
+export function getSequelizeOptions(options?: SequelizeOptions, shortCut?: SequelizeOptionsShortCut) {
   // options = options ?? {};
   let sequelizeOptions = {...(options ?? {})};
-  let {dbSource, modelDir} = customize ?? {};
+  let {dbSource, modelDir} = shortCut ?? {};
   if (dbSource) {
     sequelizeOptions = appendDbOptions(dbSource, sequelizeOptions);
   }
-  if (modelDir) {
+  if (Array.isArray(modelDir)) {
     const {models = []} = sequelizeOptions;
-    if (fs.existsSync(modelDir)) {
-      if (models.some(it => !isString(it))) {
-        throw new Error(`In param models array, path string can not exist together with ModelCtor`);
-      }
-      if (modelDir.endsWith('/')) {
-        modelDir = modelDir.substring(-1);
-      }
-      (models as string[]).push(appendModelFileFilter(modelDir));
+    if (models.some(it => !isString(it))) {
+      throw new Error(`In param models array, path string can not exist together with ModelCtor`);
+    }
+    for (const dir of modelDir) {
+      (models as string[]).push(appendGlobForModelFile(dir));
     }
     sequelizeOptions.models = models;
   }
@@ -112,21 +129,52 @@ export function getSequelizeOptions(options?: SequelizeOptions, customize?: Sequ
   };
 }
 
-export function getInstance(
-  options?: SequelizeOptions,
-  customize?: {dbSource?: DbSource; modelDir?: string}
-) {
-  const sequelizeOptions = getSequelizeOptions(options, customize);
+export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOptionsShortCut) {
+  const sequelizeOptions = getSequelizeOptions(options, shortCut);
   const sequelize = new Sequelize(sequelizeOptions);
   return sequelize;
 }
 
-export function getInstanceWithDefaultConfig(
-  options?: SequelizeOptions,
-  customize?: {dbSource?: DbSource; modelDir?: string}
-) {
-  const deepMerge = customDeepMerge({mergeArraySolution: 'concat'});
-  options = deepMerge({}, {models: [appendModelFileFilter(path.resolve(PROJECT_DIR, 'models'))]});
-  const sequelize = getInstance(options, customize);
+/**
+ * A more easy to get instance which include most common setting
+ * 1. include all models in models dir
+ * 2. get db info by param dbSource provided.
+ * 3. can also set SequelizeOptions using the second param
+ */
+/**
+ * Async way
+ */
+export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut, options?: SequelizeOptions) {
+  // const deepMerge = customDeepMerge({mergeArraySolution: 'concat'});
+  // options = deepMerge({}, {models: [appendGlobForModelFile()]});
+  let {dbSource, modelDir} = shortCut ?? {};
+  if (!dbSourceList.includes(dbSource)) {
+    const {label} = await selectOption<{label: DbSource}>(
+      dbSourceList.map(it => {
+        return {
+          label: it as DbSource,
+        };
+      }),
+      {
+        tip: 'Please select target db',
+      }
+    );
+    dbSource = label;
+  }
+  return getInstanceWithShortCut({dbSource, modelDir}, options);
+}
+/**
+ * Sync way, shortCut is required.
+ */
+export function getInstanceWithShortCut(shortCut: SequelizeOptionsShortCut, options?: SequelizeOptions) {
+  let {dbSource, modelDir} = shortCut ?? {};
+  if (!Array.isArray(modelDir)) {
+    modelDir = [];
+  }
+  modelDir = [...modelDir, path.resolve(PROJECT_DIR, 'models')];
+  const sequelize = getInstance(options, {
+    dbSource,
+    modelDir,
+  });
   return sequelize;
 }
