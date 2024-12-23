@@ -2,23 +2,26 @@ import fs from 'fs';
 import path from 'path';
 import {Table} from 'sequelize-typescript';
 import {Asset as AssetsBase} from '../models';
-import {getInstance, forceSync} from '../service';
+import {getInstance, forceSync, getInstanceByShortCut} from '../service';
 import {getFileInfoList, logColorful, hashStream} from '../service/external';
 import assert from 'assert';
+import {syncTableAsset} from '../operation';
 
 @Table({
   tableName: 'asset',
 })
 class Asset extends AssetsBase<Asset> {}
 
-export async function reCreateTable() {
-  const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
-  await forceSync(sequelize);
-  await sequelize.close();
-}
+// export async function reCreateTable() {
+//   // const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
+//   await forceSync(sequelize);
+//   await sequelize.close();
+// }
 
 const maxSize = 1024 * 1024 * 50;
 export async function insertAssets() {
+  const sequelize = await getInstanceByShortCut();
+  await syncTableAsset({force: true});
   const rootDir = path.resolve(process.env.HOME, 'Downloads');
   const fileInfoList = getFileInfoList(rootDir, {
     dirFilter({basename}) {
@@ -69,7 +72,6 @@ export async function insertAssets() {
     assetInfoList.push(assetInfo);
     // const record = await Asset.create(assetInfo);
   }
-  const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
   await forceSync(sequelize);
   await Asset.bulkCreate(assetInfoList);
   await sequelize.close();

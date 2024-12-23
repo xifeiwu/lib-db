@@ -7,7 +7,7 @@ import {TestCaseInfo, ValueTypeChecker} from '../service';
 
 /**
  * 1. The TEXT column in SQLite has no defined maximum length that limits strings of any size and doesn't truncate.
- * This feature, unlike relational database management systems and makes schema design more straightforward and 
+ * This feature, unlike relational database management systems and makes schema design more straightforward and
  * is especially helpful when working with text data of unpredictable length.
  * 2. Sqlite donsn't support type enum
  */
@@ -15,6 +15,30 @@ const allTestCases: Partial<{
   [t in keyof DataTypeExploreOnSqlite]: TestCaseInfo[];
 }> = {
   char: [
+    {
+      value: getRandomBase64String(32 * 1024),
+    },
+    {
+      value: getRandomBase64String(65535),
+    },
+    {
+      value: getRandomBase64String(65536),
+      // errorMessage: `Data too long for column 'text' at row 1`,
+    },
+  ],
+  char6: [
+    {
+      value: getRandomBase64String(32 * 1024),
+    },
+    {
+      value: getRandomBase64String(65535),
+    },
+    {
+      value: getRandomBase64String(65536),
+      // errorMessage: `Data too long for column 'text' at row 1`,
+    },
+  ],
+  varchar6: [
     {
       value: getRandomBase64String(32 * 1024),
     },

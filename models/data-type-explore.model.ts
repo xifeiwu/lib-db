@@ -113,32 +113,6 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     type: 'char',
   })
   public char: string;
-  /** A TEXT column with a maximum length of 65,535 (216 − 1) characters.  */
-  @Column({
-    field: 'text',
-    type: DataTypes.TEXT,
-  })
-  public text: string;
-  @Column({
-    field: 'enum_size',
-    type: DataTypes.ENUM('x-small', 'small', 'medium', 'large', 'x-large'),
-  })
-  public enumSize: string;
-}
-
-@Table({
-  tableName: 'data_type_explore',
-  // timestamps: false,
-  createdAt: false,
-})
-export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExploreOnMysql> {
-  @Column({
-    field: 'bit_4',
-    type: 'bit(4)',
-    // defaultValue: 0,
-  })
-  public bit4: number;
-
   @Column({
     field: 'char_6',
     type: 'char(6)',
@@ -149,11 +123,6 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
     type: 'char(255)',
   })
   public char255: string;
-  // @Column({
-  //   field: 'char_1024',
-  //   type: 'char(1024)',
-  // })
-  // public char1024: string;
   @Column({
     field: 'varchar_6',
     type: 'varchar(6)',
@@ -169,6 +138,40 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
     type: 'varchar(12288)',
   })
   public varchar12288: string;
+  /** A TEXT column with a maximum length of 65,535 (216 − 1) characters.  */
+  @Column({
+    field: 'text',
+    type: DataTypes.TEXT,
+  })
+  public text: string;
+  @Column({
+    field: 'enum_size',
+    type: DataTypes.ENUM('x-small', 'small', 'medium', 'large', 'x-large'),
+  })
+  public enumSize: string;
+}
+
+/**
+ * varchar必须指定长度
+ */
+@Table({
+  tableName: 'data_type_explore',
+  // timestamps: false,
+  createdAt: false,
+})
+export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExploreOnMysql> {
+  @Column({
+    field: 'bit_4',
+    type: 'bit(4)',
+    // defaultValue: 0,
+  })
+  public bit4: number;
+
+  // @Column({
+  //   field: 'char_1024',
+  //   type: 'char(1024)',
+  // })
+  // public char1024: string;
   @Column({
     field: 'date_only',
     type: DataTypes.DATEONLY,
