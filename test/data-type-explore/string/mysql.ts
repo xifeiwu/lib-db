@@ -1,10 +1,22 @@
 import assert from 'assert';
-import {getRandomBase64String, isBoolean, isNumber, isString, logColorful} from '../../service/external';
-import {DataTypeExploreOnMysql} from '../../models';
-import {getInstanceByShortCut} from '../../service';
-import {syncTableDataTypeExploreOnMysql} from '../../operation';
-import {TestCaseInfo, ValueTypeChecker} from './service';
+import {getRandomBase64String, isBoolean, isNumber, isString, logColorful} from '../../../service/external';
+import {DataTypeExploreOnMysql} from '../../../models';
+import {getInstanceByShortCut} from '../../../service';
+import {syncTableDataTypeExploreOnMysql} from '../../../operation';
+import {TestCaseInfo, ValueTypeChecker} from '../service';
 
+/**
+ * char: A fixed-length string that is always right-padded with spaces to the specified length when stored.
+ * M represents the column length in characters. The range of M is 0 to 255.
+ * If M is omitted, the length is 1.
+ */
+/** Column length too big for column 'char_1024' (max = 255); use BLOB or TEXT instead */
+/**
+ * varchar: A variable-length string. M represents the maximum column length in characters. The range of M is 0 to 65,535.
+ * The effective maximum length of a VARCHAR is subject to the maximum row size (65,535 bytes, which is shared among all columns) and the character set used
+ */
+/** Column length too big for column 'varchar_65536' (max = 16383); use BLOB or TEXT instead */
+/** A TEXT column with a maximum length of 65,535 (216 − 1) characters. */
 const allTestCases: Partial<{
   [t in keyof DataTypeExploreOnMysql]: TestCaseInfo[];
 }> = {
@@ -141,7 +153,7 @@ function serializeCaseInfo(info: TestCaseInfo) {
  * Test whether data returned from db is correct.
  */
 export async function testString() {
-  const sequelize = await getInstanceByShortCut({}, {logging: false});
+  const sequelize = await getInstanceByShortCut({}, {logging: true});
   await syncTableDataTypeExploreOnMysql({force: true});
   let index = 1;
   for (const [key, cases] of Object.entries(allTestCases)) {
@@ -169,7 +181,6 @@ export async function testString() {
       }
     }
   }
-
   // const items = await DataTypeExploreOnMysql.findAll({
   //   raw: true,
   // });

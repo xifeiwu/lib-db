@@ -107,6 +107,23 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     type: DataTypes.BIGINT.UNSIGNED,
   })
   public bigIntUnsigned: number;
+
+  @Column({
+    field: 'char',
+    type: 'char',
+  })
+  public char: string;
+  /** A TEXT column with a maximum length of 65,535 (216 − 1) characters.  */
+  @Column({
+    field: 'text',
+    type: DataTypes.TEXT,
+  })
+  public text: string;
+  @Column({
+    field: 'enum_size',
+    type: DataTypes.ENUM('x-small', 'small', 'medium', 'large', 'x-large'),
+  })
+  public enumSize: string;
 }
 
 @Table({
@@ -122,16 +139,6 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
   })
   public bit4: number;
 
-  /**
-   * A fixed-length string that is always right-padded with spaces to the specified length when stored.
-   * M represents the column length in characters. The range of M is 0 to 255.
-   * If M is omitted, the length is 1.
-   */
-  @Column({
-    field: 'char',
-    type: 'char',
-  })
-  public char: string;
   @Column({
     field: 'char_6',
     type: 'char(6)',
@@ -142,16 +149,11 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
     type: 'char(255)',
   })
   public char255: string;
-  /** Column length too big for column 'char_1024' (max = 255); use BLOB or TEXT instead */
   // @Column({
   //   field: 'char_1024',
   //   type: 'char(1024)',
   // })
   // public char1024: string;
-  /**
-   * A variable-length string. M represents the maximum column length in characters. The range of M is 0 to 65,535.
-   * The effective maximum length of a VARCHAR is subject to the maximum row size (65,535 bytes, which is shared among all columns) and the character set used
-   */
   @Column({
     field: 'varchar_6',
     type: 'varchar(6)',
@@ -162,23 +164,11 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
     type: 'varchar(1024)',
   })
   public varchar1024: string;
-  /** Column length too big for column 'varchar_65536' (max = 16383); use BLOB or TEXT instead */
   @Column({
     field: 'varchar_12288',
     type: 'varchar(12288)',
   })
   public varchar12288: string;
-  /** A TEXT column with a maximum length of 65,535 (216 − 1) characters. */
-  @Column({
-    field: 'text',
-    type: DataTypes.TEXT,
-  })
-  public text: string;
-  @Column({
-    field: 'enum_size',
-    type: DataTypes.ENUM('x-small', 'small', 'medium', 'large', 'x-large'),
-  })
-  public enumSize: string;
   @Column({
     field: 'date_only',
     type: DataTypes.DATEONLY,
@@ -231,21 +221,10 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
 })
 export class DataTypeExploreOnSqlite extends DataTypeExploreCommon<DataTypeExploreOnSqlite> {
   @Column({
-    field: 'char',
-    type: 'char',
+    field: 'varchar',
+    type: 'varchar',
   })
-  public char: string;
-  /** A TEXT column with a maximum length of 65,535 (216 − 1) characters.  */
-  @Column({
-    field: 'text',
-    type: DataTypes.TEXT,
-  })
-  public text: string;
-  @Column({
-    field: 'enum_size',
-    type: DataTypes.ENUM('x-small', 'small', 'medium', 'large', 'x-large'),
-  })
-  public enumSize: string;
+  public varchar: string;
   @Column({
     field: 'date_only',
     type: DataTypes.DATEONLY,
