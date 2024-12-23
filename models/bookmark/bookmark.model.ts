@@ -16,7 +16,7 @@ export class Bookmark extends Model<Bookmark> {
   })
   public id: string;
   @Column({
-    type: 'varchar(256)',
+    type: 'varchar(512)',
     field: 'href',
   })
   public href: string;
@@ -25,7 +25,6 @@ export class Bookmark extends Model<Bookmark> {
     field: 'title',
   })
   public title: string;
-
   @Column({
     type: DataType.TEXT,
     field: 'favicon',

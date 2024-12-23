@@ -7,6 +7,7 @@ export {
   isBoolean,
   deepEqual,
   getRandomBase64String,
+  isFunction,
 } from '../../fe/common';
 export {
   getDbConfig,

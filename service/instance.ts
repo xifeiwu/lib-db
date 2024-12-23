@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {
   MysqlConfig,
-  customDeepMerge,
+  isFunction,
   getDbConfig,
   isString,
   logColorful,
@@ -11,7 +11,7 @@ import {
 } from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
 import {DbSource, MysqlDbSource, SequelizeOptionsShortCut, SqliteDbSource} from './types';
-import {PROJECT_DIR} from './utils';
+import {DIR_PROJECT} from './utils';
 const mysqlDbConfig: {
   [key in MysqlDbSource]: MysqlConfig;
 } = {
@@ -112,22 +112,16 @@ function appendGlobForModelFile(dirPath: string) {
 export function getSequelizeOptions(options?: SequelizeOptions, shortCut?: SequelizeOptionsShortCut) {
   // options = options ?? {};
   let sequelizeOptions = {...(options ?? {})};
-  let {dbSource, modelDir} = shortCut ?? {};
-  if (dbSource) {
-    sequelizeOptions = appendDbOptions(dbSource, sequelizeOptions);
+  if (shortCut?.dbSource) {
+    sequelizeOptions = appendDbOptions(shortCut.dbSource, sequelizeOptions);
   }
-  if (Array.isArray(modelDir)) {
-    const {models = []} = sequelizeOptions;
-    if (models.some(it => !isString(it))) {
-      throw new Error(`In param models array, path string can not exist together with ModelCtor`);
-    }
-    for (const dir of modelDir) {
-      (models as string[]).push(appendGlobForModelFile(dir));
-    }
-    sequelizeOptions.models = models;
+  if (Array.isArray(shortCut?.models)) {
+    const {models = []} = sequelizeOptions ?? {};
+    const finalModels = [...shortCut.models, ...models] as SequelizeOptions['models'];
+    sequelizeOptions.models = finalModels;
   }
   return {
-    modelMatch: getModelMatch(sequelizeOptions),
+    modelMatch: sequelizeOptions.modelMatch ? sequelizeOptions.modelMatch : getModelMatch(sequelizeOptions),
     ...sequelizeOptions,
   };
 }
@@ -151,7 +145,7 @@ export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOpti
 export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut, options?: SequelizeOptions) {
   // const deepMerge = customDeepMerge({mergeArraySolution: 'concat'});
   // options = deepMerge({}, {models: [appendGlobForModelFile()]});
-  let {dbSource, modelDir} = shortCut ?? {};
+  let {dbSource, models} = shortCut ?? {};
   if (!dbSourceList.includes(dbSource)) {
     const {label} = await selectOption<{label: DbSource}>(
       dbSourceList.map(it => {
@@ -165,20 +159,33 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
     );
     dbSource = label;
   }
-  return getInstanceWithShortCut({dbSource, modelDir}, options);
+  if (Array.isArray(models)) {
+    const allIsString = models.every(it => isString(it));
+    const allIsClass = models.every(it => isFunction(it));
+    if (!allIsString && !allIsClass) {
+      throw new Error(`In param models array, path string can not exist together with ModelCtor`);
+    }
+    if (allIsString) {
+      models = models.map(it => {
+        return appendGlobForModelFile(it);
+      });
+    }
+  }
+
+  return getInstance(options, {dbSource, models});
 }
 /**
  * Sync way, shortCut is required.
  */
-export function getInstanceWithShortCut(shortCut: SequelizeOptionsShortCut, options?: SequelizeOptions) {
-  let {dbSource, modelDir} = shortCut ?? {};
-  if (!Array.isArray(modelDir)) {
-    modelDir = [];
-  }
-  modelDir = [...modelDir, path.resolve(PROJECT_DIR, 'models')];
-  const sequelize = getInstance(options, {
-    dbSource,
-    modelDir,
-  });
-  return sequelize;
-}
+// export function getInstanceWithShortCut(shortCut: SequelizeOptionsShortCut, options?: SequelizeOptions) {
+//   let {dbSource, models: modelDir} = shortCut ?? {};
+//   if (!Array.isArray(modelDir)) {
+//     modelDir = [];
+//   }
+//   modelDir = [...modelDir, path.resolve(PROJECT_DIR, 'models')];
+//   const sequelize = getInstance(options, {
+//     dbSource,
+//     models: modelDir,
+//   });
+//   return sequelize;
+// }

@@ -1,7 +1,7 @@
 import assert from 'assert';
 import {DataTypeExploreOnMysql} from '../../../models';
 import {isBoolean, isNumber, logColorful} from '../../../service/external';
-import {getInstanceByShortCut} from '../../../service';
+import {DIR_MODELS, getInstanceByShortCut} from '../../../service';
 import {syncTableDataTypeExploreOnMysql} from '../../../operation';
 import {isBuffer, TestCaseInfo, ValueTypeChecker} from '../service';
 
@@ -236,7 +236,10 @@ async function saveItem(
 }
 
 export async function testNumber() {
-  const sequelize = await getInstanceByShortCut({dbSource: 'local_explorer_explore'}, {logging: false});
+  const sequelize = await getInstanceByShortCut(
+    {dbSource: 'local_explorer_explore', models: [DIR_MODELS]},
+    {logging: false}
+  );
   await syncTableDataTypeExploreOnMysql({force: true});
   let index = 1;
   for (const [key, cases] of Object.entries(allTestCases)) {

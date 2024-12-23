@@ -1,7 +1,7 @@
 import assert from 'assert';
 import {getRandomBase64String, isBoolean, isNumber, isString, logColorful} from '../../../service/external';
 import {DataTypeExploreOnMysql} from '../../../models';
-import {getInstanceByShortCut} from '../../../service';
+import {DIR_MODELS, getInstanceByShortCut} from '../../../service';
 import {syncTableDataTypeExploreOnMysql} from '../../../operation';
 import {TestCaseInfo, ValueTypeChecker} from '../service';
 
@@ -153,7 +153,7 @@ function serializeCaseInfo(info: TestCaseInfo) {
  * Test whether data returned from db is correct.
  */
 export async function testString() {
-  const sequelize = await getInstanceByShortCut({}, {logging: true});
+  const sequelize = await getInstanceByShortCut({models: [DIR_MODELS]}, {logging: true});
   await syncTableDataTypeExploreOnMysql({force: true});
   let index = 1;
   for (const [key, cases] of Object.entries(allTestCases)) {

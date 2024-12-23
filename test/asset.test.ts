@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {Table} from 'sequelize-typescript';
 import {Asset as AssetsBase} from '../models';
-import {getInstance, forceSync, getInstanceByShortCut} from '../service';
+import {getInstance, forceSync, getInstanceByShortCut, DIR_MODELS} from '../service';
 import {getFileInfoList, logColorful, hashStream} from '../service/external';
 import assert from 'assert';
 import {syncTableAsset} from '../operation';
@@ -20,7 +20,9 @@ class Asset extends AssetsBase<Asset> {}
 
 const maxSize = 1024 * 1024 * 50;
 export async function insertAssets() {
-  const sequelize = await getInstanceByShortCut();
+  const sequelize = await getInstanceByShortCut({
+    models: [DIR_MODELS]
+  });
   await syncTableAsset({force: true});
   const rootDir = path.resolve(process.env.HOME, 'Downloads');
   const fileInfoList = getFileInfoList(rootDir, {
