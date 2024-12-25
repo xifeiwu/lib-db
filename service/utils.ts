@@ -17,6 +17,23 @@ const enableForeignKeyCheckCmd: Partial<{
   mysql: 'SET FOREIGN_KEY_CHECKS = 1',
   sqlite: 'PRAGMA foreign_keys = ON',
 };
+
+function getQueryInterface(sequelize: Sequelize) {
+  return sequelize.getQueryInterface();
+}
+/**
+ * Show all the tables of db sequelize connected to
+ * @param sequelize 
+ */
+export async function showCreateTable(sequelize: Sequelize) {
+  const queryInterface = await getQueryInterface(sequelize);
+  const allTables = await queryInterface.showAllTables();
+  for (let table of allTables) {
+    // const sql = await queryInterface.describeTable(table);
+    const sql = await sequelize.query(`show create table ${table}`, {plain: true});
+    console.log(sql);
+  }
+}
 /**
  * Force sync tables without worry about foreign key dependency
  * @param sequelize

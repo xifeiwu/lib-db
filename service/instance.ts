@@ -16,14 +16,17 @@ const mysqlDbConfig: {
   [key in MysqlDbSource]: MysqlConfig;
 } = {
   local_explorer_explore: getDbConfig({site: 'local', username: 'explorer', database: 'explore'}),
+  local_explorer_employees: getDbConfig({site: 'local', username: 'explorer', database: 'employees'}),
   local_project_assist: getDbConfig({site: 'local', username: 'project', database: 'assist'}),
 };
 const dbSources: {
   [db in DbSource]: null;
 } = {
   explore: null,
-  assist: null,
   local_explorer_explore: null,
+  employees: null,
+  local_explorer_employees: null,
+  assist: null,
   local_project_assist: null,
 };
 const dbSourceList = Object.keys(dbSources);
