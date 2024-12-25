@@ -1,6 +1,5 @@
-import {AllowNull, BeforeUpdate, Column, DataType, Is, Model, Table} from 'sequelize-typescript';
-import {isNumber} from '../../service/external';
-import {DataTypes, InferAttributes} from 'sequelize';
+import {Column, DataType, Is, Model, Table} from 'sequelize-typescript';
+import {DataTypes} from 'sequelize';
 import {shouldBetween0And100} from '../../service';
 
 @Table({
@@ -25,12 +24,6 @@ export class Bookmark extends Model<Bookmark> {
     field: 'title',
   })
   public title: string;
-  @Column({
-    type: DataType.TEXT,
-    field: 'favicon',
-    comment: 'favicon for the site',
-  })
-  public favicon: string;
   @Is('shouldBetween0And100', shouldBetween0And100)
   @Column({
     field: 'quality',
@@ -39,6 +32,14 @@ export class Bookmark extends Model<Bookmark> {
     comment: 'bookmark quality',
   })
   public quality: number;
+  @Is('shouldBetween0And100', shouldBetween0And100)
+  @Column({
+    field: 'understood',
+    type: DataTypes.TINYINT,
+    defaultValue: 0,
+    comment: 'how many percentage of bookmark content is understood',
+  })
+  public understood: number;
   // @Column({
   //   type: DataType.TEXT,
   //   field: 'summary',
@@ -47,7 +48,13 @@ export class Bookmark extends Model<Bookmark> {
   // public summary: string;
   @Column({
     type: 'varchar(192)',
-    field: 'origin',
+    field: 'origin parsed from href property',
   })
   public origin: string;
+  @Column({
+    type: DataType.TEXT,
+    field: 'favicon',
+    comment: `favicon parsed from the content of the site's first page`,
+  })
+  public favicon: string;
 }

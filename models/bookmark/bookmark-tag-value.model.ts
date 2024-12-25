@@ -17,31 +17,12 @@ export class BookmarkTagValue extends Model<BookmarkTagValue> {
   public id: string;
   @Column({
     type: 'varchar(256)',
-    field: 'name',
+    field: 'tag name',
   })
   public name: string;
   @Column({
     type: 'varchar(256)',
-    field: 'name',
+    field: 'style for how to represent this tag on frontend',
   })
   public style: string;
-  // @Is('shouldBetween0And100', shouldBetween0And100)
-  // @Column({
-  //   field: 'level',
-  //   type: DataTypes.TINYINT,
-  //   defaultValue: 0,
-  //   comment: 'bookmark quality',
-  // })
-  // public quality: number;
-  // @Column({
-  //   type: DataType.TEXT,
-  //   field: 'data',
-  //   comment: 'summary for the href',
-  // })
-  // public summary: string;
-  // @Column({
-  //   type: 'varchar(192)',
-  //   field: 'name',
-  // })
-  // public origin: string;
 }
