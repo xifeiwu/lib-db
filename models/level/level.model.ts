@@ -25,13 +25,6 @@ export class LevelBase<T extends Model<T>> extends Model<T> {
     comment: `what the position of this level should be in parent's children level list`,
   })
   declare order: string;
-}
-
-@Table({
-  tableName: 'level',
-  timestamps: true,
-})
-export class Level extends LevelBase<Level> {
   // @ForeignKey(() => Level)
   @Column({
     // field: 'p_id',
@@ -40,6 +33,13 @@ export class Level extends LevelBase<Level> {
     comment: 'id of parent level',
   })
   declare pid: number;
+}
+
+@Table({
+  tableName: 'level',
+  timestamps: true,
+})
+export class Level extends LevelBase<Level> {
   @HasMany(() => Level, {
     foreignKey: 'pid',
     onDelete: 'SET NULL',

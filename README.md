@@ -22,3 +22,5 @@ It depends on lib fe and node.
 ## Sqlite vs Mysql
 
 SQLite does not support 'INTEGER' with UNSIGNED or ZEROFILL. Plain 'INTEGER' will be used instead.
+SQLite does not support size parameter, like `varchar(6)`, `boolean(2)`
+SQLite will treate SMALLINT, MEDIUMINT, INTEGER as INTEGER.
