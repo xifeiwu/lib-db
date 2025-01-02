@@ -13,7 +13,7 @@ export class BookmarkTagValue extends Model<BookmarkTagValue> {
   })
   declare id: string;
   @Column({
-    type: 'varchar(256)',
+    type: 'varchar(128)',
     field: 'tag name',
   })
   declare name: string;

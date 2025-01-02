@@ -163,12 +163,12 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
     dbSource = label;
   }
   if (Array.isArray(models)) {
-    const allIsString = models.every(it => isString(it));
-    const allIsClass = models.every(it => isFunction(it));
-    if (!allIsString && !allIsClass) {
+    const allAreString = models.every(it => isString(it));
+    const allAreClass = models.every(it => isFunction(it));
+    if (!allAreString && !allAreClass) {
       throw new Error(`In param models array, path string can not exist together with ModelCtor`);
     }
-    if (allIsString) {
+    if (allAreString) {
       models = models.map(it => {
         return appendGlobForModelFile(it);
       });

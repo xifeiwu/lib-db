@@ -1,7 +1,7 @@
 import {DataTypes} from 'sequelize';
 import {Table, Model, Column, BelongsTo, Sequelize, UpdatedAt, CreatedAt} from 'sequelize-typescript';
 
-export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
+export class DataTypeExploreBase<T extends Model<T>> extends Model<T> {
   @Column({
     field: 'id',
     type: DataTypes.INTEGER,
@@ -159,7 +159,7 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
   // timestamps: false,
   createdAt: false,
 })
-export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExploreOnMysql> {
+export class DataTypeExploreOnMysql extends DataTypeExploreBase<DataTypeExploreOnMysql> {
   @Column({
     field: 'bit_4',
     type: 'bit(4)',
@@ -222,7 +222,7 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
   // timestamps: false,
   createdAt: false,
 })
-export class DataTypeExploreOnSqlite extends DataTypeExploreCommon<DataTypeExploreOnSqlite> {
+export class DataTypeExploreOnSqlite extends DataTypeExploreBase<DataTypeExploreOnSqlite> {
   @Column({
     field: 'varchar',
     type: 'varchar',
