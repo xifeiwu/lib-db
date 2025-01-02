@@ -11,31 +11,31 @@ export class Tag extends Model<Tag> {
     field: 'id',
     primaryKey: true,
   })
-declare public id: number;
+  declare id: number;
   @Column({
     type: 'varchar(250)',
     field: 'name',
   })
-declare public name: string;
+  declare name: string;
   @Column({
     type: DataType.TEXT,
     field: 'comment',
-    comment: 'description for this tag'
+    comment: 'description for this tag',
   })
-declare public comment: string;
+  declare comment: string;
   @ForeignKey(() => Tag)
   @Column({
     field: 'p_id',
     type: DataType.INTEGER,
-    comment: 'id of parent tag'
+    comment: 'id of parent tag',
   })
-declare public pid: number;
+  declare pid: number;
   @Column({
     type: DataType.SMALLINT,
     field: 'order',
-    comment: 'what the position of this tag should be in tag list'
+    comment: 'what the position of this tag should be in tag list',
   })
-declare public order: string;
+  declare order: string;
 
   @HasMany(() => Tag, {
     foreignKey: 'pid',

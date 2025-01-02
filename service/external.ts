@@ -8,6 +8,7 @@ export {
   deepEqual,
   getRandomBase64String,
   isFunction,
+  htmlBody2Ast,
 } from '../../fe/common';
 export {
   getDbConfig,
