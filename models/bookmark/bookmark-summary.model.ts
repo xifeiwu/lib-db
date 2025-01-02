@@ -13,11 +13,11 @@ export class BookmarkSummary extends Model<BookmarkSummary> {
     primaryKey: true,
     comment: 'sha1 base64url digest for bookmark href',
   })
-  public id: string;
+  declare id: string;
   @Column({
     type: DataType.TEXT,
     field: 'summary',
     comment: 'summary for the content',
   })
-  public summary: string;
+  declare summary: string;
 }

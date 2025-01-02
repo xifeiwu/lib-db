@@ -1,7 +1,4 @@
-import {AllowNull, BeforeUpdate, Column, DataType, Is, Model, Table} from 'sequelize-typescript';
-import {isNumber} from '../../service/external';
-import {DataTypes, InferAttributes} from 'sequelize';
-import {shouldBetween0And100} from '../../service';
+import {Column, Model, Table} from 'sequelize-typescript';
 
 @Table({
   tableName: 'bookmark_tag_value',
@@ -14,15 +11,20 @@ export class BookmarkTagValue extends Model<BookmarkTagValue> {
     primaryKey: true,
     comment: 'sha1 base64url digest for bookmark tag name',
   })
-  public id: string;
+  declare id: string;
   @Column({
     type: 'varchar(256)',
     field: 'tag name',
   })
-  public name: string;
+  declare name: string;
   @Column({
-    type: 'varchar(256)',
-    field: 'style for how to represent this tag on frontend',
+    type: 'varchar(512)',
+    field: 'description for this tag',
   })
-  public style: string;
+  declare description: string;
+  @Column({
+    type: 'varchar(512)',
+    field: 'style for how to represent this tag for frontend',
+  })
+  declare style: string;
 }

@@ -5,6 +5,11 @@ export {Asset} from './asset/asset.model';
 export {Tag} from './tag/tag.model';
 export {DataTypeExploreOnMysql, DataTypeExploreOnSqlite} from './data-type-explore.model';
 
+export {Bookmark} from './bookmark/bookmark.model';
+export {BookmarkTagValue} from './bookmark/bookmark-tag-value.model';
+export {BookmarkTag} from './bookmark/bookmark-tag.model';
+export {BookmarkSummary} from './bookmark/bookmark-summary.model'
+
 export function getModel(sequelize: Sequelize) {
   // const {dia} = sequelize;
 }

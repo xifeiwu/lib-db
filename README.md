@@ -1,13 +1,14 @@
 ## Intro
 
 This module contains commonly used functionality of db, it may used as submodule of ths host project.
+It depends on lib fe and node.
 
 ## Structure
 
 ├── README.md
 ├── index.ts
 ├── models                  Commonly used Models
-├── operation               Frequently used Operation of Models
+├── operation               Common Operation for Models
 ├── package.json
 ├── service                 Common logic used for db operation, models, operation of models or test
 ├── test                    Test againest Model Design or Model Operation Api

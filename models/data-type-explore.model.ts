@@ -8,7 +8,7 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     autoIncrement: true,
     primaryKey: true,
   })
-  public id: number;
+  declare id: number;
   /**
    * A bit-value type. M indicates the number of bits per value, from 1 to 64. The default is 1 if M is omitted.
    * Type of bit returned from db is Buffer.
@@ -18,7 +18,7 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     type: 'bit',
     // defaultValue: 0,
   })
-  public bit: number;
+  declare bit: number;
 
   /**
    * A 8 bit integer. A very small integer. The signed range is -128 to 127. The unsigned range is 0 to 255.
@@ -27,12 +27,12 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     field: 'tiny_int',
     type: DataTypes.TINYINT,
   })
-  public tinyInt: number;
+  declare tinyInt: number;
   @Column({
     field: 'tiny_int_unsign',
     type: DataTypes.TINYINT.UNSIGNED,
   })
-  public tinyIntUnsign: number;
+  declare tinyIntUnsign: number;
 
   /** These types are synonyms for TINYINT(1). A value of zero is considered false. Nonzero values are considered true: */
   @Column({
@@ -40,7 +40,7 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     // defaultValue: 0,
     type: DataTypes.BOOLEAN,
   })
-  public boolean: number;
+  declare boolean: number;
 
   /**
    * A 16 bit integer.
@@ -51,13 +51,13 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     // defaultValue: -1,
     type: DataTypes.SMALLINT,
   })
-  public smallInt: number;
+  declare smallInt: number;
   @Column({
     field: 'small_int_unsigned',
     // defaultValue: -1,
     type: DataTypes.SMALLINT.UNSIGNED,
   })
-  public smallIntUnsigned: number;
+  declare smallIntUnsigned: number;
 
   /**
    * A 24 bit integer.
@@ -68,13 +68,13 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     // defaultValue: -1,
     type: DataTypes.MEDIUMINT,
   })
-  public mediumInt: number;
+  declare mediumInt: number;
   @Column({
     field: 'medium_int_unsigned',
     // defaultValue: -1,
     type: DataTypes.MEDIUMINT.UNSIGNED,
   })
-  public mediumIntUnsigned: number;
+  declare mediumIntUnsigned: number;
 
   /**
    * A 32 bit integer.
@@ -85,13 +85,13 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     // defaultValue: -1,
     type: DataTypes.INTEGER,
   })
-  public integer: number;
+  declare integer: number;
   @Column({
     field: 'integer_unsigned',
     // defaultValue: -1,
     type: DataTypes.INTEGER.UNSIGNED,
   })
-  public integerUnsigned: number;
+  declare integerUnsigned: number;
 
   /**
    * A 64 bit integer.
@@ -101,54 +101,54 @@ export class DataTypeExploreCommon<T extends Model<T>> extends Model<T> {
     field: 'big_int',
     type: DataTypes.BIGINT,
   })
-  public bigInt: number;
+  declare bigInt: number;
   @Column({
     field: 'big_int_unsigned',
     type: DataTypes.BIGINT.UNSIGNED,
   })
-  public bigIntUnsigned: number;
+  declare bigIntUnsigned: number;
 
   @Column({
     field: 'char',
     type: 'char',
   })
-  public char: string;
+  declare char: string;
   @Column({
     field: 'char_6',
     type: 'char(6)',
   })
-  public char6: string;
+  declare char6: string;
   @Column({
     field: 'char_255',
     type: 'char(255)',
   })
-  public char255: string;
+  declare char255: string;
   @Column({
     field: 'varchar_6',
     type: 'varchar(6)',
   })
-  public varchar6: string;
+  declare varchar6: string;
   @Column({
     field: 'varchar_1024',
     type: 'varchar(1024)',
   })
-  public varchar1024: string;
+  declare varchar1024: string;
   @Column({
     field: 'varchar_12288',
     type: 'varchar(12288)',
   })
-  public varchar12288: string;
+  declare varchar12288: string;
   /** A TEXT column with a maximum length of 65,535 (216 − 1) characters.  */
   @Column({
     field: 'text',
     type: DataTypes.TEXT,
   })
-  public text: string;
+  declare text: string;
   @Column({
     field: 'enum_size',
     type: DataTypes.ENUM('x-small', 'small', 'medium', 'large', 'x-large'),
   })
-  public enumSize: string;
+  declare enumSize: string;
 }
 
 /**
@@ -165,7 +165,7 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
     type: 'bit(4)',
     // defaultValue: 0,
   })
-  public bit4: number;
+  declare bit4: number;
 
   // @Column({
   //   field: 'char_1024',
@@ -176,45 +176,45 @@ export class DataTypeExploreOnMysql extends DataTypeExploreCommon<DataTypeExplor
     field: 'date_only',
     type: DataTypes.DATEONLY,
   })
-  public dateOnly: string;
+  declare dateOnly: string;
   /** Default fsp of DataTypes.DATE is zero */
   @Column({
     field: 'date_time',
     defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
     type: DataTypes.DATE,
   })
-  public dateTime: Date;
+  declare dateTime: Date;
   // A value of 0 signifies that there is no fractional part.
   @Column({
     field: 'date_time_fsp_3',
     defaultValue: Sequelize.literal('CURRENT_TIMESTAMP(3)'),
     type: DataTypes.DATE(3),
   })
-  public dateTimeFsp3: Date;
+  declare dateTimeFsp3: Date;
   /** timestamp的应用场景不如datetime更多 */
   @Column({
     defaultValue: Sequelize.literal('CURRENT_TIMESTAMP(3)'),
     type: 'TIMESTAMP(3)',
   })
-  public timestamp: Date;
+  declare timestamp: Date;
   @Column({
     field: 'create_at_2',
     defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
     type: 'TIMESTAMP',
   })
-  public createAt2: string;
+  declare createAt2: string;
   @Column({
     field: 'create_at',
     type: DataTypes.DATE(3),
   })
   @CreatedAt
-  public createAt: Date;
+  declare createAt: Date;
   @Column({
     field: 'updated_at',
     type: DataTypes.DATE(3),
   })
   @UpdatedAt
-  public updatedAt: Date;
+  declare updatedAt: Date;
 }
 
 @Table({
@@ -227,19 +227,19 @@ export class DataTypeExploreOnSqlite extends DataTypeExploreCommon<DataTypeExplo
     field: 'varchar',
     type: 'varchar',
   })
-  public varchar: string;
+  declare varchar: string;
   @Column({
     field: 'date_only',
     type: DataTypes.DATEONLY,
   })
-  public dateOnly: string;
+  declare dateOnly: string;
   /** Default fsp of DataTypes.DATE is zero */
   @Column({
     field: 'date_time',
     defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
     type: DataTypes.DATE,
   })
-  public dateTime: Date;
+  declare dateTime: Date;
   // A value of 0 signifies that there is no fractional part.
   // @Column({
   //   field: 'date_time_fsp_3',
@@ -258,17 +258,17 @@ export class DataTypeExploreOnSqlite extends DataTypeExploreCommon<DataTypeExplo
     defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
     type: 'TIMESTAMP',
   })
-  public createAt2: string;
+  declare createAt2: string;
   @Column({
     field: 'create_at',
     type: DataTypes.DATE(3),
   })
   @CreatedAt
-  public createAt: Date;
+  declare createAt: Date;
   @Column({
     field: 'updated_at',
     type: DataTypes.DATE(3),
   })
   @UpdatedAt
-  public updatedAt: Date;
+  declare updatedAt: Date;
 }

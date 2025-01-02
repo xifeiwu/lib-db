@@ -18,13 +18,13 @@ export class Session extends Model<Session> {
     primaryKey: true,
     comment: 'session key',
   })
-  public key: string;
+  declare key: string;
   @Column({
     type: DataType.TEXT,
     field: 'data',
     comment: 'session data in format of string',
   })
-  public data: string;
+  declare data: string;
   public get json(): Record<string, any> {
     const data = this.getDataValue('data');
     if (!data) {
@@ -70,13 +70,13 @@ export class Session extends Model<Session> {
     defaultValue: 0,
     allowNull: false,
   })
-  public refreshCount: number;
+  declare refreshCount: number;
   @Column({
     field: 'expire_date',
     type: DataType.DATE(3),
     comment: 'expire date of session',
   })
-  public expireDate: Date;
+  declare expireDate: Date;
   public toJSON() {
     const {key, json, refreshCount, expireDate} = this;
     return {
