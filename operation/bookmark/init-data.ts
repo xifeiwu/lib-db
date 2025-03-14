@@ -30,6 +30,9 @@ https://datatracker.ietf.org/doc/html/rfc8017
 https://goggleheadedhacker.com/blog/post/reversing-crypto-functions-aes
 https://datatracker.ietf.org/doc/html/rfc8017
 https://zhuanlan.zhihu.com/p/580299340
+https://en.wikipedia.org/wiki/Advanced_Encryption_Standard
+https://cryptobook.nakov.com/digital-signatures/rsa-sign-verify-examples
+https://conviva.atlassian.net/wiki/spaces/APP/pages/2036007533/App+Pulse+-+Runbook
 https://regexper.com/`;
 
 export async function syncTablesOfBookmark(options?: SyncOptions) {

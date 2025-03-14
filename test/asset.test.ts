@@ -21,7 +21,7 @@ class Asset extends AssetsBase<Asset> {}
 const maxSize = 1024 * 1024 * 50;
 export async function insertAssets() {
   const sequelize = await getInstanceByShortCut({
-    models: [DIR_MODELS]
+    models: [DIR_MODELS],
   });
   await syncTableAsset({force: true});
   const rootDir = path.resolve(process.env.HOME, 'Downloads');
@@ -81,12 +81,61 @@ export async function insertAssets() {
 }
 
 export async function findAsset() {
-  const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
+  // const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
+  const sequelize = await getInstanceByShortCut({models: [Asset]});
   const asset = await Asset.findOne({
     raw: true,
   });
   assert(asset.modifyDate instanceof Date);
   /** Date will be converted to string during stringify */
   console.log(asset);
+  await sequelize.close();
+}
+export async function destroyByInstance() {
+  const sequelize = await getInstanceByShortCut({models: [Asset]});
+  const asset = await Asset.findOne({
+    // raw: true,
+    where: {
+      relativePath: 'busybox.png',
+    },
+  });
+  await asset.destroy();
+  const newAsset = await Asset.findOne({
+    // raw: true,
+    where: {
+      relativePath: 'busybox.png',
+    },
+  });
+  assert.equal(newAsset, null);
+  await sequelize.close();
+}
+
+export async function destroyByModel() {
+  const sequelize = await getInstanceByShortCut({models: [Asset]});
+  const relativePath = 'IMG-9.jpg';
+  const asset = await Asset.findOne({
+    // raw: true,
+    where: {
+      relativePath,
+    },
+  });
+  logColorful({}, asset.toJSON());
+  /**
+   * where condition is must to have
+   * Missing where or truncate attribute in the options parameter of model.destroy
+   */
+  const result = await Asset.destroy({
+    where: {
+      relativePath,
+    },
+  });
+  assert.equal(result, 1);
+  const newAsset = await Asset.findOne({
+    // raw: true,
+    where: {
+      relativePath,
+    },
+  });
+  assert.equal(newAsset, null);
   await sequelize.close();
 }
