@@ -177,18 +177,24 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
 
   return getInstance(options, {dbSource, models});
 }
-/**
- * Sync way, shortCut is required.
- */
-// export function getInstanceWithShortCut(shortCut: SequelizeOptionsShortCut, options?: SequelizeOptions) {
-//   let {dbSource, models: modelDir} = shortCut ?? {};
-//   if (!Array.isArray(modelDir)) {
-//     modelDir = [];
-//   }
-//   modelDir = [...modelDir, path.resolve(PROJECT_DIR, 'models')];
-//   const sequelize = getInstance(options, {
-//     dbSource,
-//     models: modelDir,
-//   });
-//   return sequelize;
-// }
+
+export async function getSequelizeOptionsByShortCut(
+  options?: SequelizeOptions,
+  shortCut?: SequelizeOptionsShortCut
+) {
+  let {dbSource, models} = shortCut ?? {};
+  if (!dbSourceList.includes(dbSource)) {
+    const {label} = await selectOption<{label: DbSource}>(
+      dbSourceList.map(it => {
+        return {
+          label: it as DbSource,
+        };
+      }),
+      {
+        tip: 'Please select target db',
+      }
+    );
+    dbSource = label;
+  }
+  return getSequelizeOptions(options, {dbSource, models});
+}
