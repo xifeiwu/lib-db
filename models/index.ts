@@ -9,12 +9,12 @@ export {BookmarkTagValue} from './bookmark/bookmark-tag-value.model';
 export {BookmarkTag} from './bookmark/bookmark-tag.model';
 export {BookmarkSummary} from './bookmark/bookmark-summary.model';
 
-import {Departments} from './department-info/Departments.model';
-import {Employees} from './department-info/Employees.model';
-import {DepartmentEmployee} from './department-info/DepartmentEmployee.model';
-import {DepartmentManager} from './department-info/DepartmentManager.model';
-import {Salaries} from './department-info/Salaries.model';
-import {Titles} from './department-info/Titles.model';
+import {Departments} from './department-member/Departments.model';
+import {Employees} from './department-member/Employees.model';
+import {DepartmentEmployee} from './department-member/DepartmentEmployee.model';
+import {DepartmentManager} from './department-member/DepartmentManager.model';
+import {Salaries} from './department-member/Salaries.model';
+import {Titles} from './department-member/Titles.model';
 
 export {Departments, Employees, DepartmentEmployee, DepartmentManager, Salaries, Titles};
 
