@@ -1,5 +1,4 @@
-import {Sequelize} from 'sequelize-typescript';
-
+import {Model} from 'sequelize-typescript';
 export {Session} from './auth/session.model';
 export {Asset} from './asset/asset.model';
 export {Level, LevelBase} from './level/level.model';
@@ -10,6 +9,30 @@ export {BookmarkTagValue} from './bookmark/bookmark-tag-value.model';
 export {BookmarkTag} from './bookmark/bookmark-tag.model';
 export {BookmarkSummary} from './bookmark/bookmark-summary.model';
 
-export function getModel(sequelize: Sequelize) {
-  // const {dia} = sequelize;
+import {Departments} from './department-info/Departments.model';
+import {Employees} from './department-info/Employees.model';
+import {DepartmentEmployee} from './department-info/DepartmentEmployee.model';
+import {DepartmentManager} from './department-info/DepartmentManager.model';
+import {Salaries} from './department-info/Salaries.model';
+import {Titles} from './department-info/Titles.model';
+
+export {Departments, Employees, DepartmentEmployee, DepartmentManager, Salaries, Titles};
+
+// 'asset' | 'bookmark' |
+type Feature = 'department-member';
+
+const featureToModels: {
+  [feature in Feature]: any[];
+} = {
+  'department-member': [Departments, Employees, DepartmentEmployee, DepartmentManager, Salaries, Titles],
+};
+export function getModelsByFeature(features: Feature[]) {
+  const results: any[] = [];
+  for (const feature of features) {
+    const models = featureToModels[feature];
+    if (Array.isArray(models)) {
+      results.push(...models);
+    }
+  }
+  return results;
 }

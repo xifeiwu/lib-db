@@ -1,13 +1,12 @@
-import 'reflect-metadata';
 import {getInstanceByShortCut} from '../../service';
-import {DepartmentEmployee} from '../../models/department-info/DepartmentEmployee.model';
-import {Departments} from '../../models/department-info/Departments.model';
-import {Employees} from '../../models/department-info/Employees.model';
-import {Salaries} from '../../models/department-info/Salaries.model';
-import {Titles} from '../../models/department-info/Titles.model';
+import {logColorful} from '../../service/external';
+import {Departments, Employees, DepartmentEmployee, DepartmentManager, Salaries, Titles} from '../../models';
+import {getModelsByFeature} from '../../models';
 
 export async function getEmployeeInfoWithMaxSalary() {
-  const sequelize = await getInstanceByShortCut();
+  const sequelize = await getInstanceByShortCut({
+    models: getModelsByFeature(['department-member']),
+  });
   const salary = await Salaries.findOne({
     group: ['empNo', 'fromDate'],
     attributes: ['empNo', 'fromDate', [sequelize.fn('max', sequelize.col('salary')), 'maxSalary']],
@@ -43,7 +42,9 @@ export async function getEmployeeInfoWithMaxSalary() {
 }
 
 export async function getEmployeeInfo() {
-  const sequelize = await getInstanceByShortCut();
+  const sequelize = await getInstanceByShortCut({
+    models: getModelsByFeature(['department-member']),
+  });
   const employee = await Employees.findOne({
     where: {
       empNo: 43624,
@@ -79,7 +80,9 @@ export async function getEmployeeInfo() {
  * 在getEmployeeInfo中findColleague会花很多时间，但单独的findColleague，则非常快。
  */
 export async function findColleague() {
-  const sequelize = await getInstanceByShortCut();
+  const sequelize = await getInstanceByShortCut({
+    models: getModelsByFeature(['department-member']),
+  });
   const employee = await Employees.findOne({
     where: {
       empNo: 43624,
@@ -105,14 +108,23 @@ export async function findColleague() {
   sequelize.close();
 }
 
+/**
+ * get department count each employee used to join
+ */
 export async function getDepartmentCountPerEmployee() {
-  const sequelize = await getInstanceByShortCut();
-  const employeesInfo = await DepartmentEmployee.findAll({
+  const sequelize = await getInstanceByShortCut({
+    models: getModelsByFeature(['department-member']),
+  });
+  const results = await DepartmentEmployee.findAll({
     group: ['empNo'],
     attributes: ['empNo', [sequelize.fn('count', sequelize.col('dept_no')), 'departmentCount']],
     order: [[sequelize.col('departmentCount'), 'desc']],
   });
-  console.log(employeesInfo[0].toJSON());
+  logColorful({}, 'employee count', results.length);
+  logColorful(
+    {},
+    results.map(it => it.toJSON())
+  );
   sequelize.close();
 }
 /**

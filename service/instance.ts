@@ -86,6 +86,11 @@ function appendDbOptions(dbSource: DbSource, options?: SequelizeOptions) {
   }
 }
 
+/**
+ * Example:
+ * bookmark_summary -> BookmarkSummary
+ * bookmark_summary -> BookmarkSummaryOnMysql, BookmarkSummaryOnSqlite
+ */
 function getModelMatch(options: SequelizeOptions) {
   const {dialect} = options;
   const modelMatch: ModelMatch = (filename: string, member: string) => {
@@ -97,12 +102,14 @@ function getModelMatch(options: SequelizeOptions) {
   return modelMatch;
 }
 
+// Append **/*.model.ts as suffix to follow sequlize model path rule
 function appendGlobForModelFile(dirPath: string) {
   if (!fs.existsSync(dirPath)) {
     throw new Error(`dir not exist: ${dirPath}`);
   }
   return path.join(dirPath, '**/*.model.ts');
 }
+
 /**
  * Get db instance by customized dbSource and models
  * Some summary about modelMatch:
@@ -129,6 +136,30 @@ export function getSequelizeOptions(options?: SequelizeOptions, shortCut?: Seque
   };
 }
 
+/**
+ * shortCut is must to have
+ */
+export async function getSequelizeOptionsByShortCut(
+  options?: SequelizeOptions,
+  shortCut?: SequelizeOptionsShortCut
+) {
+  let {dbSource, models} = shortCut ?? {};
+  if (!dbSourceList.includes(dbSource)) {
+    const {label} = await selectOption<{label: DbSource}>(
+      dbSourceList.map(it => {
+        return {
+          label: it as DbSource,
+        };
+      }),
+      {
+        tip: 'Please select target db',
+      }
+    );
+    dbSource = label;
+  }
+  return getSequelizeOptions(options, {dbSource, models});
+}
+
 export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOptionsShortCut) {
   const sequelizeOptions = getSequelizeOptions(options, shortCut);
   const sequelize = new Sequelize(sequelizeOptions);
@@ -137,13 +168,11 @@ export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOpti
 }
 
 /**
+ * shortCut is must to have
  * A more easy to get instance which include most common setting
  * 1. include all models in models dir
  * 2. get db info by param dbSource provided.
  * 3. can also set SequelizeOptions using the second param
- */
-/**
- * Async way
  */
 export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut, options?: SequelizeOptions) {
   // const deepMerge = customDeepMerge({mergeArraySolution: 'concat'});
@@ -176,25 +205,4 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
   }
 
   return getInstance(options, {dbSource, models});
-}
-
-export async function getSequelizeOptionsByShortCut(
-  options?: SequelizeOptions,
-  shortCut?: SequelizeOptionsShortCut
-) {
-  let {dbSource, models} = shortCut ?? {};
-  if (!dbSourceList.includes(dbSource)) {
-    const {label} = await selectOption<{label: DbSource}>(
-      dbSourceList.map(it => {
-        return {
-          label: it as DbSource,
-        };
-      }),
-      {
-        tip: 'Please select target db',
-      }
-    );
-    dbSource = label;
-  }
-  return getSequelizeOptions(options, {dbSource, models});
 }
