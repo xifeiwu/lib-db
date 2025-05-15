@@ -59,14 +59,14 @@ export class Employees extends Model<Employees> {
     foreignKey: 'empNo',
     sourceKey: 'empNo',
   })
-  titles: Titles[];
+  declare titles: Titles[];
   @HasMany(() => Salaries, {
     foreignKey: 'empNo',
     sourceKey: 'empNo',
   })
-  salaries: Salaries[];
+  declare salaries: Salaries[];
   @BelongsToMany(() => Departments, () => DepartmentEmployee)
-  joinedDepartments: Departments[];
+  declare joinedDepartments: Departments[];
   @BelongsToMany(() => Departments, () => DepartmentManager)
-  joinedAsManagerDepartments: Departments[];
+  declare joinedAsManagerDepartments: Departments[];
 }
