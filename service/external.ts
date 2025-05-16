@@ -9,6 +9,7 @@ export {
   getRandomBase64String,
   isFunction,
   htmlBody2Ast,
+  formatDate,
 } from '../../fe/common';
 export {
   getDbConfig,

@@ -1,4 +1,7 @@
-import {isBoolean, isString} from './external';
+/**
+ * Copied from lib/db
+ */
+import {formatDate, isBoolean, isString} from './external';
 
 type RecordProps = Record<string, string | number | boolean | null>;
 interface ConvertOptions {
@@ -6,6 +9,12 @@ interface ConvertOptions {
   excludeKeys?: string[];
   overrideProps?: RecordProps;
 }
+/**
+ * Convert js value to db value
+ * @param props
+ * @param options
+ * @returns
+ */
 function valueConvert(props: RecordProps, options?: ConvertOptions) {
   const {excludeKeys, includeKeys, overrideProps = {}} = options ?? {};
   const filterByKey = (key: string) => {
@@ -16,23 +25,26 @@ function valueConvert(props: RecordProps, options?: ConvertOptions) {
     }
     return true;
   };
-  const keys: string[] = [];
-  const values: Array<string | number> = [];
+  const results: Array<[string, string | number | Date]> = [];
   for (const [key, value] of Object.entries({...props, ...overrideProps}).filter(([key]) => {
     return filterByKey(key);
   })) {
-    keys.push('`' + key + '`');
+    const k = '`' + key + '`';
+    let v: string | number | Date = '';
     if (value === null) {
-      values.push('NULL');
+      v = 'NULL';
     } else if (isString(value)) {
-      values.push(`'${value}'`);
+      v = `'${value}'`;
     } else if (isBoolean(value)) {
-      values.push(value ? 'TRUE' : 'FALSE');
+      v = value ? 'TRUE' : 'FALSE';
+    } else if ((value as any) instanceof Date) {
+      v = `'${formatDate(value as unknown as Date, 'yyyy-MM-dd hh:mm:ss.SSS')}'`;
     } else {
-      values.push(value);
+      v = value as number;
     }
+    results.push([k, v]);
   }
-  return {keys, values};
+  return results;
 }
 
 // INSERT INTO `customerPortal_customerversion` (
@@ -51,8 +63,30 @@ function valueConvert(props: RecordProps, options?: ConvertOptions) {
 //   'Full',
 // );
 export function toInsertSql(tableName: string, props: RecordProps, convertOptions?: ConvertOptions) {
-  const {keys, values} = valueConvert(props, convertOptions);
+  const results = valueConvert(props, convertOptions);
+  const keys = results.map(it => it[0]);
+  const values = results.map(it => it[1]);
   const sql = `INSERT INTO \`${tableName}\` (${keys.join(', ')}) VALUES (${values.join(', ')});`;
+  return sql;
+}
+
+// UPDATE `customerPortal_userprofile` SET `user_role_id`=8,`hidden_from_customer`=true WHERE `id` = 2055730
+export function toUpdateSql(
+  tableName: string,
+  tableValues: {props: RecordProps; convertOptions?: ConvertOptions},
+  conditionProps: RecordProps
+) {
+  const updateStr = valueConvert(tableValues.props, tableValues.convertOptions)
+    .map(([key, value]) => {
+      return `${key}=${value}`;
+    })
+    .join(',');
+  const conditionStr = valueConvert(conditionProps)
+    .map(([key, value]) => {
+      return `${key}=${value}`;
+    })
+    .join(' AND ');
+  const sql = `UPDATE \`${tableName}\` SET ${updateStr} WHERE ${conditionStr}`;
   return sql;
 }
 
@@ -68,10 +102,11 @@ export function toBulkInsertSql(
   const {propsModel, ...restOptions} = options;
   let allKeys: string[];
   const valuesStr = propsList.map(props => {
-    const {keys, values} = valueConvert(propsModel, {overrideProps: props, ...restOptions});
+    const results = valueConvert(propsModel, {overrideProps: props, ...restOptions});
     if (!allKeys) {
-      allKeys = keys;
+      allKeys = results.map(it => it[0]);
     }
+    const values = results.map(it => it[1]);
     return `(${values.join(', ')})`;
   });
   const sql = `INSERT INTO \`${tableName}\` (${allKeys.join(', ')}) VALUES ${valuesStr.join(', \n')};`;
