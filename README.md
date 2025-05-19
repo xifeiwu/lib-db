@@ -24,3 +24,30 @@ It depends on lib fe and node.
 SQLite does not support 'INTEGER' with UNSIGNED or ZEROFILL. Plain 'INTEGER' will be used instead.
 SQLite does not support size parameter, like `varchar(6)`, `boolean(2)`
 SQLite will treate SMALLINT, MEDIUMINT, INTEGER as INTEGER.
+
+## Summary
+
+
+## Structure
+
+1. Related models are defined in models dir.
+2. Commonlly used Model operations are implemented in functions of files list in operation dir, some more small granularity functions used cross multiple files(or test files) are located in service dir.
+3. data dir is used to locate logic that generate data for tables
+
+asset
+├── data
+│   ├── asset.model.ts
+│   └── index.ts
+├── index.ts
+├── models
+│   ├── asset.model.ts
+│   └── index.ts
+├── service
+│   ├── asset.model.ts
+│   └── index.ts
+└── operation
+    ├── asset.test.ts
+    ├── init.ts
+    └── service.ts
+
+**Thinking** : As Commonly used logic are already wrapped in operation layer, caller should rarely call Model directly?

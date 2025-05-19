@@ -1,6 +1,6 @@
 import {Sequelize} from 'sequelize';
 import {getInstanceByShortCut} from '../../service';
-import {models} from '../models';
+import {assetModels} from '../models';
 
 let inst: Sequelize;
 export async function getDefaultSequelize() {
@@ -8,7 +8,7 @@ export async function getDefaultSequelize() {
     return inst;
   }
   inst = await getInstanceByShortCut({
-    models,
+    models: assetModels,
   });
   return inst;
 }
