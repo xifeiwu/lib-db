@@ -3,11 +3,11 @@ import {Column, CreatedAt, Is, Model, Table, Unique, UpdatedAt} from 'sequelize-
 import {shouldBetween0And100} from '../../service';
 
 /**
- * This is just a Base Model to make sure it's extensible for different kinds of case
+ * It can be used as a Base Model
  */
 @Table({
   tableName: 'asset',
-  // timestamps: true,
+  timestamps: true,
 })
 export class Asset<T extends Model<T>> extends Model<T> {
   @Column({
@@ -25,9 +25,6 @@ export class Asset<T extends Model<T>> extends Model<T> {
     comment: 'first 8 char of id',
   })
   declare shortId: string;
-  /**
-   * TODO: rename to quality
-   */
   @Is('shouldBetween0And100', shouldBetween0And100)
   @Column({
     type: DataTypes.TINYINT,
@@ -42,35 +39,19 @@ export class Asset<T extends Model<T>> extends Model<T> {
   })
   declare relativePath: string;
   @Column({
-    field: 'is_deleted',
-    type: DataTypes.BOOLEAN,
-    defaultValue: false,
-    comment: 'is asset deleted',
-  })
-  declare isDeleted: boolean;
-  @Column({
-    field: 'access_count',
-    type: DataTypes.INTEGER,
-    defaultValue: 0,
-  })
-  declare accessCount: number;
-  @Column({
-    field: 'access_date',
-    type: DataTypes.DATE(3),
-  })
-  declare lastAccessDate: Date;
-  @Column({
-    type: 'varchar(512)',
-    comment: 'description for this asset',
-  })
-  declare description: string;
-  @Column({
     type: 'varchar(16)',
     field: 'extname',
-    // allowNull: true,
+    allowNull: true,
     comment: 'file extname',
   })
   declare extname: string;
+  // @Column({
+  //   field: 'is_deleted',
+  //   type: DataTypes.BOOLEAN,
+  //   defaultValue: false,
+  //   comment: 'is asset deleted',
+  // })
+  // declare isDeleted: boolean;
   @Column({
     field: 'size',
     /** 8Byte */
@@ -92,6 +73,22 @@ export class Asset<T extends Model<T>> extends Model<T> {
     allowNull: false,
   })
   declare modifyDate: Date;
+  @Column({
+    field: 'access_count',
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  })
+  declare accessCount: number;
+  @Column({
+    field: 'access_date',
+    type: DataTypes.DATE(3),
+  })
+  declare lastAccessDate: Date;
+  @Column({
+    type: 'varchar(512)',
+    comment: 'description for this asset',
+  })
+  declare description: string;
   // @Column({
   //   field: 'create_at',
   //   type: DataTypes.DATE(3),
