@@ -1,5 +1,5 @@
 import {logColorful} from '../../service/external';
-import {DepartmentEmployee, Departments, Employees} from '../models';
+import {Departments, Employees} from '../models';
 import {getDefaultSequelize} from '../service';
 import {findEmployee} from './employee';
 
@@ -43,20 +43,6 @@ export async function findColleague() {
   }
 }
 
-export async function getDepartmentCountPerEmployee() {
-  const sequelize = await getDefaultSequelize();
-  const results = await DepartmentEmployee.findAll({
-    group: ['empNo'],
-    attributes: ['empNo', [sequelize.fn('count', sequelize.col('dept_no')), 'departmentCount']],
-    order: [[sequelize.col('departmentCount'), 'desc']],
-  });
-  logColorful({}, 'employee count', results.length);
-  logColorful(
-    {},
-    results.map(it => it.toJSON())
-  );
-  sequelize.close();
-}
 /**
 SELECT
 	dept_emp.emp_no,

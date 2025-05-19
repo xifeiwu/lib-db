@@ -1,5 +1,5 @@
 import {DataTypes} from 'sequelize';
-import {Column, ForeignKey, Model, Table} from 'sequelize-typescript';
+import {Column, ForeignKey, HasOne, Model, Table, BelongsTo} from 'sequelize-typescript';
 import {Employees} from './Employees.model';
 import {Departments} from './Departments.model';
 
@@ -34,4 +34,17 @@ export class DepartmentEmployee extends Model<DepartmentEmployee> {
     type: DataTypes.DATEONLY,
   })
   declare toDate: string;
+
+  @BelongsTo(() => Employees, {
+    foreignKey: 'empNo',
+    targetKey: 'empNo',
+    onDelete: 'CASCADE',
+  })
+  declare employee: Employees;
+  @BelongsTo(() => Departments, {
+    foreignKey: 'deptNo',
+    targetKey: 'deptNo',
+    onDelete: 'CASCADE',
+  })
+  declare department: Departments;
 }
