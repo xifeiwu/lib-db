@@ -21,5 +21,7 @@ export {
   hashStream,
   FileInfoTreeItem,
   getFileInfoTree,
-  hashData
+  hashData,
+  getFilePathInfo,
+  parseBasename
 } from '../../node';
