@@ -30,12 +30,17 @@ export class Asset<T extends Model<T>> extends Model<T> {
    */
   @Is('shouldBetween0And100', shouldBetween0And100)
   @Column({
-    field: 'level',
     type: DataTypes.TINYINT,
     defaultValue: 0,
     comment: 'asset quality',
   })
-  declare level: number;
+  declare quality: number;
+  @Column({
+    field: 'relative_path',
+    type: DataTypes.STRING,
+    allowNull: false,
+  })
+  declare relativePath: string;
   @Column({
     field: 'is_deleted',
     type: DataTypes.BOOLEAN,
@@ -44,6 +49,22 @@ export class Asset<T extends Model<T>> extends Model<T> {
   })
   declare isDeleted: boolean;
   @Column({
+    field: 'access_count',
+    type: DataTypes.INTEGER,
+    defaultValue: 0,
+  })
+  declare accessCount: number;
+  @Column({
+    field: 'access_date',
+    type: DataTypes.DATE(3),
+  })
+  declare lastAccessDate: Date;
+  @Column({
+    type: 'varchar(512)',
+    comment: 'description for this asset',
+  })
+  declare description: string;
+  @Column({
     type: 'varchar(16)',
     field: 'extname',
     // allowNull: true,
@@ -51,29 +72,12 @@ export class Asset<T extends Model<T>> extends Model<T> {
   })
   declare extname: string;
   @Column({
-    field: 'access_date',
-    type: DataTypes.DATE(3),
-  })
-  declare lastAccessDate: Date;
-  @Column({
-    field: 'access_count',
-    type: DataTypes.INTEGER,
-    defaultValue: 0,
-  })
-  declare accessCount: number;
-  @Column({
     field: 'size',
     /** 8Byte */
     type: DataTypes.BIGINT.UNSIGNED,
     allowNull: false,
   })
   declare size: number;
-  @Column({
-    field: 'relative_path',
-    type: DataTypes.STRING,
-    allowNull: false,
-  })
-  declare relativePath: string;
   @Column({
     field: 'change_date',
     type: DataTypes.DATE(3),

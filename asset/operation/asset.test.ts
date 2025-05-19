@@ -1,38 +1,52 @@
 import fs from 'fs';
 import path from 'path';
+import assert from 'assert';
 import {Table} from 'sequelize-typescript';
 import {Asset as AssetsBase} from '../models';
-import {getInstance, forceSync, getInstanceByShortCut, DIR_MODELS} from '../service';
-import {getFileInfoList, logColorful, hashStream} from '../service/external';
-import assert from 'assert';
-import {syncTableAsset} from '../operation';
+import {getInstanceByShortCut} from '../../service';
+import {getFileInfoList, logColorful, hashData} from '../../service/external';
+import {Sequelize, SyncOptions} from 'sequelize';
 
 @Table({
-  tableName: 'asset',
+  tableName: 'paranoid_asset',
+  timestamps: true,
+  paranoid: true,
 })
 class Asset extends AssetsBase<Asset> {}
 
-// export async function reCreateTable() {
-//   // const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
-//   await forceSync(sequelize);
-//   await sequelize.close();
-// }
-
-const maxSize = 1024 * 1024 * 50;
-export async function insertAssets() {
-  const sequelize = await getInstanceByShortCut({
-    models: [DIR_MODELS],
+const models = [AssetsBase, Asset];
+async function syncAssetsTables(options?: SyncOptions) {
+  return Promise.all(models.map(it => it.sync(options)));
+}
+let inst: Sequelize;
+async function getDefaultSequelize() {
+  if (inst) {
+    return inst;
+  }
+  inst = await getInstanceByShortCut({
+    models,
   });
-  await syncTableAsset({force: true});
-  const rootDir = path.resolve(process.env.HOME, 'Downloads');
-  const fileInfoList = getFileInfoList(rootDir, {
+  return inst;
+}
+
+const MAX_SIZE = 1024 * 1024 * 256;
+const ROOT_DIR = path.resolve(process.env.HOME, 'Downloads');
+function getFileList() {
+  const fileInfoList = getFileInfoList(ROOT_DIR, {
     dirFilter({basename}) {
       return !basename.startsWith('.');
     },
     fileFilter({basename}) {
-      return !basename.startsWith('.');
+      return basename.endsWith('.pdf');
     },
   });
+  return fileInfoList;
+}
+
+export async function insertAssets() {
+  const sequelize = await getDefaultSequelize();
+  await syncAssetsTables({force: true});
+  const fileInfoList = getFileList();
   const assetInfoMap: {
     [key: string]: Partial<Asset>;
   } = {};
@@ -49,12 +63,13 @@ export async function insertAssets() {
       continue;
     }
     /** Ignore large file as get hash of large file cost large resource */
-    if (size > maxSize) {
+    if (size > MAX_SIZE) {
+      logColorful({color: 'red'}, `ignore file ${relativePath} as it's too large.`);
       continue;
     }
-    const fullPath = path.resolve(rootDir, relativePath);
+    const fullPath = path.resolve(ROOT_DIR, relativePath);
     const extname = path.extname(fullPath);
-    const sha1 = await hashStream(fs.createReadStream(fullPath), {algorithm: 'sha1', encode: 'base64url'});
+    const sha1 = await hashData(fs.createReadStream(fullPath), {algorithm: 'sha1', encode: 'base64url'});
     const shortId = sha1.substring(0, 6);
     const assetInfo: Partial<Asset> = {
       id: sha1,
@@ -72,10 +87,9 @@ export async function insertAssets() {
     }
     assetInfoMap[sha1] = assetInfo;
     assetInfoList.push(assetInfo);
-    // const record = await Asset.create(assetInfo);
   }
-  await forceSync(sequelize);
   await Asset.bulkCreate(assetInfoList);
+  await AssetsBase.bulkCreate(assetInfoList);
   await sequelize.close();
   logColorful({}, assetInfoList);
 }

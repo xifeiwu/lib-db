@@ -21,4 +21,5 @@ export {
   hashStream,
   FileInfoTreeItem,
   getFileInfoTree,
+  hashData
 } from '../../node';

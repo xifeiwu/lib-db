@@ -1,5 +1,4 @@
 export {Session} from './auth/session.model';
-export {Asset} from './asset/asset.model';
 export {DataTypeExploreOnMysql, DataTypeExploreOnSqlite} from './data-type-explore.model';
 
 export {Bookmark} from './bookmark/bookmark.model';
