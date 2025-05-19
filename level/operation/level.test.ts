@@ -3,10 +3,25 @@ import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../../service/exte
 import {getDefaultSequelize} from './service';
 import {Level} from '../models';
 import {syncLevelTables} from './init';
+import {assert} from 'console';
+
+function getFileLevelOfDir() {
+  const TAEGET_DIR = path.resolve(process.env.HOME, 'Documents');
+  const fileTree = getFileInfoTree(TAEGET_DIR, {
+    maxDepth: 3,
+    fileFilter({basename}) {
+      return !basename.startsWith('.');
+    },
+    dirFilter({basename}) {
+      return !basename.startsWith('.');
+    },
+  });
+  return fileTree;
+}
 
 async function insertItem(item: FileInfoTreeItem, pid?: number) {
-  const {relativePath, children} = item;
-  const tag = await Level.create({name: relativePath, pid});
+  const {basename, children} = item;
+  const tag = await Level.create({name: basename, pid});
   if (!Array.isArray(children)) {
     return tag;
   }
@@ -17,17 +32,11 @@ async function insertItem(item: FileInfoTreeItem, pid?: number) {
   return tag;
 }
 
-export async function reInsertData() {
+export async function reInitData() {
   const sequelize = await getDefaultSequelize();
   await syncLevelTables({force: true});
-  const codeDir = path.resolve(process.env.HOME, 'Documents');
-  const fileTree = getFileInfoTree(codeDir, {
-    maxDepth: 3,
-    fileFilter({basename}) {
-      return !basename.startsWith('.');
-    },
-  });
-  await insertItem(fileTree);
+  const fileLevel = getFileLevelOfDir();
+  await insertItem(fileLevel);
   await sequelize.close();
 }
 
@@ -37,7 +46,32 @@ interface LevelItem {
   name: string;
   children?: LevelItem[];
 }
-export async function getLevelTreeFromDbData() {
+function theSame(p1: LevelItem, p2: FileInfoTreeItem) {
+  if (p1.name !== p2.basename) {
+    throw new Error(`basename not equal: ${p1.name}, ${p2.basename}`);
+  }
+  const {children: p1child} = p1;
+  const {children: p2child} = p2;
+  // For some case, p1Child is undefined, but p2Child is empty array
+  const checkChild =
+    Number(Array.isArray(p1child) && p1child.length > 0) ^
+    Number(Array.isArray(p2child) && p2child.length > 0);
+  if (checkChild !== 0) {
+    throw new Error(`One have child, but another not have`);
+  }
+  if (!Array.isArray(p1child)) {
+    return true;
+  }
+
+  if (p1child.length !== p2child.length) {
+    throw new Error(`children length not the same`);
+  }
+  return p1child.every((c1, index) => {
+    const c2 = p2child[index];
+    return theSame(c1, c2);
+  });
+}
+export async function generateLevelByDbData() {
   const sequelize = await getDefaultSequelize();
   const levelList = await Level.findAll({
     attributes: ['id', 'pid', 'name'],
@@ -52,7 +86,7 @@ export async function getLevelTreeFromDbData() {
 
   let root: LevelItem;
   for (const tagItem of Object.values(idToItem)) {
-    const {id, pid} = tagItem;
+    const {pid} = tagItem;
     if (pid === null) {
       if (root !== undefined) {
         throw new Error(`there are multiple root level: [${root.id}, ${pid}]`);
@@ -70,6 +104,10 @@ export async function getLevelTreeFromDbData() {
     }
   }
   logColorful({}, root);
+
+  const fileLevel = getFileLevelOfDir();
+  assert(theSame(root, fileLevel));
+
   await sequelize.close();
 }
 

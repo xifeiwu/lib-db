@@ -27,7 +27,6 @@ export class LevelBase<T extends Model<T>> extends Model<T> {
   declare order: number;
   // @ForeignKey(() => Level)
   @Column({
-    // field: 'p_id',
     type: DataType.INTEGER,
     allowNull: true,
     comment: 'id of parent level',
