@@ -1,6 +1,6 @@
 import {SyncOptions} from 'sequelize';
 import {Level} from '../models';
 
-export function syncTableLevel(options?: SyncOptions) {
+export function syncLevelTables(options?: SyncOptions) {
   return Level.sync(options);
 }

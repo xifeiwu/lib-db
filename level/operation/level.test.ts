@@ -1,8 +1,8 @@
 import path from 'path';
-import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../service/external';
-import {forceSync, getInstanceByShortCut} from '../service';
+import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../../service/external';
+import {getDefaultSequelize} from './service';
 import {Level} from '../models';
-import {syncTableLevel} from '../operation';
+import {syncLevelTables} from './init';
 
 async function insertItem(item: FileInfoTreeItem, pid?: number) {
   const {relativePath, children} = item;
@@ -18,17 +18,15 @@ async function insertItem(item: FileInfoTreeItem, pid?: number) {
 }
 
 export async function reInsertData() {
-  const sequelize = await getInstanceByShortCut({models: [Level]});
-  // await forceSync(sequelize);
-  await syncTableLevel({force: true});
-  const codeDir = path.resolve(process.env.HOME, 'code');
+  const sequelize = await getDefaultSequelize();
+  await syncLevelTables({force: true});
+  const codeDir = path.resolve(process.env.HOME, 'Documents');
   const fileTree = getFileInfoTree(codeDir, {
     maxDepth: 3,
     fileFilter({basename}) {
       return !basename.startsWith('.');
     },
   });
-  // console.log(fileTree);
   await insertItem(fileTree);
   await sequelize.close();
 }
@@ -39,10 +37,10 @@ interface LevelItem {
   name: string;
   children?: LevelItem[];
 }
-export async function getLevelTree() {
-  const sequelize = await getInstanceByShortCut({models: [Level]});
+export async function getLevelTreeFromDbData() {
+  const sequelize = await getDefaultSequelize();
   const levelList = await Level.findAll({
-    attributes: ['id', 'pid', 'name']
+    attributes: ['id', 'pid', 'name'],
   });
   const idToItem = levelList.reduce<{[id: number]: LevelItem}>((sum, it) => {
     const {id, name, pid} = it;
@@ -78,42 +76,42 @@ export async function getLevelTree() {
 // Related sql command:
 /**
 SELECT
-	`Level`.*,
-	`children`.`id` AS `children.id`,
-	`children`.`name` AS `children.name`,
-	`children`.`description` AS `children.description`,
-	`children`.`order` AS `children.order`,
-	`children`.`pid` AS `children.pid`,
-	`children`.`createdAt` AS `children.createdAt`,
-	`children`.`updatedAt` AS `children.updatedAt`,
-	`parent`.`id` AS `parent.id`,
-	`parent`.`name` AS `parent.name`,
-	`parent`.`description` AS `parent.description`,
-	`parent`.`order` AS `parent.order`,
-	`parent`.`pid` AS `parent.pid`,
-	`parent`.`createdAt` AS `parent.createdAt`,
-	`parent`.`updatedAt` AS `parent.updatedAt` 
+  `Level`.*,
+  `children`.`id` AS `children.id`,
+  `children`.`name` AS `children.name`,
+  `children`.`description` AS `children.description`,
+  `children`.`order` AS `children.order`,
+  `children`.`pid` AS `children.pid`,
+  `children`.`createdAt` AS `children.createdAt`,
+  `children`.`updatedAt` AS `children.updatedAt`,
+  `parent`.`id` AS `parent.id`,
+  `parent`.`name` AS `parent.name`,
+  `parent`.`description` AS `parent.description`,
+  `parent`.`order` AS `parent.order`,
+  `parent`.`pid` AS `parent.pid`,
+  `parent`.`createdAt` AS `parent.createdAt`,
+  `parent`.`updatedAt` AS `parent.updatedAt` 
 FROM
-	(
-	SELECT
-		`Level`.`id`,
-		`Level`.`name`,
-		`Level`.`description`,
-		`Level`.`order`,
-		`Level`.`pid`,
-		`Level`.`createdAt`,
-		`Level`.`updatedAt` 
-	FROM
-		`level` AS `Level` 
-	WHERE
-		`Level`.`name` = 'node' 
-		LIMIT 1 
-	) AS `Level`
-	LEFT OUTER JOIN `level` AS `children` ON `Level`.`id` = `children`.`pid`
-	LEFT OUTER JOIN `level` AS `parent` ON `Level`.`pid` = `parent`.`id`;
+  (
+  SELECT
+    `Level`.`id`,
+    `Level`.`name`,
+    `Level`.`description`,
+    `Level`.`order`,
+    `Level`.`pid`,
+    `Level`.`createdAt`,
+    `Level`.`updatedAt` 
+  FROM
+    `level` AS `Level` 
+  WHERE
+    `Level`.`name` = 'node' 
+    LIMIT 1 
+  ) AS `Level`
+  LEFT OUTER JOIN `level` AS `children` ON `Level`.`id` = `children`.`pid`
+  LEFT OUTER JOIN `level` AS `parent` ON `Level`.`pid` = `parent`.`id`;
  */
-export async function getTreeByName() {
-  const sequelize = await getInstanceByShortCut({models: [Level]});
+export async function findTreeByName() {
+  const sequelize = await getDefaultSequelize();
   // const sequelize = await getCurrentInstance();
   const level = await Level.findOne({
     where: {

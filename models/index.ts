@@ -1,7 +1,5 @@
-import {Model} from 'sequelize-typescript';
 export {Session} from './auth/session.model';
 export {Asset} from './asset/asset.model';
-export {Level, LevelBase} from './level/level.model';
 export {DataTypeExploreOnMysql, DataTypeExploreOnSqlite} from './data-type-explore.model';
 
 export {Bookmark} from './bookmark/bookmark.model';
@@ -15,7 +13,7 @@ type Feature = 'department-member';
 const featureToModels: {
   [feature in Feature]: any[];
 } = {
-  'department-member': ,
+  'department-member': [''],
 };
 export function getModelsByFeature(features: Feature[]) {
   const results: any[] = [];

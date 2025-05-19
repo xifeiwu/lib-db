@@ -24,7 +24,7 @@ export class LevelBase<T extends Model<T>> extends Model<T> {
     // field: 'order',
     comment: `what the position of this level should be in parent's children level list`,
   })
-  declare order: string;
+  declare order: number;
   // @ForeignKey(() => Level)
   @Column({
     // field: 'p_id',
