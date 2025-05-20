@@ -10,6 +10,9 @@ export {
   isFunction,
   htmlBody2Ast,
   formatDate,
+  PickPartial,
+  isDate,
+  toDate,
 } from '../../fe/common';
 export {
   getDbConfig,
@@ -23,5 +26,6 @@ export {
   getFileInfoTree,
   hashData,
   getFilePathInfo,
-  parseBasename
+  parseBasename,
+  GetFileListOption,
 } from '../../node';
