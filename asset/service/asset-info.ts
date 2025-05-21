@@ -12,7 +12,7 @@ import {
 } from '../../service/external';
 import {SHORT_ID_LENGTH} from './constant';
 import {AssetInfo, GetAssetInfoOptions, IdToAssetInfo} from './types';
-import {appendShortIdToFilePath, getShortIdInfoFromBasename} from './short-id';
+import {appendShortIdToFilePath, parseFilePath} from './short-id';
 
 export async function getSha1AsId(fullPath: string): Promise<Pick<Asset<any>, 'id' | 'shortId'>> {
   if (!fs.existsSync(fullPath)) {
@@ -35,8 +35,7 @@ export async function getAssetInfo(
   if (!fs.existsSync(fullPath)) {
     throw new Error(`File not exist: ${fullPath}`);
   }
-  const {basename, extname} = getFilePathInfo(fullPath);
-  const {shortId} = getShortIdInfoFromBasename(basename);
+  const {shortId, extname} = parseFilePath(fullPath);
   let id = null;
   let finalShortId = shortId;
   let newRelativePath = relativePath;

@@ -13,6 +13,7 @@ export {
   PickPartial,
   isDate,
   toDate,
+  runFuncTestCases,
 } from '../../fe/common';
 export {
   getDbConfig,
@@ -28,4 +29,5 @@ export {
   getFilePathInfo,
   parseBasename,
   GetFileListOption,
+  FilePathSegement,
 } from '../../node';
