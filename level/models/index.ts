@@ -1,5 +1,5 @@
-import {Level} from './level.model';
+import {Level, LevelBase} from './level.model';
 
-export {Level};
+export {Level, LevelBase};
 export const models = [Level];
 export const modelPath = __dirname;

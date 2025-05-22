@@ -1,8 +1,8 @@
 import {ModelStatic} from 'sequelize';
-import {Level} from '../models';
+import {Level, LevelBase} from '../models';
 import {LevelItemInfoForAdd} from '../types';
 
-export async function insertLevelItem(Level: ModelStatic<Level>, item: LevelItemInfoForAdd, pid?: number) {
+export async function insertLevelItem(Level: ModelStatic<LevelBase>, item: LevelItemInfoForAdd, pid?: number) {
   const {name, children} = item;
   const inst = await Level.create({name, pid});
   if (!Array.isArray(children)) {
@@ -15,10 +15,10 @@ export async function insertLevelItem(Level: ModelStatic<Level>, item: LevelItem
   return inst;
 }
 
-export async function generateLevelByDbData(Level: ModelStatic<Level>) {
+export async function generateLevelByDbData(Level: ModelStatic<LevelBase>) {
   const levelList = await Level.findAll();
   const levelObj = levelList.reduce<{
-    [id: number]: Level;
+    [id: number]: LevelBase;
   }>((sum, it) => {
     const {id, name, pid} = it;
     return {
@@ -27,7 +27,7 @@ export async function generateLevelByDbData(Level: ModelStatic<Level>) {
     };
   }, {});
 
-  let rootList: Level[] = [];
+  let rootList: LevelBase[] = [];
   for (const inst of levelList) {
     const {pid} = inst;
     if (pid === null) {

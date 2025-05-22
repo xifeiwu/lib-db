@@ -4,7 +4,7 @@ import {BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table} from 'se
   tableName: 'level',
   timestamps: true,
 })
-export class Level<T extends Model<T> = any> extends Model<T> {
+export class LevelBase<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: DataType.INTEGER,
     autoIncrement: true,
@@ -36,14 +36,33 @@ export class Level<T extends Model<T> = any> extends Model<T> {
     comment: 'id of parent level',
   })
   declare pid: number;
+
+  /** Should be override by Sub Class */
+  // @HasMany(() => LevelBase, {
+  //   foreignKey: 'pid',
+  //   onDelete: 'SET NULL',
+  //   onUpdate: 'CASCADE',
+  // })
+  declare children: LevelBase[];
+  // @BelongsTo(() => LevelBase, {
+  //   foreignKey: 'pid',
+  // })
+  declare parent: LevelBase;
+}
+
+@Table({
+  tableName: 'level',
+  timestamps: true,
+})
+export class Level extends LevelBase<Level> {
   @HasMany(() => Level, {
     foreignKey: 'pid',
     onDelete: 'SET NULL',
     onUpdate: 'CASCADE',
   })
-  children: Level[];
+  declare children: Level[];
   @BelongsTo(() => Level, {
     foreignKey: 'pid',
   })
-  parent: Level;
+  declare parent: Level;
 }

@@ -1,9 +1,9 @@
 import path from 'path';
 import {FileInfoTreeItem, getFileInfoTree} from '../../service/external';
-import {Level} from '../models';
+import {Level, LevelBase} from '../models';
 import {assert} from 'console';
-import {Table} from 'sequelize-typescript';
-import {InferAttributes, Sequelize, SyncOptions} from 'sequelize';
+import {HasMany, Table, BelongsTo} from 'sequelize-typescript';
+import {Sequelize, SyncOptions} from 'sequelize';
 import {getInstanceByShortCut} from '../../service';
 import {LevelItemInfoForAdd} from '../types';
 import {generateLevelByDbData, insertLevelItem} from '../raw-data';
@@ -13,8 +13,20 @@ import {generateLevelByDbData, insertLevelItem} from '../raw-data';
   timestamps: true,
   paranoid: true,
 })
-class FileStructure extends Level<FileStructure> {}
-const models = [Level, FileStructure];
+class FileStructure extends LevelBase<FileStructure> {
+  @HasMany(() => FileStructure, {
+    foreignKey: 'pid',
+    onDelete: 'SET NULL',
+    onUpdate: 'CASCADE',
+  })
+  declare children: FileStructure[];
+  @BelongsTo(() => FileStructure, {
+    foreignKey: 'pid',
+  })
+  declare parent: FileStructure;
+}
+
+const models = [LevelBase, Level, FileStructure];
 async function syncLevelTables(options?: SyncOptions) {
   return Promise.all(models.map(it => it.sync(options)));
 }
@@ -62,7 +74,7 @@ export async function reInitData() {
   await sequelize.close();
 }
 
-function theSame(p1: Level, p2: FileInfoTreeItem) {
+function theSame(p1: LevelBase, p2: FileInfoTreeItem) {
   if (p1.name !== p2.basename) {
     throw new Error(`basename not equal: ${p1.name}, ${p2.basename}`);
   }
@@ -136,12 +148,16 @@ FROM
   LEFT OUTER JOIN `level` AS `children` ON `Level`.`id` = `children`.`pid`
   LEFT OUTER JOIN `level` AS `parent` ON `Level`.`pid` = `parent`.`id`;
  */
+
+/**
+ * sqlite is case sensitive
+ */
 export async function findTreeByName() {
   const sequelize = await getDefaultSequelize();
-  // const sequelize = await getCurrentInstance();
   const level = await FileStructure.findOne({
     where: {
-      name: 'zoom',
+      name: 'Zoom',
+      // name: 'zoom',
     },
     include: [
       {
