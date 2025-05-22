@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {getFileList, GetFileListOption} from '../../service/external';
-import {removeShortIdInFilePath} from '../service';
+import {removeShortIdInFilePath} from '../raw-data';
 
 export function removeShortIdSuffixOfDir(
   targetDir: string,

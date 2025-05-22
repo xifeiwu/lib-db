@@ -11,7 +11,7 @@ import {
   getFileList,
 } from '../../service/external';
 import {SHORT_ID_LENGTH} from './constant';
-import {AssetInfo, GetAssetInfoOptions, IdToAssetInfo} from './types';
+import {AssetInfo, GetAssetInfoOptions, IdToAssetInfo} from '../types';
 import {appendShortIdToFilePath, parseFilePath} from './short-id';
 
 export async function getSha1AsId(fullPath: string): Promise<Pick<Asset<any>, 'id' | 'shortId'>> {
@@ -143,7 +143,7 @@ export function diffAssets(record: AssetInfo, asset: AssetInfo) {
     // if (key === 'relativePath') {
     //   continue;
     // }
-    if (!compareAssetProp(value, record[key])) {
+    if (!compareAssetProp(value as any, record[key])) {
       diff[key] = value;
     }
   }

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {getFilePathInfo, parseBasename, FilePathSegement} from '../../service/external';
+import {getFilePathInfo, FilePathSegement} from '../../service/external';
 import {SHORT_ID_LENGTH, REG_SHORT_ID} from './constant';
 
 interface FilePathParseResult extends FilePathSegement {
@@ -42,8 +42,8 @@ export function appendShortIdToFilePath(filePath: string, newShortId: string) {
 
 /**
  * Return the same value if short id not exist
- * @param filePath 
- * @returns 
+ * @param filePath
+ * @returns
  */
 export function removeShortIdInFilePath(filePath: string) {
   const {dirname, extname, shortId, bareBasenameWithoutShortId} = parseFilePath(filePath);
