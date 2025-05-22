@@ -1,6 +1,10 @@
 import {BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table} from 'sequelize-typescript';
 
-export class LevelBase<T extends Model<T>> extends Model<T> {
+@Table({
+  tableName: 'level',
+  timestamps: true,
+})
+export class Level<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: DataType.INTEGER,
     autoIncrement: true,
@@ -32,13 +36,6 @@ export class LevelBase<T extends Model<T>> extends Model<T> {
     comment: 'id of parent level',
   })
   declare pid: number;
-}
-
-@Table({
-  tableName: 'level',
-  timestamps: true,
-})
-export class Level extends LevelBase<Level> {
   @HasMany(() => Level, {
     foreignKey: 'pid',
     onDelete: 'SET NULL',
