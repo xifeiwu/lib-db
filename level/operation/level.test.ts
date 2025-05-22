@@ -1,18 +1,20 @@
 import path from 'path';
-import {FileInfoTreeItem, getFileInfoTree, logColorful} from '../../service/external';
-import {Level as LevelBase} from '../models';
+import {FileInfoTreeItem, getFileInfoTree} from '../../service/external';
+import {Level} from '../models';
 import {assert} from 'console';
-import {ModelCtor, Table} from 'sequelize-typescript';
-import {Sequelize, SyncOptions} from 'sequelize';
+import {Table} from 'sequelize-typescript';
+import {InferAttributes, Sequelize, SyncOptions} from 'sequelize';
 import {getInstanceByShortCut} from '../../service';
+import {LevelItemInfoForAdd} from '../types';
+import {generateLevelByDbData, insertLevelItem} from '../raw-data';
 
 @Table({
   tableName: 'file_structure',
   timestamps: true,
   paranoid: true,
 })
-class FileStructure extends LevelBase<FileStructure> {}
-const models = [LevelBase, FileStructure];
+class FileStructure extends Level<FileStructure> {}
+const models = [Level, FileStructure];
 async function syncLevelTables(options?: SyncOptions) {
   return Promise.all(models.map(it => it.sync(options)));
 }
@@ -41,35 +43,26 @@ function getFileLevelOfDir() {
   return fileTree;
 }
 
-async function insertItem(item: FileInfoTreeItem, Level: ModelCtor<LevelBase>, pid?: number) {
-  const {basename, children} = item;
-  const tag = await Level.create({name: basename, pid});
-  if (!Array.isArray(children)) {
-    return tag;
+function convertFileTreeToLevelItem(fileItem: FileInfoTreeItem): LevelItemInfoForAdd {
+  const {basename: name, children} = fileItem;
+  const levelItem: LevelItemInfoForAdd = {name};
+  if (Array.isArray(children)) {
+    levelItem.children = children.map(convertFileTreeToLevelItem);
   }
-  for (const child of children) {
-    const subTag = await insertItem(child, Level, tag.id);
-    console.log(subTag.toJSON());
-  }
-  return tag;
+  return levelItem;
 }
 
 export async function reInitData() {
   const sequelize = await getDefaultSequelize();
   await syncLevelTables({force: true});
   const fileLevel = getFileLevelOfDir();
-  await insertItem(fileLevel, LevelBase);
-  await insertItem(fileLevel, FileStructure);
+  const levelItem = convertFileTreeToLevelItem(fileLevel);
+  await insertLevelItem(Level, levelItem);
+  await insertLevelItem(FileStructure, levelItem);
   await sequelize.close();
 }
 
-interface LevelItem {
-  id: number;
-  pid?: number;
-  name: string;
-  children?: LevelItem[];
-}
-function theSame(p1: LevelItem, p2: FileInfoTreeItem) {
+function theSame(p1: Level, p2: FileInfoTreeItem) {
   if (p1.name !== p2.basename) {
     throw new Error(`basename not equal: ${p1.name}, ${p2.basename}`);
   }
@@ -94,43 +87,15 @@ function theSame(p1: LevelItem, p2: FileInfoTreeItem) {
     return theSame(c1, c2);
   });
 }
-export async function generateLevelByDbData() {
+
+export async function runGenerateLevelByDbData() {
   const sequelize = await getDefaultSequelize();
-  const levelList = await FileStructure.findAll({
-    attributes: ['id', 'pid', 'name'],
-  });
-  const idToItem = levelList.reduce<{[id: number]: LevelItem}>((sum, it) => {
-    const {id, name, pid} = it;
-    return {
-      ...sum,
-      [it.id]: {id, pid, name},
-    };
-  }, {});
-
-  let root: LevelItem;
-  for (const tagItem of Object.values(idToItem)) {
-    const {pid} = tagItem;
-    if (pid === null) {
-      if (root !== undefined) {
-        throw new Error(`there are multiple root level: [${root.id}, ${pid}]`);
-      }
-      root = tagItem;
-    } else {
-      const parent = idToItem[pid];
-      if (!parent) {
-        throw new Error(`level item with parent id ${pid} not exist`);
-      }
-      if (!Array.isArray(parent.children)) {
-        parent.children = [];
-      }
-      parent.children.push(tagItem);
-    }
-  }
-  logColorful({}, root);
-
+  const levelInfo = await generateLevelByDbData(FileStructure);
+  const levelInfo2 = await generateLevelByDbData(Level);
+  assert(levelInfo.length === 1);
   const fileLevel = getFileLevelOfDir();
-  assert(theSame(root, fileLevel));
-
+  assert(theSame(levelInfo[0], fileLevel));
+  assert(theSame(levelInfo2[0], fileLevel));
   await sequelize.close();
 }
 
@@ -176,7 +141,7 @@ export async function findTreeByName() {
   // const sequelize = await getCurrentInstance();
   const level = await FileStructure.findOne({
     where: {
-      name: 'node',
+      name: 'zoom',
     },
     include: [
       {

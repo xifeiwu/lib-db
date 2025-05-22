@@ -11,6 +11,7 @@ export {
   htmlBody2Ast,
   formatDate,
   PickPartial,
+  PartialExcept,
   isDate,
   toDate,
   runFuncTestCases,
