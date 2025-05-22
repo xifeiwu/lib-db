@@ -9,7 +9,7 @@ import {shouldBetween0And100} from '../../service';
   tableName: 'asset',
   timestamps: true,
 })
-export class Asset<T extends Model<T>> extends Model<T> {
+export class Asset<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: 'char(27)',
     field: 'id',
