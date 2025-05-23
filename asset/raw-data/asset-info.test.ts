@@ -11,6 +11,6 @@ export async function runGetSha1Info() {
 export async function runGetAssetInfo() {
   const relativePath = 'book/HTTP权威指南[7rkqcO].pdf';
   const rootDir = path.join(process.env.HOME, 'Documents');
-  const assetInfo = await getAssetInfo(rootDir, relativePath);
+  const assetInfo = await getAssetInfo({rootDir, relativePath});
   logColorful({}, assetInfo);
 }

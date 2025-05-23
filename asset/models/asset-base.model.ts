@@ -4,12 +4,13 @@ import {shouldBetween0And100} from '../../service';
 
 /**
  * It can be used as a Base Model
+ * 1. The Base Model should also be added to models list for Sequelize initialization, or the model based on it will not work.
  */
 @Table({
-  tableName: 'asset',
+  tableName: 'asset_base',
   timestamps: true,
 })
-export class Asset<T extends Model<T> = any> extends Model<T> {
+export class AssetBase<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: 'char(27)',
     field: 'id',

@@ -1,20 +1,18 @@
-import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
-import {Table} from 'sequelize-typescript';
-import {Asset} from '../models';
+import {ModelCtor, Table} from 'sequelize-typescript';
+import {AssetBase, AssetParanoid} from '../models';
 import {getInstanceByShortCut} from '../../service';
-import {getFileInfoList, logColorful, hashData} from '../../service/external';
+import {getFileInfoList, logColorful} from '../../service/external';
 import {Sequelize, SyncOptions} from 'sequelize';
+import {getFullAssetInfo} from '../raw-data';
 
 @Table({
-  tableName: 'asset_paranoid',
-  timestamps: true,
-  paranoid: true,
+  tableName: 'asset_document',
 })
-class AssetCustom extends Asset<AssetCustom> {}
+class Document extends AssetParanoid<Document> {}
 
-const models = [Asset, AssetCustom];
+const models = [AssetBase, Document];
 async function syncAssetsTables(options?: SyncOptions) {
   return Promise.all(models.map(it => it.sync(options)));
 }
@@ -43,38 +41,15 @@ function getFileList() {
   return fileInfoList;
 }
 
-async function getAssetInfo(rootDir: string, relativePath: string) {
-  const fullPath = path.resolve(rootDir, relativePath);
-  if (!fs.existsSync(fullPath)) {
-    throw new Error(`File not exist: ${fullPath}`);
-  }
-  const stat = fs.statSync(fullPath);
-  const {size, ctime, mtime} = stat;
-
-  const extname = path.extname(fullPath);
-  const sha1 = await hashData(fs.createReadStream(fullPath), {algorithm: 'sha1', encode: 'base64url'});
-  const shortId = sha1.substring(0, 6);
-  const assetInfo: Partial<Asset<any>> = {
-    id: sha1,
-    shortId,
-    size,
-    relativePath,
-    extname,
-    changeDate: ctime,
-    modifyDate: mtime,
-  };
-  return assetInfo;
-}
-
 export async function reInitAssets() {
   const sequelize = await getDefaultSequelize();
   await syncAssetsTables({force: true});
   const fileInfoList = getFileList();
   const assetInfoMap: {
-    [key: string]: Partial<AssetCustom>;
+    [key: string]: Partial<Document>;
   } = {};
   const duplicateFile: string[][] = [];
-  const assetInfoList: Partial<AssetCustom>[] = [];
+  const assetInfoList: Partial<Document>[] = [];
   for (const fileInfo of fileInfoList) {
     const {
       children,
@@ -90,42 +65,19 @@ export async function reInitAssets() {
       logColorful({color: 'red'}, `ignore file ${relativePath} as it's too large.`);
       continue;
     }
-    const fullPath = path.resolve(ROOT_DIR, relativePath);
-    const extname = path.extname(fullPath);
-    const sha1 = await hashData(fs.createReadStream(fullPath), {algorithm: 'sha1', encode: 'base64url'});
-    const shortId = sha1.substring(0, 6);
-    const assetInfo: Partial<AssetCustom> = {
-      id: sha1,
-      shortId,
-      size,
-      relativePath,
-      extname,
-      changeDate: ctime,
-      modifyDate: mtime,
-    };
+    const assetInfo = await getFullAssetInfo({rootDir: ROOT_DIR, relativePath});
+    const {id} = assetInfo;
     /** Avoid insert file info with same sha1 */
-    if (assetInfoMap[sha1]) {
-      duplicateFile.push([sha1, relativePath, assetInfoMap[sha1].relativePath]);
+    if (assetInfoMap[id]) {
+      duplicateFile.push([id, relativePath, assetInfoMap[id].relativePath]);
       continue;
     }
-    assetInfoMap[sha1] = assetInfo;
+    assetInfoMap[id] = assetInfo;
     assetInfoList.push(assetInfo);
   }
-  await AssetCustom.bulkCreate(assetInfoList);
-  await Asset.bulkCreate(assetInfoList);
+  await Document.bulkCreate(assetInfoList);
+  await AssetBase.bulkCreate(assetInfoList);
   logColorful({}, assetInfoList);
-}
-
-export async function findAsset() {
-  // const sequelize = await getInstance({models: [Asset]}, {dbSource: 'local_explorer_explore'});
-  const sequelize = await getInstanceByShortCut({models: [AssetCustom]});
-  const asset = await AssetCustom.findOne({
-    raw: true,
-  });
-  assert(asset.modifyDate instanceof Date);
-  /** Date will be converted to string during stringify */
-  console.log(asset);
-  await sequelize.close();
 }
 
 /**
@@ -136,71 +88,68 @@ export async function paranoid() {
 
   const targetFile = 'xifeiwu.pdf';
 
-  // Make sure record exist.
-  const deletedCount = await AssetCustom.destroy({
-    where: {
-      relativePath: targetFile,
-    },
-    force: true,
-  });
-  logColorful({color: 'red'}, `${deletedCount} deleted`);
-  await AssetCustom.create(await getAssetInfo(ROOT_DIR, targetFile));
+  async function runOnce(Asset: ModelCtor<AssetBase>, param: {isParanoid?: boolean}) {
+    const {isParanoid} = param;
+    // Make sure target record exist.
+    const deletedCount = await Asset.destroy({
+      where: {
+        relativePath: targetFile,
+      },
+      force: true,
+    });
+    logColorful({color: 'red'}, `${deletedCount} deleted`);
+    await Asset.create(await getFullAssetInfo({rootDir: ROOT_DIR, relativePath: targetFile}));
 
-  const count = await AssetCustom.count();
-  const theAsset = await AssetCustom.findOne({
-    where: {
-      relativePath: targetFile,
-    },
-  });
-  await theAsset.destroy();
-  const asset1 = await AssetCustom.findOne({
-    where: {
-      relativePath: targetFile,
-    },
-  });
-  assert.equal(asset1, null);
-  const asset2 = await AssetCustom.findOne({
+    const count = await Asset.count();
+    const theAsset = await Asset.findOne({
+      where: {
+        relativePath: targetFile,
+      },
+    });
+    await theAsset.destroy();
+    const asset1 = await Asset.findOne({
+      where: {
+        relativePath: targetFile,
+      },
+    });
+    assert.equal(asset1, null);
+    const asset2 = await Asset.findOne({
+      where: {
+        relativePath: targetFile,
+      },
+      paranoid: false,
+    });
+    if (isParanoid) {
+      assert(asset2 instanceof Asset);
+    } else {
+      assert.equal(asset2, null);
+    }
+    const count2 = await Asset.count();
+    assert.equal(count, count2 + 1);
+    const count3 = await Asset.count({paranoid: false});
+    if (isParanoid) {
+      assert.equal(count, count3);
+    } else {
+      assert.equal(count, count3 + 1);
+    }
+  }
+  // await runOnce(AssetBase, {isParanoid: false});
+  await runOnce(Document, {isParanoid: true});
+  await sequelize.close();
+}
+
+export async function assetProps() {
+  const targetFile = 'xifeiwu.pdf';
+  const sequelize = await getDefaultSequelize();
+  const asset = await Document.findOne({
     // raw: true,
     where: {
       relativePath: targetFile,
     },
     paranoid: false,
   });
-  assert(asset2 instanceof AssetCustom);
-  const count2 = await AssetCustom.count();
-  const count3 = await AssetCustom.count({paranoid: false});
-  assert.equal(count, count2 + 1);
-  assert.equal(count, count3);
-
-  await sequelize.close();
-}
-
-export async function destroyByModel() {
-  const sequelize = await getInstanceByShortCut({models: [AssetCustom]});
-  const relativePath = 'IMG-9.jpg';
-  const asset = await AssetCustom.findOne({
-    // raw: true,
-    where: {
-      relativePath,
-    },
-  });
-  logColorful({}, asset.toJSON());
-  /**
-   * where condition is must to have
-   * Missing where or truncate attribute in the options parameter of model.destroy
-   */
-  const result = await AssetCustom.destroy({
-    where: {
-      relativePath,
-    },
-  });
-  assert.equal(result, 1);
-  const newAsset = await AssetCustom.findOne({
-    // raw: true,
-    where: {
-      relativePath,
-    },
-  });
-  assert.equal(newAsset, null);
+  assert(asset.modifyDate instanceof Date);
+  /** Date will be converted to string during stringify */
+  console.log(asset.toJSON());
   await sequelize.close();
 }

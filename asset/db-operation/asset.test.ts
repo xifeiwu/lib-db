@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
 import {Table} from 'sequelize-typescript';
-import {Asset} from '../models';
+import {AssetBase} from '../models';
 import {getInstanceByShortCut} from '../../service';
 import {getFileInfoList, logColorful, hashData} from '../../service/external';
 import {Sequelize, SyncOptions, where} from 'sequelize';
@@ -12,9 +12,9 @@ import {Sequelize, SyncOptions, where} from 'sequelize';
   timestamps: true,
   paranoid: true,
 })
-class AssetCustom extends Asset<AssetCustom> {}
+class AssetCustom extends AssetBase<AssetCustom> {}
 
-const models = [Asset, AssetCustom];
+const models = [AssetBase, AssetCustom];
 async function syncAssetsTables(options?: SyncOptions) {
   return Promise.all(models.map(it => it.sync(options)));
 }
@@ -54,7 +54,7 @@ async function getAssetInfo(rootDir: string, relativePath: string) {
   const extname = path.extname(fullPath);
   const sha1 = await hashData(fs.createReadStream(fullPath), {algorithm: 'sha1', encode: 'base64url'});
   const shortId = sha1.substring(0, 6);
-  const assetInfo: Partial<Asset<any>> = {
+  const assetInfo: Partial<AssetBase<any>> = {
     id: sha1,
     shortId,
     size,
@@ -112,7 +112,7 @@ export async function reInitAssets() {
     assetInfoList.push(assetInfo);
   }
   await AssetCustom.bulkCreate(assetInfoList);
-  await Asset.bulkCreate(assetInfoList);
+  await AssetBase.bulkCreate(assetInfoList);
   logColorful({}, assetInfoList);
 }
 

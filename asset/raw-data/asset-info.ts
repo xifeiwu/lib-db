@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {Asset} from '../models';
+import {AssetBase} from '../models';
 import {
   GetFileListOption,
   getFilePathInfo,
@@ -11,10 +11,10 @@ import {
   getFileList,
 } from '../../service/external';
 import {SHORT_ID_LENGTH} from './constant';
-import {AssetInfo, GetAssetInfoOptions, IdToAssetInfo} from '../types';
+import {AssetInfo, FullAssetInfo, GetAssetInfoParams, IdToAssetInfo} from '../types';
 import {appendShortIdToFilePath, parseFilePath} from './short-id';
 
-export async function getSha1AsId(fullPath: string): Promise<Pick<Asset<any>, 'id' | 'shortId'>> {
+export async function getSha1AsId(fullPath: string): Promise<Pick<AssetBase<any>, 'id' | 'shortId'>> {
   if (!fs.existsSync(fullPath)) {
     throw new Error(`file not exist: ${fullPath}`);
   }
@@ -25,18 +25,18 @@ export async function getSha1AsId(fullPath: string): Promise<Pick<Asset<any>, 'i
   };
 }
 
-export async function getAssetInfo(
-  relativePath: string,
-  rootDir: string,
-  options?: GetAssetInfoOptions
-): Promise<AssetInfo> {
-  const {reCalcId, appendIdToFile} = options ?? {};
+/**
+ * Get info from asset, try to avoid sha1 calculation as much as possible
+ * @returns
+ */
+export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetInfo> {
+  const {relativePath, rootDir, reCalcId, appendShortId} = options ?? {};
   const fullPath = path.join(rootDir, relativePath);
   if (!fs.existsSync(fullPath)) {
     throw new Error(`File not exist: ${fullPath}`);
   }
   const {shortId, extname} = parseFilePath(fullPath);
-  let id = null;
+  let id: string;
   let finalShortId = shortId;
   let newRelativePath = relativePath;
   if (reCalcId || !shortId) {
@@ -45,7 +45,7 @@ export async function getAssetInfo(
     if (shortId !== sha1Info.shortId) {
       finalShortId = sha1Info.shortId;
       /** If shortIdFromBaseName exist and different from shortId calculated, we should update shortId on file basename */
-      if (shortId || appendIdToFile) {
+      if (shortId || appendShortId) {
         newRelativePath = appendShortIdToFilePath(relativePath, shortId);
         if (newRelativePath !== relativePath) {
           fs.renameSync(path.resolve(rootDir, fullPath), path.resolve(rootDir, newRelativePath));
@@ -58,7 +58,7 @@ export async function getAssetInfo(
   const stat = fs.statSync(newFullPath);
   const {ctime, mtime, size: sizeInByte} = stat;
   const assetInfo: AssetInfo = {
-    shortId,
+    shortId: finalShortId,
     relativePath: newRelativePath,
     changeDate: ctime,
     modifyDate: mtime,
@@ -72,21 +72,32 @@ export async function getAssetInfo(
   return assetInfo;
 }
 
-export async function getFullAssetInfo(assetInfo: AssetInfo, rootDir: string): Promise<Required<AssetInfo>> {
-  const {id: fileId, relativePath} = assetInfo;
+export async function getFullAssetInfo(options: GetAssetInfoParams) {
+  const assetInfo = await getAssetInfo({...options, reCalcId: true});
+  return assetInfo;
+}
+
+export async function toFullAssetInfo(
+  assetInfo: AssetInfo,
+  rootDir: string,
+  options?: Pick<GetAssetInfoParams, 'appendShortId'>
+): Promise<FullAssetInfo> {
+  const {id, relativePath} = assetInfo;
   /** id is undefined means, shortId is got from filePath, which is not correct maybe. */
-  if (!fileId) {
-    return getAssetInfo(relativePath, rootDir, {
+  if (id === undefined) {
+    return getAssetInfo({
+      relativePath,
+      rootDir,
+      ...(options ?? {}),
       reCalcId: true,
-      appendIdToFile: true,
     }) as Promise<Required<AssetInfo>>;
   }
-  return {...assetInfo, id: fileId};
+  return {...assetInfo, id: id};
 }
 
 export async function getAssetInfoOfDir(
   targetDir: string,
-  options?: GetAssetInfoOptions & {getFileListOption?: GetFileListOption}
+  options?: GetAssetInfoParams & {getFileListOption?: GetFileListOption}
 ) {
   const {
     getFileListOption = {
@@ -102,7 +113,7 @@ export async function getAssetInfoOfDir(
   const idToFileInfo: IdToAssetInfo = {};
   const fileList = getFileList(targetDir, getFileListOption);
   for (const relativePath of fileList) {
-    const fileAssetsInfo = await getAssetInfo(relativePath, targetDir, getAssetInfoOptions);
+    const fileAssetsInfo = await getAssetInfo({relativePath, rootDir: targetDir, ...getAssetInfoOptions});
     const {shortId} = fileAssetsInfo;
     if (!idToFileInfo[shortId]) {
       idToFileInfo[shortId] = fileAssetsInfo;
