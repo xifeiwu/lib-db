@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import {getAssetInfo, getDirAssetMeta, getSha1AsId} from './asset-info';
-import {logColorful} from '../../service/external';
-import {makeSureDirExist} from '../../../node';
+import {getAssetInfo, getDirAssetMeta, getDirAssetMetaFile, getDirAssetStateChange, getSha1AsId} from './asset-info';
+import {logColorful, makeSureDirExist} from '../../service/external';
 
 export async function runGetSha1Info() {
   const fullPath = path.join(process.env.HOME, 'Documents', 'book/HTTP权威指南[7rkqcO].pdf');
@@ -30,9 +29,17 @@ export async function runGetDirAssetMeta() {
         return !basename.startsWith('.');
       },
     },
+    reCalcId: true,
   });
   logColorful({}, assetMeta);
-  const metaDir = path.join(rootDir, '.meta');
-  makeSureDirExist(metaDir, {isDir: true});
-  fs.writeFileSync(path.resolve(metaDir, 'index.ts'), `export const meta = ${JSON.stringify(assetMeta)}`);
+  // const metaDir = path.join(rootDir, '.meta');
+  // makeSureDirExist(metaDir, {isDir: true});
+  const metaFile = getDirAssetMetaFile(rootDir);
+  fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta)}`);
+}
+
+export async function runGetDirAssetStateChange() {
+  const rootDir = path.resolve(__dirname, '..');
+  const results = await getDirAssetStateChange(rootDir);
+  logColorful({}, results);
 }

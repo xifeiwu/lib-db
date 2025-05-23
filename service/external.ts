@@ -32,4 +32,5 @@ export {
   GetFileListOption,
   FilePathSegement,
   GoThroughDirOptions,
+  makeSureDirExist,
 } from '../../node';
