@@ -27,6 +27,11 @@ export type DirAssetMeta = {
   children: Array<DirAssetMeta | AssetInfoFull>;
 };
 
+export type ShortIdToAssetInfo = Record<string, AssetInfoFull | AssetInfoFull[]>;
+
+/**
+ * @deprecated by ShortIdToAssetInfo
+ */
 export type IdToAssetInfo = Record<string, AssetInfoPartial | Array<AssetInfoPartial>>;
 
 export interface GetAssetInfoParams {
