@@ -31,4 +31,5 @@ export {
   parseBasename,
   GetFileListOption,
   FilePathSegement,
+  GoThroughDirOptions,
 } from '../../node';

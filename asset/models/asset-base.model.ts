@@ -13,11 +13,11 @@ import {shouldBetween0And100} from '../../service';
 export class AssetBase<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: 'char(27)',
-    field: 'id',
+    field: 'sha1',
     primaryKey: true,
     comment: 'sha1 base64url digest for asset content',
   })
-  declare id: string;
+  declare sha1: string;
   @Column({
     type: 'char(8)',
     field: 'short_id',

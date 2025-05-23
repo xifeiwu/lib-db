@@ -66,13 +66,13 @@ export async function reInitAssets() {
       continue;
     }
     const assetInfo = await getFullAssetInfo({rootDir: ROOT_DIR, relativePath});
-    const {id} = assetInfo;
+    const {sha1} = assetInfo;
     /** Avoid insert file info with same sha1 */
-    if (assetInfoMap[id]) {
-      duplicateFile.push([id, relativePath, assetInfoMap[id].relativePath]);
+    if (assetInfoMap[sha1]) {
+      duplicateFile.push([sha1, relativePath, assetInfoMap[sha1].relativePath]);
       continue;
     }
-    assetInfoMap[id] = assetInfo;
+    assetInfoMap[sha1] = assetInfo;
     assetInfoList.push(assetInfo);
   }
   await Document.bulkCreate(assetInfoList);
