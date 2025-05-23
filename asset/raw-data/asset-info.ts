@@ -38,18 +38,18 @@ export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetI
   if (!fs.existsSync(fullPath)) {
     throw new Error(`File not exist: ${fullPath}`);
   }
-  const {shortId, extname} = parseFilePath(fullPath);
+  const {shortId: shortIdFromName, extname} = parseFilePath(fullPath);
   let sha1: string;
-  let finalShortId = shortId;
+  let shortId = shortIdFromName;
   let newRelativePath = relativePath;
-  if (reCalcId || !shortId) {
+  if (reCalcId) {
     const sha1Info = await getSha1AsId(fullPath);
     sha1 = sha1Info.id;
-    if (shortId !== sha1Info.shortId) {
-      finalShortId = sha1Info.shortId;
+    if (shortIdFromName !== sha1Info.shortId) {
+      shortId = sha1Info.shortId;
       /** If shortIdFromBaseName exist and different from shortId calculated, we should update shortId on file basename */
-      if (shortId || appendShortId) {
-        newRelativePath = appendShortIdToFilePath(relativePath, shortId);
+      if (shortIdFromName || appendShortId) {
+        newRelativePath = appendShortIdToFilePath(relativePath, shortIdFromName);
         if (newRelativePath !== relativePath) {
           fs.renameSync(path.resolve(rootDir, fullPath), path.resolve(rootDir, newRelativePath));
         }
@@ -61,7 +61,6 @@ export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetI
   const stat = fs.statSync(newFullPath);
   const {ctime, mtime, size: sizeInByte} = stat;
   const assetInfo: AssetInfoPartial = {
-    shortId: finalShortId,
     relativePath: newRelativePath,
     changeDate: ctime,
     modifyDate: mtime,
@@ -71,6 +70,9 @@ export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetI
   /** add prop id only when id exist, as all props of assetInfo will be used for asset compare */
   if (sha1) {
     assetInfo.sha1 = sha1;
+  }
+  if (shortId) {
+    assetInfo.shortId = shortId;
   }
   return assetInfo;
 }
@@ -85,7 +87,7 @@ export async function toFullAssetInfo(
   rootDir: string,
   options?: Pick<GetAssetInfoParams, 'appendShortId'>
 ): Promise<AssetInfoFull> {
-  const {sha1, relativePath} = assetInfo;
+  const {sha1, shortId, relativePath} = assetInfo;
   /** id is undefined means, shortId is got from filePath, which is not correct maybe. */
   if (sha1 === undefined) {
     return getAssetInfo({
@@ -95,7 +97,7 @@ export async function toFullAssetInfo(
       reCalcId: true,
     }) as Promise<Required<AssetInfoPartial>>;
   }
-  return {...assetInfo, sha1};
+  return {...assetInfo, sha1, shortId};
 }
 
 export async function getAssetInfoOfDir(
@@ -111,12 +113,12 @@ export async function getAssetInfoOfDir(
         return !basename.startsWith('.');
       },
     },
-    ...getAssetInfoOptions
+    ...getAssetInfoParams
   } = options ?? {};
   const idToFileInfo: IdToAssetInfo = {};
   const fileList = getFileList(targetDir, getFileListOption);
   for (const relativePath of fileList) {
-    const fileAssetsInfo = await getAssetInfo({relativePath, rootDir: targetDir, ...getAssetInfoOptions});
+    const fileAssetsInfo = await getAssetInfo({relativePath, rootDir: targetDir, ...getAssetInfoParams});
     const {shortId} = fileAssetsInfo;
     if (!idToFileInfo[shortId]) {
       idToFileInfo[shortId] = fileAssetsInfo;
@@ -128,40 +130,6 @@ export async function getAssetInfoOfDir(
     }
   }
   return idToFileInfo;
-}
-
-export async function getDirAssetMeta(
-  rootDir: string,
-  options?: GetAssetInfoParams & {goThroughDirOptions?: GoThroughDirOptions}
-): Promise<DirAssetMeta> {
-  const {
-    goThroughDirOptions = {
-      dirFilter({basename}) {
-        return !basename.startsWith('.');
-      },
-      fileFilter({basename}) {
-        return !basename.startsWith('.');
-      },
-    },
-  } = options ?? {};
-  if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
-    throw new Error(`Not exist or is not directory: ${rootDir}`);
-  }
-  const fileTree = getFileInfoTree(rootDir, goThroughDirOptions);
-  async function getAssetInfo(item: FileInfoTreeItem): Promise<DirAssetMeta | AssetInfoFull> {
-    const {relativePath, children, stat} = item;
-    if (stat.isDirectory()) {
-      /** make sure children exist for dir path */
-      return {relativePath, children: await Promise.all((children ?? []).map(getAssetInfo))};
-    }
-    if (Array.isArray(children)) {
-      throw new Error(`children should not exist in file`);
-    }
-    return await getFullAssetInfo({rootDir, relativePath});
-  }
-  const meta = (await getAssetInfo(fileTree)) as DirAssetMeta;
-  meta.rootDir = rootDir;
-  return meta;
 }
 
 export function compareAssetProp(
@@ -200,4 +168,52 @@ export function diffAssets(record: AssetInfoPartial, asset: AssetInfoPartial) {
   } else {
     return null;
   }
+}
+
+async function getOneAssetMeta(
+  item: FileInfoTreeItem,
+  getAssetInfoParams: Omit<GetAssetInfoParams, 'relativePath'>
+): Promise<DirAssetMeta | AssetInfoFull> {
+  const {relativePath, children: fileList, stat} = item;
+  if (stat.isDirectory()) {
+    /** make sure children exist for dir path */
+    const children: Array<DirAssetMeta | AssetInfoFull> = [];
+    for (const file of fileList) {
+      children.push(await getOneAssetMeta(file, getAssetInfoParams));
+    }
+    return {
+      relativePath,
+      children,
+    };
+  }
+  if (Array.isArray(fileList)) {
+    throw new Error(`children should not exist in file`);
+  }
+  return (await getAssetInfo({...getAssetInfoParams, relativePath})) as AssetInfoFull;
+}
+
+export async function getDirAssetMeta(
+  rootDir: string,
+  options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
+    goThroughDirOptions?: GoThroughDirOptions;
+  }
+): Promise<Required<DirAssetMeta>> {
+  const {
+    goThroughDirOptions = {
+      dirFilter({basename}) {
+        return !basename.startsWith('.');
+      },
+      fileFilter({basename}) {
+        return !basename.startsWith('.');
+      },
+    },
+    ...getAssetInfoParams
+  } = options ?? {};
+  if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
+    throw new Error(`Not exist or is not directory: ${rootDir}`);
+  }
+  const fileTree = getFileInfoTree(rootDir, goThroughDirOptions);
+  const meta = (await getOneAssetMeta(fileTree, {...getAssetInfoParams, rootDir})) as DirAssetMeta;
+  meta.rootDir = rootDir;
+  return meta as Required<DirAssetMeta>;
 }

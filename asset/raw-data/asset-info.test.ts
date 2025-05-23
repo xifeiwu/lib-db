@@ -1,6 +1,8 @@
+import fs from 'fs';
 import path from 'path';
 import {getAssetInfo, getDirAssetMeta, getSha1AsId} from './asset-info';
 import {logColorful} from '../../service/external';
+import {makeSureDirExist} from '../../../node';
 
 export async function runGetSha1Info() {
   const fullPath = path.join(process.env.HOME, 'Documents', 'book/HTTP权威指南[7rkqcO].pdf');
@@ -18,7 +20,7 @@ export async function runGetAssetInfo() {
 export async function runGetDirAssetMeta() {
   // const rootDir = path.resolve(process.env.HOME, 'Documents');
   const rootDir = path.resolve(__dirname, '..');
-  const dirAssetMeta = await getDirAssetMeta(rootDir, {
+  const assetMeta = await getDirAssetMeta(rootDir, {
     goThroughDirOptions: {
       maxDepth: 3,
       fileFilter({basename}) {
@@ -29,5 +31,8 @@ export async function runGetDirAssetMeta() {
       },
     },
   });
-  logColorful({}, dirAssetMeta);
+  logColorful({}, assetMeta);
+  const metaDir = path.join(rootDir, '.meta');
+  makeSureDirExist(metaDir, {isDir: true});
+  fs.writeFileSync(path.resolve(metaDir, 'index.ts'), `export const meta = ${JSON.stringify(assetMeta)}`);
 }

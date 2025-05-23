@@ -15,21 +15,24 @@ export type AssetInfoFull = Pick<
   InferAttributes<AssetBase<any>>,
   'sha1' | 'shortId' | 'relativePath' | 'extname' | 'size' | 'modifyDate' | 'changeDate'
 >;
-export type AssetInfoPartial = PickPartial<AssetInfoFull, 'sha1'>;
+export type AssetInfoPartial = PickPartial<AssetInfoFull, 'sha1' | 'shortId'>;
 
 /**
  * Describe all asset info of dir in tree format
  */
 // export type AssetMeta = DirAssetMeta | AssetInfoFull;
-export type DirAssetMeta = {rootDir?: string; relativePath: string; children: Array<DirAssetMeta | AssetInfoFull>};
+export type DirAssetMeta = {
+  rootDir?: string;
+  relativePath: string;
+  children: Array<DirAssetMeta | AssetInfoFull>;
+};
 
 export type IdToAssetInfo = Record<string, AssetInfoPartial | Array<AssetInfoPartial>>;
 
 export interface GetAssetInfoParams {
   /** try use fullPath first, if fullPath is undefined, join rootDir and relativePath */
-  fullPath?: string;
-  relativePath?: string;
-  rootDir?: string;
+  relativePath: string;
+  rootDir: string;
   /** recalculate id or not */
   reCalcId?: boolean;
   /** append short id to filename or not */
