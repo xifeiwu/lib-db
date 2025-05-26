@@ -181,18 +181,21 @@ export async function getDirAssetStateChange(
   return {meta, stateChange: await getAssetStateChange(assetInfoList1, assetInfoList2, {rootDir})};
 }
 
+export function getActionByStateChange(stateChange: DirAssetsStateChange) {
+  const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
+  const toAdd: AssetInfoPartial[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
+  const toDelete: AssetInfoPartial[] = [...deleted, ...moved.map(it => it.from)];
+  return {toAdd, toDelete, toModify: modified};
+}
+
 export async function applyStateChangeToDirMeta(info: {
   meta: DirAssetTree;
   stateChange: DirAssetsStateChange;
 }) {
-  const {
-    meta,
-    stateChange: {added = [], copied = [], moved = [], modified = [], deleted = []},
-  } = info;
+  const {meta, stateChange} = info;
 
-  const toAdd: AssetInfoFull[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
-  const toDelete: AssetInfoFull[] = [...deleted, ...moved.map(it => it.from)];
-  const modifyAction = modified.reduce<Record<string, AssetInfoFull>>((sum, it) => {
+  const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
+  const modifyAction = toModify.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
     const {to, changed} = it;
     return {
       ...sum,
@@ -201,8 +204,8 @@ export async function applyStateChangeToDirMeta(info: {
   }, {});
   const dirnameToAction: {
     [dirname: string]: {
-      toAdd?: AssetInfoFull[];
-      toDelete?: AssetInfoFull[];
+      toAdd?: AssetInfoPartial[];
+      toDelete?: AssetInfoPartial[];
     };
   } = {};
   for (const it of toAdd) {
@@ -231,7 +234,7 @@ export async function applyStateChangeToDirMeta(info: {
   function convert(meta: DirAssetTree | AssetInfoFull) {
     if (Array.isArray((meta as DirAssetTree).children)) {
       const {rootDir, relativePath, children} = meta as DirAssetTree;
-      let toAdd: AssetInfoFull[] = [];
+      let toAdd: AssetInfoPartial[] = [];
       let pathToDelete: string[] = [];
       if (dirnameToAction[relativePath]) {
         const {toDelete} = dirnameToAction[relativePath];
