@@ -214,34 +214,34 @@ export function getRelativePathToAssetInfo(infoList: AssetInfoFull[]) {
  * @param options
  * @returns
  */
-export async function getAssetInfoOfDir(
-  targetDir: string,
-  options?: GetAssetInfoParams & {getFileListOption?: GetFileListOption}
-) {
-  const {
-    getFileListOption = {
-      dirFilter({basename}) {
-        return !basename.startsWith('.');
-      },
-      fileFilter({basename}) {
-        return !basename.startsWith('.');
-      },
-    },
-    ...getAssetInfoParams
-  } = options ?? {};
-  const idToFileInfo: ShortIdToAssetInfo = {};
-  const fileList = getFileList(targetDir, getFileListOption);
-  for (const relativePath of fileList) {
-    const fileAssetsInfo = await getAssetInfo({relativePath, rootDir: targetDir, ...getAssetInfoParams});
-    const {shortId} = fileAssetsInfo;
-    if (!idToFileInfo[shortId]) {
-      idToFileInfo[shortId] = fileAssetsInfo;
-    } else {
-      if (!Array.isArray(idToFileInfo[shortId])) {
-        idToFileInfo[shortId] = [idToFileInfo[shortId]];
-      }
-      idToFileInfo[shortId].push(fileAssetsInfo);
-    }
-  }
-  return idToFileInfo;
-}
+// export async function getAssetInfoOfDir(
+//   targetDir: string,
+//   options?: GetAssetInfoParams & {getFileListOption?: GetFileListOption}
+// ) {
+//   const {
+//     getFileListOption = {
+//       dirFilter({basename}) {
+//         return !basename.startsWith('.');
+//       },
+//       fileFilter({basename}) {
+//         return !basename.startsWith('.');
+//       },
+//     },
+//     ...getAssetInfoParams
+//   } = options ?? {};
+//   const idToFileInfo: ShortIdToAssetInfo = {};
+//   const fileList = getFileList(targetDir, getFileListOption);
+//   for (const relativePath of fileList) {
+//     const fileAssetsInfo = await getAssetInfo({relativePath, rootDir: targetDir, ...getAssetInfoParams});
+//     const {shortId} = fileAssetsInfo;
+//     if (!idToFileInfo[shortId]) {
+//       idToFileInfo[shortId] = fileAssetsInfo;
+//     } else {
+//       if (!Array.isArray(idToFileInfo[shortId])) {
+//         idToFileInfo[shortId] = [idToFileInfo[shortId]];
+//       }
+//       idToFileInfo[shortId].push(fileAssetsInfo);
+//     }
+//   }
+//   return idToFileInfo;
+// }
