@@ -1,19 +1,18 @@
-import path from 'path';
-
-import {Departments, Employees, DepartmentEmployee, DepartmentManager, Salaries, Titles} from './models';
 import {getInstanceByShortCut} from '../service';
 import {Sequelize} from 'sequelize';
+import { deptMemberModels } from './models';
 /** Used for sequelize Model injection */
-export const models = [Departments, Employees, DepartmentEmployee, DepartmentManager, Salaries, Titles];
-export const modelPath = path.resolve(__dirname, 'models');
-
 let inst: Sequelize;
+/**
+ * @deprecated by getDefaultSequelize in t
+ * @returns
+ */
 export async function getDefaultSequelize() {
   if (inst) {
     return inst;
   }
   inst = await getInstanceByShortCut({
-    models,
+    models: deptMemberModels,
   });
   return inst;
 }

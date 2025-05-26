@@ -42,7 +42,10 @@ export async function getEmployeeCountPerDepartment() {
   const sequelize = await getDefaultSequelize();
   const results = await DepartmentEmployee.findAll({
     group: ['deptNo'],
-    attributes: ['deptNo', [sequelize.fn('count', sequelize.col('DepartmentEmployee.emp_no')), 'employeeCount']],
+    attributes: [
+      'deptNo',
+      [sequelize.fn('count', sequelize.col('DepartmentEmployee.emp_no')), 'employeeCount'],
+    ],
     order: [[sequelize.col('employeeCount'), 'desc']],
     include: [
       // {

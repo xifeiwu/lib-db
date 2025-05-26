@@ -10,5 +10,4 @@
 // export const models = [Departments, Employees, DepartmentEmployee, DepartmentManager, Salaries, Titles];
 
 export * from './models';
-export {models as departmentMemberModels, modelPath as departmentMemberModelPath} from './service';
 export * from './operation';
