@@ -1,19 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import {
-  dirAssetMetaToAssetInfoList,
-  getAssetInfo,
-  getDirAssetMeta,
-  getDirAssetMetaFile,
-  getSha1AsId,
-} from './asset-info';
 import {logColorful, makeSureDirExist} from '../../service/external';
 import {DirAssetMeta} from '../types';
-import {getDirAssetStateChange} from './asset-compare';
+import {getDirAssetStateChange} from './dir-compare';
+import {getDirAssetsFullMeta, getDirAssetMetaFilePath, dirAssetMetaToAssetInfoList} from './dir-assets';
 
-export async function runGetDirAssetMeta() {
+export async function runGetDirAssetFullInfoMeta() {
   const rootDir = path.resolve(__dirname, '..');
-  const assetMeta = await getDirAssetMeta(rootDir, {
+  const assetMeta = await getDirAssetsFullMeta(rootDir, {
     goThroughDirOptions: {
       maxDepth: 3,
       fileFilter({basename}) {
@@ -26,13 +20,13 @@ export async function runGetDirAssetMeta() {
     reCalcId: true,
   });
   logColorful({}, assetMeta);
-  const metaFile = getDirAssetMetaFile(rootDir);
+  const metaFile = getDirAssetMetaFilePath(rootDir);
   fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta)}`);
 }
 
 export async function runGetDirAssetStateChange() {
   const rootDir = path.resolve(__dirname, '..');
-  const metaFile = getDirAssetMetaFile(rootDir);
+  const metaFile = getDirAssetMetaFilePath(rootDir);
   if (!fs.existsSync(metaFile)) {
     throw new Error(`metaFile not found: ${metaFile}`);
   }

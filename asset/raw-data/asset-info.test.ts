@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {getAssetInfo, getDirAssetMeta, getDirAssetMetaFile, getSha1AsId} from './asset-info';
+import {dirAssetMetaToAssetInfoList， getAssetInfo, getDirAssetMeta, getDirAssetMetaFilePath, getSha1AsId} from './asset-info';
 import {logColorful, makeSureDirExist} from '../../service/external';
 
 export async function runGetSha1Info() {
@@ -15,3 +15,24 @@ export async function runGetAssetInfo() {
   const assetInfo = await getAssetInfo({rootDir, relativePath});
   logColorful({}, assetInfo);
 }
+
+
+export async function runGetDirAssetMeta() {
+  const rootDir = path.resolve(__dirname, '..');
+  const assetMeta = await getDirAssetMeta(rootDir, {
+    goThroughDirOptions: {
+      maxDepth: 3,
+      fileFilter({basename}) {
+        return !basename.startsWith('.');
+      },
+      dirFilter({basename}) {
+        return !basename.startsWith('.');
+      },
+    },
+    reCalcId: true,
+  });
+  logColorful({}, assetMeta);
+  const metaFile = getDirAssetMetaFilePath(rootDir);
+  fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta)}`);
+}
+

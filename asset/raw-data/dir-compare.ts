@@ -1,30 +1,12 @@
-import fs from 'fs';
-import path from 'path';
-import {AssetBase} from '../models';
-import {
-  GetFileListOption,
-  getFilePathInfo,
-  hashData,
-  isBoolean,
-  isDate,
-  toDate,
-  getFileList,
-  getFileInfoTree,
-  GoThroughDirOptions,
-  FileInfoTreeItem,
-  makeSureDirExist,
-} from '../../service/external';
-import {SHORT_ID_LENGTH} from './constant';
-import {AssetInfoPartial, AssetInfoFull, GetAssetInfoParams, IdToAssetInfo, DirAssetMeta} from '../types';
-import {appendShortIdToFilePath, parseFilePath} from './short-id';
+import {isBoolean, isDate, toDate} from '../../service/external';
+import {AssetInfoFull} from '../types';
 import {
   getAssetInfoByShortId,
   getDirAssetInfoList,
-  getDirAssetMeta,
   getRelativePathToAssetInfo,
   getShortIdToAssetInfo,
-  toFullAssetInfo,
-} from './asset-info';
+} from './dir-assets';
+import {toFullAssetInfo} from './asset-info';
 
 export async function getDirAssetStateChange(rootDir: string, originAssetInfoList: AssetInfoFull[]) {
   const pathToInfo1 = getRelativePathToAssetInfo(originAssetInfoList);
