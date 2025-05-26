@@ -6,7 +6,8 @@ import {getDirAssetStateChange} from './dir-compare';
 import {getDirAssetsFullMeta, getDirAssetMetaFilePath, dirAssetMetaToAssetInfoList} from './dir-assets';
 
 export async function runGetDirAssetFullInfoMeta() {
-  const rootDir = path.resolve(__dirname, '..');
+  // const rootDir = path.resolve(__dirname, '..');
+  const rootDir = path.resolve(__dirname, '../..');
   const assetMeta = await getDirAssetsFullMeta(rootDir, {
     goThroughDirOptions: {
       maxDepth: 3,

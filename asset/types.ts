@@ -45,7 +45,7 @@ export interface GetAssetInfoParams {
 }
 
 export interface DirAssetsStateChange {
-  new: AssetInfoFull[];
+  added: AssetInfoFull[];
   copied: {
     from: AssetInfoFull;
     to: AssetInfoFull;

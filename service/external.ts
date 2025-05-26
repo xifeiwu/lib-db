@@ -16,6 +16,7 @@ export {
   toDate,
   runFuncTestCases,
   getSequentialBase64String,
+  set,
 } from '../../fe/common';
 export {
   getDbConfig,
@@ -36,4 +37,5 @@ export {
   makeSureDirExist,
   writeFileSync,
   recursiveDeleteFile,
+  rerequire,
 } from '../../node';

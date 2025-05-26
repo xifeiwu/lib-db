@@ -1,6 +1,11 @@
 import {logColorful} from '../../../node';
-import {getDirAssetStateChange} from '../raw-data';
-import {dirAssetMetaToAssetInfoList, getDirAssetsFullMeta, saveDirAssetsMeta} from '../raw-data/dir-assets';
+import {applyStateChangeToDirMeta, getDirAssetStateChange, syncUpDirAssetsMetaWithContent} from '../raw-data';
+import {
+  dirAssetMetaToAssetInfoList,
+  getAssetInfoByShortId,
+  getDirAssetsFullMeta,
+  saveDirAssetsMeta,
+} from '../raw-data/dir-assets';
 import {
   createDuplicateFile,
   createNewFile,
@@ -12,7 +17,7 @@ import {
   updateFile,
 } from './service';
 
-export async function generateDirMeta() {
+export async function generateDirMetaAndUpdateFile() {
   removeDataDir();
   const existingFiles = syncUpExistingFiles();
   createNewFiles('a', 3);
@@ -29,6 +34,16 @@ export async function generateDirMeta() {
   // moved
   deleteFile('a', 30);
   createNewFile('b', 30);
-  const stateChanged = await getDirAssetStateChange(DATA_DIR, dirAssetMetaToAssetInfoList(meta));
-  logColorful({}, stateChanged);
+}
+
+export async function getAndApplyDirAssetStateChange() {
+  const {meta, stateChange} = await getDirAssetStateChange(DATA_DIR);
+  logColorful({}, stateChange);
+  const newMeta = await applyStateChangeToDirMeta({meta, stateChange});
+  logColorful({}, newMeta);
+  saveDirAssetsMeta(DATA_DIR, newMeta);
+  {
+    const {meta, stateChange: stateChange2} = await getDirAssetStateChange(DATA_DIR);
+    logColorful({}, stateChange2);
+  }
 }

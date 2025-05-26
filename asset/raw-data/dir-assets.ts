@@ -105,13 +105,23 @@ export function dirAssetMetaToAssetInfoList(meta: DirAssetMeta) {
   return results;
 }
 
-export async function getDirAssetInfoList(
+export async function getAssetFullInfoListOfDir(
   rootDir: string,
   options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
     goThroughDirOptions?: GoThroughDirOptions;
   }
 ): Promise<AssetInfoFull[]> {
   const dirMeta = await getDirAssetsFullMeta(rootDir, options);
+  return dirAssetMetaToAssetInfoList(dirMeta);
+}
+
+export async function getAssetsPartailInfoListOfDir(
+  rootDir: string,
+  options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
+    goThroughDirOptions?: GoThroughDirOptions;
+  }
+): Promise<AssetInfoFull[]> {
+  const dirMeta = await getDirAssetsPartialMeta(rootDir, options);
   return dirAssetMetaToAssetInfoList(dirMeta);
 }
 

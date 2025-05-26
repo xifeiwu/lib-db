@@ -1,10 +1,14 @@
-import {isBoolean, isDate, toDate} from '../../service/external';
-import {AssetInfoFull, DirAssetsStateChange} from '../types';
+import fs from 'fs';
+import path from 'path';
+import {isBoolean, isDate, toDate, set, rerequire} from '../../service/external';
+import {AssetInfoFull, AssetInfoPartial, DirAssetMeta, DirAssetsStateChange} from '../types';
 import {
   getAssetInfoByShortId,
-  getDirAssetInfoList,
   getRelativePathToAssetInfo,
   getShortIdToAssetInfo,
+  getAssetsPartailInfoListOfDir,
+  getDirAssetMetaFilePath,
+  dirAssetMetaToAssetInfoList,
 } from './dir-assets';
 import {toFullAssetInfo} from './asset-info';
 
@@ -46,14 +50,23 @@ export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
   }
 }
 
-export async function getDirAssetStateChange(
-  rootDir: string,
-  originAssetInfoList: AssetInfoFull[]
+/**
+ * get asset state change from dir assets meta to dir content
+ * @param assetInfoList1, get from dir meta file
+ * @param assetInfoList2, get from lastest content
+ * @returns
+ */
+export async function getAssetStateChange(
+  assetInfoList1: AssetInfoFull[],
+  assetInfoList2: AssetInfoPartial[] | AssetInfoFull[],
+  config: {
+    rootDir: string;
+  }
 ): Promise<DirAssetsStateChange> {
-  const pathToInfo1 = getRelativePathToAssetInfo(originAssetInfoList);
-  const shortIdToAssetInfo1 = getShortIdToAssetInfo(originAssetInfoList);
-  const assetInfoList = await getDirAssetInfoList(rootDir);
-  const pathToInfo2 = getRelativePathToAssetInfo(assetInfoList);
+  const {rootDir} = config;
+  const pathToInfo1 = getRelativePathToAssetInfo(assetInfoList1);
+  const shortIdToAssetInfo1 = getShortIdToAssetInfo(assetInfoList1);
+  const pathToInfo2 = getRelativePathToAssetInfo(assetInfoList2 as AssetInfoFull[]);
 
   const paths1 = Object.keys(pathToInfo1);
   const paths2 = Object.keys(pathToInfo2);
@@ -137,10 +150,129 @@ export async function getDirAssetStateChange(
   const pathOfMovedIn1 = filesMoved.map(it => it.from.relativePath);
   filesDeleted = pathOnlyIn1.filter(p => !pathOfMovedIn1.includes(p)).map(p => pathToInfo1[p]);
   return {
-    new: filesNew,
+    added: filesNew,
     copied: filesCopied,
     moved: filesMoved,
     modified: filesModified,
     deleted: filesDeleted,
   };
+}
+
+export async function getDirAssetStateChange(
+  rootDir: string
+): Promise<{meta: DirAssetMeta; stateChange: DirAssetsStateChange}> {
+  const metaFile = getDirAssetMetaFilePath(rootDir);
+  if (!fs.existsSync(metaFile)) {
+    throw new Error(
+      `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
+    );
+  }
+  const meta = rerequire(metaFile).meta as DirAssetMeta;
+  const assetInfoList1 = dirAssetMetaToAssetInfoList(meta);
+  const assetInfoList2 = await getAssetsPartailInfoListOfDir(rootDir);
+  return {meta, stateChange: await getAssetStateChange(assetInfoList1, assetInfoList2, {rootDir})};
+}
+
+export async function applyStateChangeToDirMeta(info: {
+  meta: DirAssetMeta;
+  stateChange: DirAssetsStateChange;
+}) {
+  const {
+    meta,
+    stateChange: {added = [], copied = [], moved = [], modified = [], deleted = []},
+  } = info;
+
+  const toAdd: AssetInfoFull[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
+  const toDelete: AssetInfoFull[] = [...deleted, ...moved.map(it => it.from)];
+  const modifyAction = modified.reduce<Record<string, AssetInfoFull>>((sum, it) => {
+    const {to, changed} = it;
+    return {
+      ...sum,
+      [to.relativePath]: {...to, ...changed},
+    };
+  }, {});
+  const dirnameToAction: {
+    [dirname: string]: {
+      toAdd?: AssetInfoFull[];
+      toDelete?: AssetInfoFull[];
+    };
+  } = {};
+  for (const it of toAdd) {
+    const {relativePath} = it;
+    const dirname = path.dirname(relativePath);
+    if (!dirnameToAction[dirname]) {
+      dirnameToAction[dirname] = {};
+    }
+    if (!Array.isArray(dirnameToAction[dirname]['toAdd'])) {
+      dirnameToAction[dirname]['toAdd'] = [];
+    }
+    dirnameToAction[dirname]['toAdd'].push(it);
+  }
+  for (const it of toDelete) {
+    const {relativePath} = it;
+    const dirname = path.dirname(relativePath);
+    if (!dirnameToAction[dirname]) {
+      dirnameToAction[dirname] = {};
+    }
+    if (!Array.isArray(dirnameToAction[dirname]['toDelete'])) {
+      dirnameToAction[dirname]['toDelete'] = [];
+    }
+    dirnameToAction[dirname]['toDelete'].push(it);
+  }
+
+  // function handleOneNode(meta: DirAssetMeta | AssetInfoFull) {
+  //   if (Array.isArray((meta as DirAssetMeta).children)) {
+  //     const {relativePath, children} = meta as DirAssetMeta;
+  //     if (dirnameToAction[relativePath]) {
+  //       const {toAdd, toDelete} = dirnameToAction[relativePath];
+  //       let newChildren = children ?? [];
+  //       if (Array.isArray(toAdd)) {
+  //         children.push(...toAdd);
+  //       }
+  //       if (Array.isArray(toDelete)) {
+  //         const pathToDelete = toDelete.map(it => it.relativePath);
+  //         newChildren = newChildren.filter(it => !pathToDelete.includes(it.relativePath));
+  //       }
+  //       (meta as DirAssetMeta).children = newChildren;
+  //     }
+  //   } else {
+  //     if (modifyAction[meta.relativePath]) {
+  //       for (const [key, value] of Object.entries(modifyAction[meta.relativePath])) {
+  //         meta[key] = value;
+  //       }
+  //     }
+  //   }
+  // }
+  function convert(meta: DirAssetMeta | AssetInfoFull) {
+    if (Array.isArray((meta as DirAssetMeta).children)) {
+      const {rootDir, relativePath, children} = meta as DirAssetMeta;
+      let toAdd: AssetInfoFull[] = [];
+      let pathToDelete: string[] = [];
+      if (dirnameToAction[relativePath]) {
+        const {toDelete} = dirnameToAction[relativePath];
+        if (Array.isArray(dirnameToAction[relativePath].toAdd)) {
+          toAdd = dirnameToAction[relativePath].toAdd;
+        }
+        pathToDelete = Array.isArray(toDelete) ? toDelete.map(it => it.relativePath) : [];
+      }
+      return {
+        rootDir,
+        relativePath,
+        children: [...children.map(convert), ...(toAdd ?? [])].filter(it => {
+          if (pathToDelete.length === 0) {
+            return true;
+          }
+          return !pathToDelete.includes(it?.relativePath);
+        }),
+      };
+    } else {
+      if (modifyAction[meta.relativePath]) {
+        for (const [key, value] of Object.entries(modifyAction[meta.relativePath])) {
+          meta[key] = value;
+        }
+      }
+      return meta;
+    }
+  }
+  return convert(meta);
 }
