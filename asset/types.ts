@@ -21,10 +21,10 @@ export type AssetInfoPartial = PickPartial<AssetInfoFull, 'sha1' | 'shortId'>;
  * Describe all asset info of dir in tree format
  */
 // export type AssetMeta = DirAssetMeta | AssetInfoFull;
-export type DirAssetMeta = {
+export type DirAssetTree = {
   rootDir?: string;
   relativePath: string;
-  children: Array<DirAssetMeta | AssetInfoFull>;
+  children?: Array<DirAssetTree | AssetInfoFull>;
 };
 
 export type ShortIdToAssetInfo = Record<string, AssetInfoFull | AssetInfoFull[]>;

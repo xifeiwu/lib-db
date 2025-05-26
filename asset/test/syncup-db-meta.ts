@@ -3,10 +3,10 @@ import {logColorful} from '../../../node';
 import {AssetParanoid} from '../models';
 import {applyStateChangeToDirMeta, getAssetStateChange, getDirAssetStateChange} from '../raw-data';
 import {
-  dirAssetMetaToAssetInfoList,
+  dirAssetTreeToList,
   getAssetsPartailInfoListOfDir,
-  getDirAssetsFullMeta,
-  saveDirAssetsMeta,
+  getDirAssetFullInfoTree,
+  saveDirAssetTree,
 } from '../raw-data/dir-assets';
 import {
   createDuplicateFile,
@@ -42,8 +42,8 @@ export async function generateDirMetaAndUpdateFile() {
   createNewFiles('a', 3);
   await createDuplicateFile('a', 10);
   createNewFiles('b', 2);
-  const meta = await getDirAssetsFullMeta(DATA_DIR);
-  const assetInfoList = dirAssetMetaToAssetInfoList(meta);
+  const meta = await getDirAssetFullInfoTree(DATA_DIR);
+  const assetInfoList = dirAssetTreeToList(meta);
   await syncAssetsTables();
   await AssetParanoid.bulkCreate(assetInfoList);
   // saveDirAssetsMeta(DATA_DIR, meta);
@@ -70,7 +70,7 @@ export async function getAndApplyDirAssetStateChange() {
 
   // const newMeta = await applyStateChangeToDirMeta({meta, stateChange});
   logColorful({}, newMeta);
-  saveDirAssetsMeta(DATA_DIR, newMeta);
+  saveDirAssetTree(DATA_DIR, newMeta);
   {
     const {meta, stateChange: stateChange2} = await getDirAssetStateChange(DATA_DIR);
     logColorful({}, stateChange2);

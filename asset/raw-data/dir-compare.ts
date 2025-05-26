@@ -4,7 +4,7 @@ import {isBoolean, isDate, toDate, set, rerequire} from '../../service/external'
 import {
   AssetInfoFull,
   AssetInfoPartial,
-  DirAssetMeta,
+  DirAssetTree,
   DirAssetsStateChange,
   ImportNewAssetsAction,
   ShortIdToAssetInfo,
@@ -15,7 +15,7 @@ import {
   getShortIdToAssetInfo,
   getAssetsPartailInfoListOfDir,
   getDirAssetMetaFilePath,
-  dirAssetMetaToAssetInfoList,
+  dirAssetTreeToList,
 } from './dir-assets';
 import {toFullAssetInfo} from './asset-info';
 
@@ -168,21 +168,21 @@ export async function getAssetStateChange(
 
 export async function getDirAssetStateChange(
   rootDir: string
-): Promise<{meta: DirAssetMeta; stateChange: DirAssetsStateChange}> {
+): Promise<{meta: DirAssetTree; stateChange: DirAssetsStateChange}> {
   const metaFile = getDirAssetMetaFilePath(rootDir);
   if (!fs.existsSync(metaFile)) {
     throw new Error(
       `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
     );
   }
-  const meta = rerequire(metaFile).meta as DirAssetMeta;
-  const assetInfoList1 = dirAssetMetaToAssetInfoList(meta);
+  const meta = rerequire(metaFile).meta as DirAssetTree;
+  const assetInfoList1 = dirAssetTreeToList(meta);
   const assetInfoList2 = await getAssetsPartailInfoListOfDir(rootDir);
   return {meta, stateChange: await getAssetStateChange(assetInfoList1, assetInfoList2, {rootDir})};
 }
 
 export async function applyStateChangeToDirMeta(info: {
-  meta: DirAssetMeta;
+  meta: DirAssetTree;
   stateChange: DirAssetsStateChange;
 }) {
   const {
@@ -228,9 +228,9 @@ export async function applyStateChangeToDirMeta(info: {
     dirnameToAction[dirname]['toDelete'].push(it);
   }
 
-  function convert(meta: DirAssetMeta | AssetInfoFull) {
-    if (Array.isArray((meta as DirAssetMeta).children)) {
-      const {rootDir, relativePath, children} = meta as DirAssetMeta;
+  function convert(meta: DirAssetTree | AssetInfoFull) {
+    if (Array.isArray((meta as DirAssetTree).children)) {
+      const {rootDir, relativePath, children} = meta as DirAssetTree;
       let toAdd: AssetInfoFull[] = [];
       let pathToDelete: string[] = [];
       if (dirnameToAction[relativePath]) {
