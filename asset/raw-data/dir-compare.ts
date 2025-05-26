@@ -1,7 +1,14 @@
 import fs from 'fs';
 import path from 'path';
 import {isBoolean, isDate, toDate, set, rerequire} from '../../service/external';
-import {AssetInfoFull, AssetInfoPartial, DirAssetMeta, DirAssetsStateChange} from '../types';
+import {
+  AssetInfoFull,
+  AssetInfoPartial,
+  DirAssetMeta,
+  DirAssetsStateChange,
+  ImportNewAssetsAction,
+  ShortIdToAssetInfo,
+} from '../types';
 import {
   getAssetInfoByShortId,
   getRelativePathToAssetInfo,
@@ -51,7 +58,8 @@ export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
 }
 
 /**
- * get asset state change from dir assets meta to dir content
+ * Get asset state change from dir assets meta to dir content.
+ * ONLY limited to the same rootDir, so use relativePath as id
  * @param assetInfoList1, get from dir meta file
  * @param assetInfoList2, get from lastest content
  * @returns
@@ -220,29 +228,6 @@ export async function applyStateChangeToDirMeta(info: {
     dirnameToAction[dirname]['toDelete'].push(it);
   }
 
-  // function handleOneNode(meta: DirAssetMeta | AssetInfoFull) {
-  //   if (Array.isArray((meta as DirAssetMeta).children)) {
-  //     const {relativePath, children} = meta as DirAssetMeta;
-  //     if (dirnameToAction[relativePath]) {
-  //       const {toAdd, toDelete} = dirnameToAction[relativePath];
-  //       let newChildren = children ?? [];
-  //       if (Array.isArray(toAdd)) {
-  //         children.push(...toAdd);
-  //       }
-  //       if (Array.isArray(toDelete)) {
-  //         const pathToDelete = toDelete.map(it => it.relativePath);
-  //         newChildren = newChildren.filter(it => !pathToDelete.includes(it.relativePath));
-  //       }
-  //       (meta as DirAssetMeta).children = newChildren;
-  //     }
-  //   } else {
-  //     if (modifyAction[meta.relativePath]) {
-  //       for (const [key, value] of Object.entries(modifyAction[meta.relativePath])) {
-  //         meta[key] = value;
-  //       }
-  //     }
-  //   }
-  // }
   function convert(meta: DirAssetMeta | AssetInfoFull) {
     if (Array.isArray((meta as DirAssetMeta).children)) {
       const {rootDir, relativePath, children} = meta as DirAssetMeta;
@@ -275,4 +260,67 @@ export async function applyStateChangeToDirMeta(info: {
     }
   }
   return convert(meta);
+}
+
+/**
+ * What should do to import assets from rootDir1
+ * NOTICE:
+ * 1. This happened cross different dirs, so use shortId as id
+ * 2. Make sure assets meta is sync up with assets in dir
+ * @param from
+ * @param to
+ */
+export async function getActionForImportNewAssets(
+  from: {assetInfoList: AssetInfoFull[]; rootDir: string},
+  to: {assetInfoList: AssetInfoFull[]; rootDir: string}
+): Promise<ImportNewAssetsAction> {
+  const idToInfo1 = getShortIdToAssetInfo(from.assetInfoList);
+  const idToInfo2 = getShortIdToAssetInfo(to.assetInfoList);
+  const idAll = Array.from(new Set([...Object.keys(idToInfo1), ...Object.keys(idToInfo2)]));
+  const id1Only: string[] = [];
+  const id2Only: string[] = [];
+  const idCommon: string[] = [];
+  for (const id of idAll) {
+    let cnt = 0;
+    cnt |= idToInfo1[id] ? 1 : 0;
+    cnt |= idToInfo2[id] ? 2 : 0;
+    if (cnt === 1) {
+      id1Only.push(id);
+    } else if (cnt === 2) {
+      id2Only.push(id);
+    } else if (cnt === 3) {
+      idCommon.push(id);
+    } else {
+      throw new Error(`id should not equal to ${id}`);
+    }
+  }
+  const canAdd: ShortIdToAssetInfo = {};
+  const duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
+  /** Handle asset in files but not in db */
+  for (const shortId of id1Only) {
+    const assetInfo = idToInfo1[shortId];
+    if (Array.isArray(assetInfo)) {
+      if (assetInfo.length === 1) {
+        throw new Error(`length should not equal 1`);
+      }
+      // Only add first one when there are duplicated files
+      canAdd[shortId] = assetInfo[0];
+      duplcated[shortId] = {from: assetInfo};
+    } else {
+      canAdd[shortId] = assetInfo;
+    }
+  }
+  function toArray(info: AssetInfoFull[] | AssetInfoFull) {
+    if (Array.isArray(info)) {
+      return info;
+    }
+    return [info];
+  }
+  /** Handle common assets */
+  for (const shortId of idCommon) {
+    const info1 = idToInfo1[shortId];
+    const info2 = idToInfo2[shortId];
+    duplcated[shortId] = {from: toArray(info1), to: toArray(info2)};
+  }
+  return {canAdd, duplcated};
 }

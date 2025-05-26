@@ -13,7 +13,7 @@ import {AssetBase} from './models';
  */
 export type AssetInfoFull = Pick<
   InferAttributes<AssetBase<any>>,
-  'sha1' | 'shortId' | 'relativePath' | 'extname' | 'size' | 'modifyDate' | 'changeDate'
+  'sha1' | 'shortId' | 'relativePath' | 'extname' | 'size' | 'modifyDate' | 'changeDate' | 'deletedAt'
 >;
 export type AssetInfoPartial = PickPartial<AssetInfoFull, 'sha1' | 'shortId'>;
 
@@ -62,55 +62,7 @@ export interface DirAssetsStateChange {
   deleted: AssetInfoFull[];
 }
 
-export interface NewAssetsCanAdd {
-  [shortId: string]: Required<AssetInfoPartial>;
-}
-
-/** Duplicate info during process of import new assets */
-export interface NewAssetDuplicated {
-  [shortId: string]: {
-    /** Identify whether files duplicated by db record or by other assets */
-    db?: AssetBase;
-    files: AssetInfoPartial[];
-  };
-}
-export interface NewAssetDeleted {
-  [shortId: string]: {
-    db: AssetBase;
-    files: AssetInfoPartial[];
-  };
-}
-
-export interface ImportNewAssetsAnalysis {
-  canAdd: NewAssetsCanAdd;
-  duplcated: NewAssetDuplicated;
-  // Deleted on db
-  deletedOnDb: NewAssetDeleted;
-}
-
-export type GetFileIdOptions = GetAssetInfoParams;
-
-export interface AssetsShouldUpdate {
-  [shortId: string]: {
-    db: InferAttributes<AssetBase>;
-    file: AssetInfoPartial;
-    diff: Partial<AssetInfoPartial>;
-  };
-}
-export interface AssetsShouldDeleted {
-  [shortId: string]: InferAttributes<AssetBase>;
-}
-/** Structure to describ duplicated assets */
-export interface AssetDuplicated {
-  /** The first one of FileInfo array is the one will/already saved on db */
-  [shortId: string]: AssetInfoPartial[];
-}
-/**
- * What action shold be done on db for syncup
- */
-export interface SyncUpAnalysis {
-  shouldAdd: NewAssetsCanAdd;
-  shouldUpdate: AssetsShouldUpdate;
-  shouldDeleted: AssetsShouldDeleted;
-  duplcated: AssetDuplicated;
+export interface ImportNewAssetsAction {
+  canAdd: ShortIdToAssetInfo;
+  duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}>;
 }
