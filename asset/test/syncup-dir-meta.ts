@@ -1,11 +1,6 @@
 import {logColorful} from '../../../node';
-import {applyStateChangeToDirMeta, getDirAssetStateChange, syncUpDirAssetsMetaWithContent} from '../raw-data';
-import {
-  dirAssetMetaToAssetInfoList,
-  getAssetInfoByShortId,
-  getDirAssetsFullMeta,
-  saveDirAssetsMeta,
-} from '../raw-data/dir-assets';
+import {applyStateChangeToDirMeta, getDirAssetStateChange} from '../raw-data';
+import {getDirAssetsFullMeta, saveDirAssetsMeta} from '../raw-data/dir-assets';
 import {
   createDuplicateFile,
   createNewFile,

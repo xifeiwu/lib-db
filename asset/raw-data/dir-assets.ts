@@ -105,6 +105,8 @@ export function dirAssetMetaToAssetInfoList(meta: DirAssetMeta) {
   return results;
 }
 
+export function 
+
 export async function getAssetFullInfoListOfDir(
   rootDir: string,
   options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
