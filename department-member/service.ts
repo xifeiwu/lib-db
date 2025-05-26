@@ -1,6 +1,6 @@
 import {getInstanceByShortCut} from '../service';
 import {Sequelize} from 'sequelize';
-import { deptMemberModels } from './models';
+import {deptMemberModels} from './models';
 /** Used for sequelize Model injection */
 let inst: Sequelize;
 /**

@@ -1,7 +1,7 @@
 import {Sequelize, SyncOptions} from 'sequelize';
 import {logColorful} from '../../../node';
 import {AssetParanoid} from '../models';
-import {applyStateChangeToDirMeta, getAssetStateChange, getDirAssetStateChange} from '../raw-data';
+import {applyStateChangeToDirMeta, getAssetStateChange, getAssetStateChangeByDirMeta} from '../raw-data';
 import {
   dirAssetTreeToList,
   getAssetsPartailInfoListOfDir,
@@ -19,6 +19,7 @@ import {
   updateFile,
 } from './service';
 import {getInstanceByShortCut} from '../../service';
+import {applyStateChangeToDb} from '../raw-data/compare/db';
 
 const models = [AssetParanoid];
 async function syncAssetsTables(options?: SyncOptions) {
@@ -44,10 +45,8 @@ export async function generateDirMetaAndUpdateFile() {
   createNewFiles('b', 2);
   const meta = await getDirAssetFullInfoTree(DATA_DIR);
   const assetInfoList = dirAssetTreeToList(meta);
-  await syncAssetsTables();
+  await syncAssetsTables({force: true});
   await AssetParanoid.bulkCreate(assetInfoList);
-  // saveDirAssetsMeta(DATA_DIR, meta);
-
   // new
   const {relativePath: fileCreated} = createNewFile('a');
   // modified
@@ -62,17 +61,21 @@ export async function generateDirMetaAndUpdateFile() {
 
 export async function getAndApplyDirAssetStateChange() {
   const sequelize = await getDefaultSequelize();
-  const assetsInfoList1 = await AssetParanoid.findAll();
+  const assetsInfoList1 = await AssetParanoid.findAll({raw: true});
   // const {meta, stateChange} = await getDirAssetStateChange(DATA_DIR);
-  const assetInfoList2 = await getAssetsPartailInfoListOfDir(DATA_DIR);
-  const stateChange = await getAssetStateChange(assetsInfoList1, assetInfoList2, {rootDir: DATA_DIR});
+  const assetsInfoList2 = await getAssetsPartailInfoListOfDir(DATA_DIR);
+  const stateChange = await getAssetStateChange(assetsInfoList1, assetsInfoList2, {rootDir: DATA_DIR});
   logColorful({}, stateChange);
+  await applyStateChangeToDb(stateChange, AssetParanoid);
 
   // const newMeta = await applyStateChangeToDirMeta({meta, stateChange});
-  logColorful({}, newMeta);
-  saveDirAssetTree(DATA_DIR, newMeta);
+  // logColorful({}, newMeta);
+  // saveDirAssetTree(DATA_DIR, newMeta);
   {
-    const {meta, stateChange: stateChange2} = await getDirAssetStateChange(DATA_DIR);
-    logColorful({}, stateChange2);
+    const assetsInfoList1 = await AssetParanoid.findAll({raw: true});
+    const assetsInfoList2 = await getAssetsPartailInfoListOfDir(DATA_DIR);
+    const stateChange = await getAssetStateChange(assetsInfoList1, assetsInfoList2, {rootDir: DATA_DIR});
+    // const {meta, stateChange: stateChange2} = await getAssetStateChangeByDirMeta(DATA_DIR);
+    logColorful({}, stateChange);
   }
 }

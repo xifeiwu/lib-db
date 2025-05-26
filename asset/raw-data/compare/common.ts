@@ -41,13 +41,9 @@ export function compareAssetProp(
  */
 export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
   const diff: Partial<AssetInfoFull> = {};
-  for (const [key, value] of Object.entries(refer)) {
-    /** Not compare relativePath */
-    // if (key === 'relativePath') {
-    //   continue;
-    // }
-    if (!compareAssetProp(value as any, item[key])) {
-      diff[key] = value;
+  for (const key of ['sha1', 'shortId', 'relativePath', 'extname', 'size', 'modifyDate', 'changeDate']) {
+    if (refer[key] !== undefined && !compareAssetProp(refer[key], item[key])) {
+      diff[key] = refer[key];
     }
   }
   if (Object.keys(diff).length > 0) {
@@ -58,23 +54,23 @@ export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
 }
 
 /**
- * Get asset state change, compared to dir meta of db data.
+ * Get asset state changed from fromAssetInfoList to toAssetInfoList
  * ONLY limited to the same rootDir, so use relativePath as id
- * @param assetInfoList1, get from dir meta file
- * @param assetInfoList2, get from lastest content
+ * @param fromAssetInfoList, get from dir meta file
+ * @param toAssetInfoList, get from lastest content
  * @returns
  */
 export async function getAssetStateChange(
-  assetInfoList1: AssetInfoFull[],
-  assetInfoList2: AssetInfoPartial[] | AssetInfoFull[],
+  fromAssetInfoList: AssetInfoFull[],
+  toAssetInfoList: AssetInfoPartial[] | AssetInfoFull[],
   config: {
     rootDir: string;
   }
 ): Promise<DirAssetsStateChange> {
   const {rootDir} = config;
-  const pathToInfo1 = getRelativePathToAssetInfo(assetInfoList1);
-  const shortIdToAssetInfo1 = getShortIdToAssetInfo(assetInfoList1);
-  const pathToInfo2 = getRelativePathToAssetInfo(assetInfoList2 as AssetInfoFull[]);
+  const pathToInfo1 = getRelativePathToAssetInfo(fromAssetInfoList);
+  const shortIdToAssetInfo1 = getShortIdToAssetInfo(fromAssetInfoList);
+  const pathToInfo2 = getRelativePathToAssetInfo(toAssetInfoList as AssetInfoFull[]);
 
   const paths1 = Object.keys(pathToInfo1);
   const paths2 = Object.keys(pathToInfo2);
@@ -171,7 +167,6 @@ export function getActionByStateChange(stateChange: DirAssetsStateChange) {
   const toDelete: AssetInfoPartial[] = [...deleted, ...moved.map(it => it.from)];
   return {toAdd, toDelete, toModify: modified};
 }
-
 
 /**
  * What should do to import assets from rootDir1

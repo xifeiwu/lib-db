@@ -5,7 +5,7 @@ import {AssetInfoFull, AssetInfoPartial, DirAssetTree, DirAssetsStateChange} fro
 import {getAssetsPartailInfoListOfDir, getDirAssetMetaFilePath, dirAssetTreeToList} from '../dir-assets';
 import {getActionByStateChange, getAssetStateChange} from './common';
 
-export async function getDirAssetStateChange(
+export async function getAssetStateChangeByDirMeta(
   rootDir: string
 ): Promise<{meta: DirAssetTree; stateChange: DirAssetsStateChange}> {
   const metaFile = getDirAssetMetaFilePath(rootDir);
@@ -20,12 +20,7 @@ export async function getDirAssetStateChange(
   return {meta, stateChange: await getAssetStateChange(assetInfoList1, assetInfoList2, {rootDir})};
 }
 
-export async function applyStateChangeToDirMeta(info: {
-  meta: DirAssetTree;
-  stateChange: DirAssetsStateChange;
-}) {
-  const {meta, stateChange} = info;
-
+export async function applyStateChangeToDirMeta(stateChange: DirAssetsStateChange, meta: DirAssetTree) {
   const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
   const modifyAction = toModify.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
     const {to, changed} = it;

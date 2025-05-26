@@ -14,7 +14,7 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: 'char(27)',
     field: 'sha1',
-    primaryKey: true,
+    // primaryKey: true,
     comment: 'sha1 base64url digest for asset content',
   })
   declare sha1: string;
@@ -22,7 +22,7 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
     type: 'char(8)',
     field: 'short_id',
     allowNull: false,
-    unique: true,
+    // unique: true,
     comment: 'first 8 char of id',
   })
   declare shortId: string;
@@ -35,6 +35,7 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
   declare quality: number;
   @Column({
     field: 'relative_path',
+    primaryKey: true,
     type: DataTypes.STRING,
     allowNull: false,
   })

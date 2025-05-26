@@ -1,5 +1,5 @@
 import {logColorful} from '../../../node';
-import {applyStateChangeToDirMeta, getDirAssetStateChange} from '../raw-data';
+import {applyStateChangeToDirMeta, getAssetStateChangeByDirMeta} from '../raw-data';
 import {getDirAssetFullInfoTree, saveDirAssetTree} from '../raw-data/dir-assets';
 import {
   createDuplicateFile,
@@ -32,13 +32,13 @@ export async function generateDirMetaAndUpdateFile() {
 }
 
 export async function getAndApplyDirAssetStateChange() {
-  const {meta, stateChange} = await getDirAssetStateChange(DATA_DIR);
+  const {meta, stateChange} = await getAssetStateChangeByDirMeta(DATA_DIR);
   logColorful({}, stateChange);
-  const newMeta = await applyStateChangeToDirMeta({meta, stateChange});
+  const newMeta = await applyStateChangeToDirMeta(stateChange, meta);
   logColorful({}, newMeta);
   saveDirAssetTree(DATA_DIR, newMeta);
   {
-    const {meta, stateChange: stateChange2} = await getDirAssetStateChange(DATA_DIR);
+    const {meta, stateChange: stateChange2} = await getAssetStateChangeByDirMeta(DATA_DIR);
     logColorful({}, stateChange2);
   }
 }
