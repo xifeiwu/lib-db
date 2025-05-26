@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {isBoolean, isDate, toDate, set, rerequire} from '../../service/external';
+import {isBoolean, isDate, toDate, set, rerequire} from '../../../service/external';
 import {
   AssetInfoFull,
   AssetInfoPartial,
@@ -8,7 +8,7 @@ import {
   DirAssetsStateChange,
   ImportNewAssetsAction,
   ShortIdToAssetInfo,
-} from '../types';
+} from '../../types';
 import {
   getAssetInfoByShortId,
   getRelativePathToAssetInfo,
@@ -16,8 +16,8 @@ import {
   getAssetsPartailInfoListOfDir,
   getDirAssetMetaFilePath,
   dirAssetTreeToList,
-} from './dir-assets';
-import {toFullAssetInfo} from './asset-info';
+} from '../dir-assets';
+import {toFullAssetInfo} from '../asset-info';
 
 export function compareAssetProp(
   fileValue: Date | boolean | number | string,
@@ -58,7 +58,7 @@ export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
 }
 
 /**
- * Get asset state change from dir assets meta to dir content.
+ * Get asset state change, compared to dir meta of db data.
  * ONLY limited to the same rootDir, so use relativePath as id
  * @param assetInfoList1, get from dir meta file
  * @param assetInfoList2, get from lastest content
@@ -165,22 +165,6 @@ export async function getAssetStateChange(
     deleted: filesDeleted,
   };
 }
-
-export async function getDirAssetStateChange(
-  rootDir: string
-): Promise<{meta: DirAssetTree; stateChange: DirAssetsStateChange}> {
-  const metaFile = getDirAssetMetaFilePath(rootDir);
-  if (!fs.existsSync(metaFile)) {
-    throw new Error(
-      `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
-    );
-  }
-  const meta = rerequire(metaFile).meta as DirAssetTree;
-  const assetInfoList1 = dirAssetTreeToList(meta);
-  const assetInfoList2 = await getAssetsPartailInfoListOfDir(rootDir);
-  return {meta, stateChange: await getAssetStateChange(assetInfoList1, assetInfoList2, {rootDir})};
-}
-
 export function getActionByStateChange(stateChange: DirAssetsStateChange) {
   const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
   const toAdd: AssetInfoPartial[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
@@ -188,82 +172,6 @@ export function getActionByStateChange(stateChange: DirAssetsStateChange) {
   return {toAdd, toDelete, toModify: modified};
 }
 
-export async function applyStateChangeToDirMeta(info: {
-  meta: DirAssetTree;
-  stateChange: DirAssetsStateChange;
-}) {
-  const {meta, stateChange} = info;
-
-  const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
-  const modifyAction = toModify.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
-    const {to, changed} = it;
-    return {
-      ...sum,
-      [to.relativePath]: {...to, ...changed},
-    };
-  }, {});
-  const dirnameToAction: {
-    [dirname: string]: {
-      toAdd?: AssetInfoPartial[];
-      toDelete?: AssetInfoPartial[];
-    };
-  } = {};
-  for (const it of toAdd) {
-    const {relativePath} = it;
-    const dirname = path.dirname(relativePath);
-    if (!dirnameToAction[dirname]) {
-      dirnameToAction[dirname] = {};
-    }
-    if (!Array.isArray(dirnameToAction[dirname]['toAdd'])) {
-      dirnameToAction[dirname]['toAdd'] = [];
-    }
-    dirnameToAction[dirname]['toAdd'].push(it);
-  }
-  for (const it of toDelete) {
-    const {relativePath} = it;
-    const dirname = path.dirname(relativePath);
-    if (!dirnameToAction[dirname]) {
-      dirnameToAction[dirname] = {};
-    }
-    if (!Array.isArray(dirnameToAction[dirname]['toDelete'])) {
-      dirnameToAction[dirname]['toDelete'] = [];
-    }
-    dirnameToAction[dirname]['toDelete'].push(it);
-  }
-
-  function convert(meta: DirAssetTree | AssetInfoFull) {
-    if (Array.isArray((meta as DirAssetTree).children)) {
-      const {rootDir, relativePath, children} = meta as DirAssetTree;
-      let toAdd: AssetInfoPartial[] = [];
-      let pathToDelete: string[] = [];
-      if (dirnameToAction[relativePath]) {
-        const {toDelete} = dirnameToAction[relativePath];
-        if (Array.isArray(dirnameToAction[relativePath].toAdd)) {
-          toAdd = dirnameToAction[relativePath].toAdd;
-        }
-        pathToDelete = Array.isArray(toDelete) ? toDelete.map(it => it.relativePath) : [];
-      }
-      return {
-        rootDir,
-        relativePath,
-        children: [...children.map(convert), ...(toAdd ?? [])].filter(it => {
-          if (pathToDelete.length === 0) {
-            return true;
-          }
-          return !pathToDelete.includes(it?.relativePath);
-        }),
-      };
-    } else {
-      if (modifyAction[meta.relativePath]) {
-        for (const [key, value] of Object.entries(modifyAction[meta.relativePath])) {
-          meta[key] = value;
-        }
-      }
-      return meta;
-    }
-  }
-  return convert(meta);
-}
 
 /**
  * What should do to import assets from rootDir1

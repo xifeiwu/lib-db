@@ -13,7 +13,7 @@ import {
 } from './service';
 
 export async function generateDirMetaAndUpdateFile() {
-  // removeDataDir();
+  removeDataDir();
   const existingFiles = syncUpExistingFiles();
   createNewFiles('a', 3);
   await createDuplicateFile('a', 10);
