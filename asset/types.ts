@@ -44,6 +44,24 @@ export interface GetAssetInfoParams {
   appendShortId?: boolean;
 }
 
+export interface DirAssetsStateChange {
+  new: AssetInfoFull[];
+  copied: {
+    from: AssetInfoFull;
+    to: AssetInfoFull;
+  }[];
+  moved: {
+    from: AssetInfoFull;
+    to: AssetInfoFull;
+  }[];
+  modified: {
+    from: AssetInfoFull;
+    to: AssetInfoFull;
+    changed: Partial<AssetInfoFull>;
+  }[];
+  deleted: AssetInfoFull[];
+}
+
 export interface NewAssetsCanAdd {
   [shortId: string]: Required<AssetInfoPartial>;
 }

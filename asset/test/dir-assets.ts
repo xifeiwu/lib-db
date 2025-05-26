@@ -1,0 +1,28 @@
+import {logColorful} from '../../../node';
+import {getDirAssetStateChange} from '../raw-data';
+import {dirAssetMetaToAssetInfoList, getDirAssetsFullMeta, saveDirAssetsMeta} from '../raw-data/dir-assets';
+import {
+  createDuplicateFile,
+  createNewFile,
+  createNewFiles,
+  DATA_DIR,
+  deleteFile,
+  removeDataDir,
+  syncUpExistingFiles,
+  updateFile,
+} from './service';
+
+export async function generateDirMeta() {
+  removeDataDir();
+  const existingFiles = syncUpExistingFiles();
+  createNewFiles('a', 3);
+  await createDuplicateFile('a', 10);
+  createNewFiles('b', 2);
+  const meta = await getDirAssetsFullMeta(DATA_DIR);
+  saveDirAssetsMeta(DATA_DIR, meta);
+  const {relativePath: fileCreated} = createNewFile('a');
+  const {relativePath: fileUpdated} = updateFile('a', 20);
+  const {relativePath: fileDeleted} = deleteFile('b', 10);
+  const fileChanged = await getDirAssetStateChange(DATA_DIR, dirAssetMetaToAssetInfoList(meta));
+  logColorful({}, fileChanged);
+}

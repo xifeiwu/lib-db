@@ -86,6 +86,11 @@ export async function getDirAssetsPartialMeta(
   return await getDirAssetInfoMeta(rootDir, {...(options ?? {}), reCalcId: false});
 }
 
+export async function saveDirAssetsMeta(rootDir: string, meta: DirAssetMeta) {
+  const metaFile = getDirAssetMetaFilePath(rootDir);
+  fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(meta)}`);
+}
+
 export function dirAssetMetaToAssetInfoList(meta: DirAssetMeta) {
   const results: AssetInfoFull[] = [];
   function traverse(meta: DirAssetMeta | AssetInfoFull) {

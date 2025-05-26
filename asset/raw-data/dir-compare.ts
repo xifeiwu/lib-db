@@ -1,5 +1,5 @@
 import {isBoolean, isDate, toDate} from '../../service/external';
-import {AssetInfoFull} from '../types';
+import {AssetInfoFull, DirAssetsStateChange} from '../types';
 import {
   getAssetInfoByShortId,
   getDirAssetInfoList,
@@ -8,7 +8,48 @@ import {
 } from './dir-assets';
 import {toFullAssetInfo} from './asset-info';
 
-export async function getDirAssetStateChange(rootDir: string, originAssetInfoList: AssetInfoFull[]) {
+export function compareAssetProp(
+  fileValue: Date | boolean | number | string,
+  dbValue: Date | boolean | number | string
+) {
+  if (isDate(fileValue)) {
+    /** accurate is millisecond */
+    const fileDateInMs = toDate(fileValue as Date | string).getTime();
+    const dbDateInMs = toDate(dbValue as Date | string).getTime();
+    return fileDateInMs === dbDateInMs;
+  } else if (isBoolean(fileValue)) {
+    return fileValue == Boolean(dbValue);
+  } else {
+    return fileValue === dbValue;
+  }
+}
+/**
+ * Get the diff between dbAsset and fileAsset, or what should be changed if we want to update dbInfo by fileInfo
+ * @param refer only compare props of refer
+ * @param item asset info on db
+ */
+export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
+  const diff: Partial<AssetInfoFull> = {};
+  for (const [key, value] of Object.entries(refer)) {
+    /** Not compare relativePath */
+    // if (key === 'relativePath') {
+    //   continue;
+    // }
+    if (!compareAssetProp(value as any, item[key])) {
+      diff[key] = value;
+    }
+  }
+  if (Object.keys(diff).length > 0) {
+    return diff;
+  } else {
+    return null;
+  }
+}
+
+export async function getDirAssetStateChange(
+  rootDir: string,
+  originAssetInfoList: AssetInfoFull[]
+): Promise<DirAssetsStateChange> {
   const pathToInfo1 = getRelativePathToAssetInfo(originAssetInfoList);
   const shortIdToAssetInfo1 = getShortIdToAssetInfo(originAssetInfoList);
   const assetInfoList = await getDirAssetInfoList(rootDir);
@@ -102,42 +143,4 @@ export async function getDirAssetStateChange(rootDir: string, originAssetInfoLis
     filesModified,
     filesDeleted,
   };
-}
-
-export function compareAssetProp(
-  fileValue: Date | boolean | number | string,
-  dbValue: Date | boolean | number | string
-) {
-  if (isDate(fileValue)) {
-    /** accurate is millisecond */
-    const fileDateInMs = toDate(fileValue as Date | string).getTime();
-    const dbDateInMs = toDate(dbValue as Date | string).getTime();
-    return fileDateInMs === dbDateInMs;
-  } else if (isBoolean(fileValue)) {
-    return fileValue == Boolean(dbValue);
-  } else {
-    return fileValue === dbValue;
-  }
-}
-/**
- * Get the diff between dbAsset and fileAsset, or what should be changed if we want to update dbInfo by fileInfo
- * @param refer only compare props of refer
- * @param item asset info on db
- */
-export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
-  const diff: Partial<AssetInfoFull> = {};
-  for (const [key, value] of Object.entries(refer)) {
-    /** Not compare relativePath */
-    // if (key === 'relativePath') {
-    //   continue;
-    // }
-    if (!compareAssetProp(value as any, item[key])) {
-      diff[key] = value;
-    }
-  }
-  if (Object.keys(diff).length > 0) {
-    return diff;
-  } else {
-    return null;
-  }
 }
