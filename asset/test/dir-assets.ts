@@ -20,9 +20,15 @@ export async function generateDirMeta() {
   createNewFiles('b', 2);
   const meta = await getDirAssetsFullMeta(DATA_DIR);
   saveDirAssetsMeta(DATA_DIR, meta);
+  // new
   const {relativePath: fileCreated} = createNewFile('a');
+  // modified
   const {relativePath: fileUpdated} = updateFile('a', 20);
+  // deleted
   const {relativePath: fileDeleted} = deleteFile('b', 10);
-  const fileChanged = await getDirAssetStateChange(DATA_DIR, dirAssetMetaToAssetInfoList(meta));
-  logColorful({}, fileChanged);
+  // moved
+  deleteFile('a', 30);
+  createNewFile('b', 30);
+  const stateChanged = await getDirAssetStateChange(DATA_DIR, dirAssetMetaToAssetInfoList(meta));
+  logColorful({}, stateChanged);
 }

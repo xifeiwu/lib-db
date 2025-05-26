@@ -137,10 +137,10 @@ export async function getDirAssetStateChange(
   const pathOfMovedIn1 = filesMoved.map(it => it.from.relativePath);
   filesDeleted = pathOnlyIn1.filter(p => !pathOfMovedIn1.includes(p)).map(p => pathToInfo1[p]);
   return {
-    filesNew,
-    filesCopied,
-    filesMoved,
-    filesModified,
-    filesDeleted,
+    new: filesNew,
+    copied: filesCopied,
+    moved: filesMoved,
+    modified: filesModified,
+    deleted: filesDeleted,
   };
 }

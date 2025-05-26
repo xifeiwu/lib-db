@@ -130,10 +130,16 @@ async function getNameForCreatingDuplicateFile(folder: Folder, referIndex?: numb
   return referIndex + step;
 }
 
-export function createNewFile(folder: Folder) {
-  const files = existingFiles[folder];
-  const newSize = SIZE_LIST.find(it => !files.includes(it));
-  return createFile(folder, newSize);
+export function createNewFile(folder: Folder, size?: number) {
+  const sizeList = existingFiles[folder];
+  if (size !== undefined) {
+    if (sizeList.includes(size)) {
+      throw new Error(`Can't createNewFile: ${size} as it already exist`);
+    }
+  } else {
+    size = SIZE_LIST.find(it => !sizeList.includes(it));
+  }
+  return createFile(folder, size);
 }
 
 export function createNewFiles(folder: Folder, count: number = 1) {
