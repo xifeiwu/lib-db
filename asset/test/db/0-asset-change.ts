@@ -1,10 +1,9 @@
-import {logColorful} from '../../../node';
-import {applyStateChangeToDirMeta, getAssetStateChange} from '../raw-data';
+import {getAssetStateChange} from '../../raw-data';
 import {
   dirAssetTreeToList,
   getAssetsPartailInfoListOfDir,
   getDirAssetFullInfoTree,
-} from '../raw-data/dir-assets';
+} from '../../raw-data/dir-assets';
 import {
   AssetFolder,
   Asset,
@@ -18,9 +17,9 @@ import {
   syncAssetsTables,
   syncUpExistingFiles,
   updateFile,
-} from './service';
-import {applyStateChangeToDb} from '../raw-data/compare/db';
-import {getRandomBase64String} from '../../service/external';
+} from '../service';
+import {applyStateChangeToDb} from '../../utils/action';
+import {logColorful} from '../../../service/external';
 
 export async function generateDirMetaAndUpdateFile() {
   const sequelize = await getDefaultSequelize();
@@ -37,6 +36,10 @@ export async function generateDirMetaAndUpdateFile() {
   await syncAssetsTables({force: true});
   const folder = await AssetFolder.create({dirname: DATA_DIR});
   await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
+  await sequelize.close();
+}
+
+export async function updateAssets1() {
   // create a40
   const {relativePath: fileCreated} = createNewFile('a');
   // modify a20
@@ -48,7 +51,10 @@ export async function generateDirMetaAndUpdateFile() {
   // moved
   deleteFile('a', 30);
   createNewFile('b', 30);
-  await sequelize.close();
+}
+export async function updateAssets2() {
+  // create a new file that deleted
+  createNewFile('a', 40);
 }
 
 export async function getAndApplyDirAssetStateChange() {
@@ -69,9 +75,4 @@ export async function getAndApplyDirAssetStateChange() {
     logColorful({}, stateChange);
   }
   await sequelize.close();
-}
-
-export async function updateAssets() {
-  // getRandomBase64String(10)
-  createNewFile('a', 40,);
 }

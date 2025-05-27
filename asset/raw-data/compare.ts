@@ -1,4 +1,4 @@
-import {isBoolean, isDate, toDate} from '../../../service/external';
+import {isBoolean, isDate, toDate} from '../../service/external';
 import {
   AssetInfoFull,
   AssetInfoPartial,
@@ -6,10 +6,10 @@ import {
   ImportNewAssetsAction,
   ShortIdToAssetInfo,
   SyncUpAssetAction,
-} from '../../types';
-import {getAssetInfoByShortId, getRelativePathToAssetInfo, getShortIdToAssetInfo} from '../dir-assets';
-import {toFullAssetInfo} from '../asset-info';
-import {toAssetInfoArray} from '../service';
+} from '../types';
+import {getAssetInfoByShortId, getRelativePathToAssetInfo, getShortIdToAssetInfo} from './dir-assets';
+import {toFullAssetInfo} from './asset-info';
+import {toAssetInfoArray} from './service';
 
 export function compareAssetProp(
   fileValue: Date | boolean | number | string,

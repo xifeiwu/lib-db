@@ -2,8 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import {rerequire} from '../../../service/external';
 import {AssetInfoFull, AssetInfoPartial, DirAssetTree, DirAssetsStateChange} from '../../types';
-import {getAssetsPartailInfoListOfDir, getDirAssetMetaFilePath, dirAssetTreeToList} from '../dir-assets';
-import {getActionByStateChange, getAssetStateChange} from './common';
+import {
+  getAssetsPartailInfoListOfDir,
+  getDirAssetMetaFilePath,
+  dirAssetTreeToList,
+  getActionByStateChange,
+  getAssetStateChange,
+} from '../../raw-data';
 
 export async function getAssetStateChangeByDirMeta(
   rootDir: string

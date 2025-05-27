@@ -1,6 +1,5 @@
 import {AssetInfoPartial, DirAssetsStateChange} from '../../types';
-import {getAssetsPartailInfoListOfDir} from '../dir-assets';
-import {getActionByStateChange, getAssetStateChange} from './common';
+import {getAssetsPartailInfoListOfDir, getActionByStateChange, getAssetStateChange} from '../../raw-data';
 import {AssetBase, AssetFolderBase, AssetParanoid} from '../../models';
 import {ModelCtor} from 'sequelize-typescript';
 
@@ -9,14 +8,6 @@ export async function getAssetStateChangeByDb(rootDir: string): Promise<{
   dirInfoList: AssetInfoPartial[];
   stateChange: DirAssetsStateChange;
 }> {
-  // const metaFile = getDirAssetMetaFilePath(rootDir);
-  // if (!fs.existsSync(metaFile)) {
-  //   throw new Error(
-  //     `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
-  //   );
-  // }
-  // const meta = rerequire(metaFile).meta as DirAssetTree;
-  // const assetInfoList1 = dirAssetTreeToList(meta);
   const assetInfoList1 = await AssetBase.findAll();
   const assetInfoList2 = await getAssetsPartailInfoListOfDir(rootDir);
   return {

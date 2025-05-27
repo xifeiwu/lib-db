@@ -15,7 +15,7 @@ interface FileOperationResult {
   size;
 }
 
-export const DATA_DIR = path.resolve(__dirname, 'data');
+export const DATA_DIR = path.resolve(__dirname, '../data');
 export type Folder = 'a' | 'b';
 const STEP = 10;
 // 10, 20, 30, 40,
