@@ -1,23 +1,15 @@
-import fs from 'fs';
-import path from 'path';
-import {isBoolean, isDate, toDate, set, rerequire} from '../../../service/external';
+import {isBoolean, isDate, toDate} from '../../../service/external';
 import {
   AssetInfoFull,
   AssetInfoPartial,
-  DirAssetTree,
   DirAssetsStateChange,
   ImportNewAssetsAction,
   ShortIdToAssetInfo,
+  SyncUpAssetAction,
 } from '../../types';
-import {
-  getAssetInfoByShortId,
-  getRelativePathToAssetInfo,
-  getShortIdToAssetInfo,
-  getAssetsPartailInfoListOfDir,
-  getDirAssetMetaFilePath,
-  dirAssetTreeToList,
-} from '../dir-assets';
+import {getAssetInfoByShortId, getRelativePathToAssetInfo, getShortIdToAssetInfo} from '../dir-assets';
 import {toFullAssetInfo} from '../asset-info';
+import {toAssetInfoArray} from '../service';
 
 export function compareAssetProp(
   fileValue: Date | boolean | number | string,
@@ -54,23 +46,23 @@ export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
 }
 
 /**
- * Get asset state changed from fromAssetInfoList to toAssetInfoList
+ * Get asset state changed by compare file meta with exsiting files of target dir.
  * ONLY limited to the same rootDir, so use relativePath as id
- * @param fromAssetInfoList, get from dir meta file
- * @param toAssetInfoList, get from lastest content
+ * @param referAssetInfoList, get from dir meta file
+ * @param currentAssetInfoList, get from lastest content, use AssetInfoPartial here can reduce cost.
  * @returns
  */
 export async function getAssetStateChange(
-  fromAssetInfoList: AssetInfoFull[],
-  toAssetInfoList: AssetInfoPartial[] | AssetInfoFull[],
+  referAssetInfoList: AssetInfoFull[],
+  currentAssetInfoList: AssetInfoPartial[],
   config: {
     rootDir: string;
   }
 ): Promise<DirAssetsStateChange> {
   const {rootDir} = config;
-  const pathToInfo1 = getRelativePathToAssetInfo(fromAssetInfoList);
-  const shortIdToAssetInfo1 = getShortIdToAssetInfo(fromAssetInfoList);
-  const pathToInfo2 = getRelativePathToAssetInfo(toAssetInfoList as AssetInfoFull[]);
+  const pathToInfo1 = getRelativePathToAssetInfo(referAssetInfoList);
+  const shortIdToAssetInfo1 = getShortIdToAssetInfo(referAssetInfoList);
+  const pathToInfo2 = getRelativePathToAssetInfo(currentAssetInfoList as AssetInfoFull[]);
 
   const paths1 = Object.keys(pathToInfo1);
   const paths2 = Object.keys(pathToInfo2);
@@ -117,23 +109,23 @@ export async function getAssetStateChange(
    */
   for (const p of pathOnlyIn2) {
     const info = pathToInfo2[p];
-    const newInfo = await toFullAssetInfo(info, rootDir);
-    const {shortId} = newInfo;
+    const fullInfo = await toFullAssetInfo(info, rootDir);
+    const {shortId} = fullInfo;
     const info1 = getAssetInfoByShortId(shortIdToAssetInfo1, shortId);
     if (!info1) {
-      filesNew.push(newInfo);
+      filesNew.push(fullInfo);
       continue;
     }
     const {relativePath} = info1;
     if (pathCommon.includes(relativePath)) {
       filesCopied.push({
         from: info1,
-        to: newInfo,
+        to: fullInfo,
       });
     } else if (pathOnlyIn1.includes(relativePath)) {
       filesMoved.push({
         from: info1,
-        to: newInfo,
+        to: fullInfo,
       });
     }
   }
@@ -162,6 +154,7 @@ export async function getAssetStateChange(
     deleted: filesDeleted,
   };
 }
+
 export function getActionByStateChange(stateChange: DirAssetsStateChange) {
   const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
   const toAdd: AssetInfoPartial[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
@@ -170,7 +163,7 @@ export function getActionByStateChange(stateChange: DirAssetsStateChange) {
 }
 
 /**
- * What should do to import assets from rootDir1
+ * What should do to import new assets from dir to target dir
  * NOTICE:
  * 1. This happened cross different dirs, so use shortId as id
  * 2. Make sure assets meta is sync up with assets in dir
@@ -203,6 +196,7 @@ export async function getActionForImportNewAssets(
   }
   const canAdd: ShortIdToAssetInfo = {};
   const duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
+  const deletedOnTarget: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
   /** Handle asset in files but not in db */
   for (const shortId of id1Only) {
     const assetInfo = idToInfo1[shortId];
@@ -217,17 +211,130 @@ export async function getActionForImportNewAssets(
       canAdd[shortId] = assetInfo;
     }
   }
-  function toArray(info: AssetInfoFull[] | AssetInfoFull) {
-    if (Array.isArray(info)) {
-      return info;
-    }
-    return [info];
-  }
+  // function toArray(info: AssetInfoFull[] | AssetInfoFull) {
+  //   if (Array.isArray(info)) {
+  //     return info;
+  //   }
+  //   return [info];
+  // }
   /** Handle common assets */
   for (const shortId of idCommon) {
     const info1 = idToInfo1[shortId];
     const info2 = idToInfo2[shortId];
-    duplcated[shortId] = {from: toArray(info1), to: toArray(info2)};
+    const infoArray = toAssetInfoArray(info2);
+    const isDeleted = infoArray.some(it => it.deletedAt);
+    (isDeleted ? deletedOnTarget : duplcated)[shortId] = {
+      from: toAssetInfoArray(info1),
+      to: toAssetInfoArray(info2),
+    };
   }
-  return {canAdd, duplcated};
+  return {canAdd, duplcated, deletedOnTarget};
+}
+
+/**
+ * Make sure file content of dir `to` the same as dir `from`.
+ * As the compare cross different dirs, only use relativePath, shortId during comparison
+ */
+export async function syncUpFilesByMeta(
+  from: {assetInfoList: AssetInfoFull[]; rootDir: string},
+  to: {assetInfoList: AssetInfoFull[]; rootDir: string}
+): Promise<SyncUpAssetAction> {
+  // const idToInfo1 = getShortIdToAssetInfo(from.assetInfoList);
+  const pathToInfo1 = getRelativePathToAssetInfo(from.assetInfoList);
+  const idToInfo2 = getShortIdToAssetInfo(to.assetInfoList);
+  const pathToInfo2 = getRelativePathToAssetInfo(to.assetInfoList);
+
+  const paths1 = Object.keys(pathToInfo1);
+  const paths2 = Object.keys(pathToInfo2);
+  const pathAll = Array.from(new Set([...paths1, ...paths2]));
+  const pathOnlyIn2: string[] = [];
+  const pathOnlyIn1: string[] = [];
+  const pathCommon: string[] = [];
+  for (const p of pathAll) {
+    let cnt = 0;
+    cnt |= pathToInfo1[p] ? 1 : 0;
+    cnt |= pathToInfo2[p] ? 2 : 0;
+    if (cnt === 1) {
+      pathOnlyIn1.push(p);
+    } else if (cnt === 2) {
+      pathOnlyIn2.push(p);
+    } else if (cnt === 3) {
+      pathCommon.push(p);
+    } else {
+      throw new Error(`id should not equal to ${p}`);
+    }
+  }
+
+  // try to find same file in target dir to avoid cost by lookup idToInfo2
+  function getCopyActionInfo(assetInfo: AssetInfoFull) {
+    const {relativePath} = assetInfo;
+    const infoList2 = toAssetInfoArray(idToInfo2[assetInfo.shortId] ?? []);
+    if (infoList2.length > 0) {
+      const deleted = infoList2.find(it => pathOnlyIn2.includes(it.relativePath));
+      const asset = deleted ?? infoList2[0];
+      const {sha1, shortId} = asset;
+      return {
+        sourceCanDelete: Boolean(deleted),
+        action: {
+          from: {
+            rootDir: to.rootDir,
+            asset: asset,
+          },
+          to: {
+            rootDir: to.rootDir,
+            asset: {
+              sha1,
+              shortId,
+              relativePath,
+            },
+          },
+        },
+      };
+    }
+    return {
+      sourceCanDelete: false,
+      action: {
+        from: {
+          rootDir: from.rootDir,
+          asset: assetInfo,
+        },
+        to: {
+          rootDir: to.rootDir,
+          asset: {
+            sha1: assetInfo.sha1,
+            shortId: assetInfo.shortId,
+            relativePath,
+          },
+        },
+      },
+    };
+  }
+  const copyFile: SyncUpAssetAction['copyFile'] = [];
+  const moveFile: SyncUpAssetAction['moveFile'] = [];
+  const deleteFile: Array<string> = pathOnlyIn2;
+
+  for (const [relativePath, assetInfo1] of Object.entries(pathToInfo1)) {
+    const assetInfo2 = pathToInfo2[relativePath];
+    if (assetInfo2) {
+      if (assetInfo2.shortId === assetInfo1.shortId) {
+        continue;
+      }
+      // try to find same file in target dir to avoid cost by lookup idToInfo2
+      const result = getCopyActionInfo(assetInfo1);
+      const {sourceCanDelete, action} = result;
+      (sourceCanDelete ? moveFile : copyFile).push(action);
+    }
+  }
+
+  for (const [relativePath, assetInfo1] of Object.entries(pathToInfo1)) {
+    const assetInfo2 = pathToInfo2[relativePath];
+    if (assetInfo1.shortId === assetInfo2.shortId) {
+      continue;
+    }
+    const result = getCopyActionInfo(assetInfo1);
+    const {sourceCanDelete, action} = result;
+    (sourceCanDelete ? moveFile : copyFile).push(action);
+  }
+
+  return {copyFile, deleteFile, moveFile};
 }

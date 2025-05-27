@@ -5,7 +5,7 @@
 // }
 
 import {InferAttributes} from 'sequelize';
-import {PickPartial} from '../service/external';
+import {PartialExcept, PickPartial} from '../service/external';
 import {AssetBase} from './models';
 
 /**
@@ -62,7 +62,28 @@ export interface DirAssetsStateChange {
   deleted: AssetInfoFull[];
 }
 
+/**
+ * What should do to import new assets from dir to target dir
+ */
 export interface ImportNewAssetsAction {
   canAdd: ShortIdToAssetInfo;
   duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}>;
+  deletedOnTarget: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}>;
+}
+
+type AssetInfoGetFromCopy = PartialExcept<Partial<AssetInfoFull>, 'sha1' | 'shortId' | 'relativePath'>;
+export interface CopyAction {
+  from: {
+    rootDir: string;
+    asset: AssetInfoFull;
+  };
+  to: {
+    rootDir: string;
+    asset: AssetInfoGetFromCopy;
+  };
+}
+export interface SyncUpAssetAction {
+  copyFile: Array<CopyAction>;
+  moveFile: Array<CopyAction>;
+  deleteFile: Array<string>;
 }
