@@ -1,12 +1,11 @@
 import {AssetInfoPartial, DirAssetsStateChange} from '../../types';
 import {getAssetsPartailInfoListOfDir} from '../dir-assets';
 import {getActionByStateChange, getAssetStateChange} from './common';
-import {AssetParanoid} from '../../models';
+import {AssetBase, AssetFolderBase, AssetParanoid} from '../../models';
 import {ModelCtor} from 'sequelize-typescript';
-import {Op} from 'sequelize';
 
 export async function getAssetStateChangeByDb(rootDir: string): Promise<{
-  dbInfoList: AssetParanoid[];
+  dbInfoList: AssetBase[];
   dirInfoList: AssetInfoPartial[];
   stateChange: DirAssetsStateChange;
 }> {
@@ -18,7 +17,7 @@ export async function getAssetStateChangeByDb(rootDir: string): Promise<{
   // }
   // const meta = rerequire(metaFile).meta as DirAssetTree;
   // const assetInfoList1 = dirAssetTreeToList(meta);
-  const assetInfoList1 = await AssetParanoid.findAll();
+  const assetInfoList1 = await AssetBase.findAll();
   const assetInfoList2 = await getAssetsPartailInfoListOfDir(rootDir);
   return {
     dbInfoList: assetInfoList1,
@@ -29,34 +28,49 @@ export async function getAssetStateChangeByDb(rootDir: string): Promise<{
 
 export async function applyStateChangeToDb(
   stateChange: DirAssetsStateChange,
-  Asset: ModelCtor<AssetParanoid>
+  dbInfo: {
+    Asset: ModelCtor<AssetParanoid>;
+    folder: AssetFolderBase;
+  }
 ) {
+  const {Asset, folder} = dbInfo;
+  const folderId = folder.id;
   const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
   // do delete action first
-  // await Asset.destroy({
-  //   where: {
-  //     relativePath: {
-  //       [Op.in]: toDelete.map(it => it.relativePath),
-  //     },
-  //   },
-  // });
   for (const item of toDelete) {
     const {shortId, relativePath} = item;
     await Asset.destroy({
       where: {
         shortId,
         relativePath,
+        folderId,
       },
     });
   }
-  await Asset.bulkCreate(toAdd);
+  for (const item of toAdd) {
+    const {shortId, relativePath} = item;
+    const inst = await Asset.findOne({
+      where: {
+        shortId,
+        relativePath,
+        folderId,
+      },
+      paranoid: false,
+    });
+    if (!inst) {
+      await Asset.create({...item, folderId});
+    } else {
+      await inst.restore();
+      await inst.update(item);
+    }
+  }
   for (const it of toModify) {
     const {
-      to: {relativePath},
+      from: {shortId, relativePath},
       changed,
     } = it;
     await Asset.update(changed, {
-      where: {relativePath},
+      where: {shortId, relativePath, folderId},
     });
   }
 }

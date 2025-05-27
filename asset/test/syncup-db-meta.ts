@@ -1,57 +1,49 @@
-import {Sequelize, SyncOptions} from 'sequelize';
 import {logColorful} from '../../../node';
-import {AssetParanoid} from '../models';
-import {applyStateChangeToDirMeta, getAssetStateChange, getAssetStateChangeByDirMeta} from '../raw-data';
+import {applyStateChangeToDirMeta, getAssetStateChange} from '../raw-data';
 import {
   dirAssetTreeToList,
   getAssetsPartailInfoListOfDir,
   getDirAssetFullInfoTree,
-  saveDirAssetTree,
 } from '../raw-data/dir-assets';
 import {
+  AssetFolder,
+  Asset,
   createDuplicateFile,
   createNewFile,
   createNewFiles,
   DATA_DIR,
   deleteFile,
+  getDefaultSequelize,
   removeDataDir,
+  syncAssetsTables,
   syncUpExistingFiles,
   updateFile,
 } from './service';
-import {getInstanceByShortCut} from '../../service';
 import {applyStateChangeToDb} from '../raw-data/compare/db';
-
-const models = [AssetParanoid];
-async function syncAssetsTables(options?: SyncOptions) {
-  return Promise.all(models.map(it => it.sync(options)));
-}
-let inst: Sequelize;
-async function getDefaultSequelize() {
-  if (inst) {
-    return inst;
-  }
-  inst = await getInstanceByShortCut({
-    models,
-  });
-  return inst;
-}
+import {getRandomBase64String} from '../../service/external';
 
 export async function generateDirMetaAndUpdateFile() {
   const sequelize = await getDefaultSequelize();
   removeDataDir();
   const existingFiles = syncUpExistingFiles();
-  createNewFiles('a', 3);
+  //a10, a20, a30, a40
+  createNewFiles('a', 4);
+  // a11
   await createDuplicateFile('a', 10);
+  // b10, b20
   createNewFiles('b', 2);
   const meta = await getDirAssetFullInfoTree(DATA_DIR);
   const assetInfoList = dirAssetTreeToList(meta);
   await syncAssetsTables({force: true});
-  await AssetParanoid.bulkCreate(assetInfoList);
-  // new
+  const folder = await AssetFolder.create({dirname: DATA_DIR});
+  await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
+  // create a40
   const {relativePath: fileCreated} = createNewFile('a');
-  // modified
+  // modify a20
   const {relativePath: fileUpdated} = updateFile('a', 20);
-  // deleted
+  // delete a40
+  const {relativePath: fileADeleted} = deleteFile('a', 40);
+  // delete b10
   const {relativePath: fileDeleted} = deleteFile('b', 10);
   // moved
   deleteFile('a', 30);
@@ -61,21 +53,25 @@ export async function generateDirMetaAndUpdateFile() {
 
 export async function getAndApplyDirAssetStateChange() {
   const sequelize = await getDefaultSequelize();
-  const assetsInfoList1 = await AssetParanoid.findAll({raw: true});
-  const assetsInfoList2 = await getAssetsPartailInfoListOfDir(DATA_DIR);
-  const stateChange = await getAssetStateChange(assetsInfoList1, assetsInfoList2, {rootDir: DATA_DIR});
-  logColorful({}, stateChange);
-  await applyStateChangeToDb(stateChange, AssetParanoid);
+  const assetsInfoListOfDir = await getAssetsPartailInfoListOfDir(DATA_DIR);
 
-  // const newMeta = await applyStateChangeToDirMeta({meta, stateChange});
-  // logColorful({}, newMeta);
-  // saveDirAssetTree(DATA_DIR, newMeta);
+  const assetInfoInDb = await Asset.findAll({raw: true});
+  const stateChange = await getAssetStateChange(assetInfoInDb, assetsInfoListOfDir, {rootDir: DATA_DIR});
+  logColorful({}, stateChange);
+  await applyStateChangeToDb(stateChange, {
+    Asset: Asset,
+    folder: await AssetFolder.findOne({where: {dirname: DATA_DIR}}),
+  });
+
   {
-    const assetsInfoList1 = await AssetParanoid.findAll({raw: true});
-    const assetsInfoList2 = await getAssetsPartailInfoListOfDir(DATA_DIR);
-    const stateChange = await getAssetStateChange(assetsInfoList1, assetsInfoList2, {rootDir: DATA_DIR});
-    // const {meta, stateChange: stateChange2} = await getAssetStateChangeByDirMeta(DATA_DIR);
+    const assetInfoInDb = await Asset.findAll({raw: true});
+    const stateChange = await getAssetStateChange(assetInfoInDb, assetsInfoListOfDir, {rootDir: DATA_DIR});
     logColorful({}, stateChange);
   }
   await sequelize.close();
+}
+
+export async function updateAssets() {
+  // getRandomBase64String(10)
+  createNewFile('a', 40,);
 }

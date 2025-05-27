@@ -7,8 +7,7 @@ import {
   recursiveDeleteFile,
   selectOption,
   writeFileSync,
-} from '../../service/external';
-import {toHtml} from '../../../node';
+} from '../../../service/external';
 
 interface FileOperationResult {
   fullPath;
@@ -58,7 +57,7 @@ export function syncUpExistingFiles() {
   return existingFiles;
 }
 
-function createFile(folder: Folder, size: number) {
+function createFile(folder: Folder, size: number, content?: string) {
   const relativePath = getRelativePath(folder, size);
   const fullPath = path.join(DATA_DIR, relativePath);
   if (fs.existsSync(fullPath)) {
@@ -66,7 +65,7 @@ function createFile(folder: Folder, size: number) {
   }
   // 10, 11 have the same content
   const realSize = Math.floor(size / STEP) * STEP;
-  const content = getSequentialBase64String(realSize);
+  content = content ?? getSequentialBase64String(realSize);
   writeFileSync(fullPath, content);
   existingFiles[folder].push(size);
   existingFiles[folder].sort();
@@ -130,7 +129,7 @@ async function getNameForCreatingDuplicateFile(folder: Folder, referIndex?: numb
   return referIndex + step;
 }
 
-export function createNewFile(folder: Folder, size?: number) {
+export function createNewFile(folder: Folder, size?: number, content?: string) {
   const sizeList = existingFiles[folder];
   if (size !== undefined) {
     if (sizeList.includes(size)) {
@@ -139,7 +138,7 @@ export function createNewFile(folder: Folder, size?: number) {
   } else {
     size = SIZE_LIST.find(it => !sizeList.includes(it));
   }
-  return createFile(folder, size);
+  return createFile(folder, size, content);
 }
 
 export function createNewFiles(folder: Folder, count: number = 1) {
@@ -166,64 +165,3 @@ export function updateFile(folder: Folder, size: number) {
   fs.writeFileSync(fullPath, content);
   return {fullPath, relativePath, size};
 }
-
-// export function getAssetFilesHandlers(assetDir: string) {
-//   async function createFile(tag: Folder, size: number) {
-//     const relativePath = getRelativePath(tag, size);
-//     writeFileSync(path.resolve(assetDir, relativePath), getSequentialBase64String(size));
-//     existingFiles[tag] = Array.from(new Set([...existingFiles[tag], size]));
-//     return {relativePath, tag, size};
-//   }
-//   function deleteFile(relativePath: string) {
-//     fs.unlinkSync(relativePath);
-//     const [tag, tagSize] = relativePath.split('/');
-//     const size = parseInt(removeShortIdInFilePath(tagSize).replace(tag, '').replace('.txt', ''));
-//     existingFiles[tag] = existingFiles[tag].filter(it => it != size);
-//   }
-//   function updateExistingFileInfo(
-//     tag: Folder,
-//     action: {
-//       toDelete?: number;
-//       toAdd?: number;
-//     }
-//   ) {
-//     const {toDelete, toAdd} = action;
-//     if (toDelete) {
-//       existingFiles[tag] = existingFiles[tag].filter(it => it !== toDelete);
-//     }
-//     if (toAdd) {
-//       existingFiles[tag] = Array.from(new Set([...existingFiles[tag], toAdd]));
-//     }
-//   }
-//   function getExistingFileInfo() {
-//     return existingFiles;
-//   }
-//   async function createFileWithNewContent(tag: Folder, count: number) {
-//     const existingSize = [...existingFiles['a'], ...existingFiles['b']];
-//     const newSizes = SIZE_LIST.filter(it => !existingSize.includes(it)).slice(0, count);
-//     return Promise.all(newSizes.map(it => createFile(tag, it)));
-//   }
-//   async function createFileWithExistingContent(tag: Folder, count: number, differAssetDir?: boolean) {
-//     let sizesShouldAdd: number[];
-//     if (differAssetDir) {
-//       sizesShouldAdd = existingFiles[tag];
-//     } else {
-//       const referTag = tag === 'a' ? 'b' : 'a';
-//       const currentExistingSizes = existingFiles[tag];
-//       const referExistingSizes = existingFiles[referTag];
-//       sizesShouldAdd = referExistingSizes.filter(it => !currentExistingSizes.includes(it));
-//     }
-//     if (sizesShouldAdd.length < count) {
-//       throw new Error(`There are not enough files for refer`);
-//     }
-//     return Promise.all(sizesShouldAdd.slice(0, count).map(it => createFile(tag, it)));
-//   }
-//   return {
-//     createFile,
-//     createFileWithNewContent,
-//     createFileWithExistingContent,
-//     deleteFile,
-//     updateExistingFileInfo,
-//     getExistingFileInfo,
-//   };
-// }

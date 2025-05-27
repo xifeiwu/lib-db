@@ -1,6 +1,7 @@
 import {DataTypes} from 'sequelize';
-import {Column, CreatedAt, Is, Model, Table, Unique, UpdatedAt} from 'sequelize-typescript';
+import {BelongsTo, Column, DataType, ForeignKey, Is, Model, Table} from 'sequelize-typescript';
 import {shouldBetween0And100} from '../../service';
+import {AssetFolderBase} from './asset-folder.model';
 
 /**
  * It can be used as a Base Model
@@ -19,16 +20,16 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
   })
   declare sha1: string;
   @Column({
-    type: 'char(8)',
-    field: 'short_id',
-    allowNull: false,
     primaryKey: true,
-    comment: 'first 8 char of id',
+    field: 'short_id',
+    type: 'char(8)',
+    allowNull: false,
+    comment: 'first 6 char of id',
   })
   declare shortId: string;
   @Column({
-    field: 'relative_path',
     primaryKey: true,
+    field: 'relative_path',
     type: DataTypes.STRING,
     allowNull: false,
   })
@@ -91,16 +92,13 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
     comment: 'description for this asset',
   })
   declare description: string;
-  // @Column({
-  //   field: 'create_at',
-  //   type: DataTypes.DATE(3),
-  // })
-  // @CreatedAt
-  // public createAt: Date;
-  // @Column({
-  //   field: 'updated_at',
-  //   type: DataTypes.DATE(3),
-  // })
-  // @UpdatedAt
-  // public updatedAt: Date;
+
+  /** Should be override by sub class */
+  @ForeignKey(() => AssetFolderBase)
+  @Column({
+    type: DataType.INTEGER,
+    field: 'folder_id',
+    primaryKey: true,
+  })
+  declare folderId: number;
 }

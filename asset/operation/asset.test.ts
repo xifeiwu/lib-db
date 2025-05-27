@@ -1,7 +1,7 @@
 import path from 'path';
 import assert from 'assert';
 import {ModelCtor, Table} from 'sequelize-typescript';
-import {AssetBase, AssetParanoid} from '../models';
+import {AssetBase, AssetBase} from '../models';
 import {getInstanceByShortCut} from '../../service';
 import {getFileInfoList, logColorful} from '../../service/external';
 import {Sequelize, SyncOptions} from 'sequelize';
@@ -10,7 +10,7 @@ import {getFullAssetInfo} from '../raw-data';
 @Table({
   tableName: 'asset_document',
 })
-class Document extends AssetParanoid<Document> {}
+class Document extends AssetBase<Document> {}
 
 const models = [AssetBase, Document];
 async function syncAssetsTables(options?: SyncOptions) {

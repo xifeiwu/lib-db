@@ -119,7 +119,6 @@ export async function getAssetStateChange(
     const info = pathToInfo2[p];
     const newInfo = await toFullAssetInfo(info, rootDir);
     const {shortId} = newInfo;
-    // const info1 = shortIdToAssetInfo1[shortId];
     const info1 = getAssetInfoByShortId(shortIdToAssetInfo1, shortId);
     if (!info1) {
       filesNew.push(newInfo);
@@ -143,10 +142,12 @@ export async function getAssetStateChange(
     const info2 = pathToInfo2[p];
     const changed = diffAssets(info2, info1);
     if (changed) {
+      /** Once there are asset props change, should recalculate assets sha1 */
+      const newInfo2 = await toFullAssetInfo(info2, rootDir);
       filesModified.push({
         from: info1,
-        to: info2,
-        changed,
+        to: newInfo2,
+        changed: diffAssets(newInfo2, info1),
       });
     }
   }
