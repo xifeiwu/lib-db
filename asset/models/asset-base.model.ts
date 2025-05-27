@@ -22,17 +22,10 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
     type: 'char(8)',
     field: 'short_id',
     allowNull: false,
-    // unique: true,
+    primaryKey: true,
     comment: 'first 8 char of id',
   })
   declare shortId: string;
-  @Is('shouldBetween0And100', shouldBetween0And100)
-  @Column({
-    type: DataTypes.TINYINT,
-    defaultValue: 0,
-    comment: 'asset quality',
-  })
-  declare quality: number;
   @Column({
     field: 'relative_path',
     primaryKey: true,
@@ -40,6 +33,13 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
     allowNull: false,
   })
   declare relativePath: string;
+  @Is('shouldBetween0And100', shouldBetween0And100)
+  @Column({
+    type: DataTypes.TINYINT,
+    defaultValue: 0,
+    comment: 'asset quality',
+  })
+  declare quality: number;
   @Column({
     type: 'varchar(16)',
     field: 'extname',

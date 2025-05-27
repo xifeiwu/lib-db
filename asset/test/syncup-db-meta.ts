@@ -62,7 +62,6 @@ export async function generateDirMetaAndUpdateFile() {
 export async function getAndApplyDirAssetStateChange() {
   const sequelize = await getDefaultSequelize();
   const assetsInfoList1 = await AssetParanoid.findAll({raw: true});
-  // const {meta, stateChange} = await getDirAssetStateChange(DATA_DIR);
   const assetsInfoList2 = await getAssetsPartailInfoListOfDir(DATA_DIR);
   const stateChange = await getAssetStateChange(assetsInfoList1, assetsInfoList2, {rootDir: DATA_DIR});
   logColorful({}, stateChange);
@@ -78,4 +77,5 @@ export async function getAndApplyDirAssetStateChange() {
     // const {meta, stateChange: stateChange2} = await getAssetStateChangeByDirMeta(DATA_DIR);
     logColorful({}, stateChange);
   }
+  await sequelize.close();
 }

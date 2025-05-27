@@ -1,8 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-import {rerequire} from '../../../service/external';
-import {AssetInfoFull, AssetInfoPartial, DirAssetTree, DirAssetsStateChange} from '../../types';
-import {getAssetsPartailInfoListOfDir, getDirAssetMetaFilePath, dirAssetTreeToList} from '../dir-assets';
+import {AssetInfoPartial, DirAssetsStateChange} from '../../types';
+import {getAssetsPartailInfoListOfDir} from '../dir-assets';
 import {getActionByStateChange, getAssetStateChange} from './common';
 import {AssetParanoid} from '../../models';
 import {ModelCtor} from 'sequelize-typescript';
@@ -35,14 +32,24 @@ export async function applyStateChangeToDb(
   Asset: ModelCtor<AssetParanoid>
 ) {
   const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
-  await Asset.bulkCreate(toAdd);
-  await Asset.destroy({
-    where: {
-      relativePath: {
-        [Op.in]: toDelete.map(it => it.relativePath),
+  // do delete action first
+  // await Asset.destroy({
+  //   where: {
+  //     relativePath: {
+  //       [Op.in]: toDelete.map(it => it.relativePath),
+  //     },
+  //   },
+  // });
+  for (const item of toDelete) {
+    const {shortId, relativePath} = item;
+    await Asset.destroy({
+      where: {
+        shortId,
+        relativePath,
       },
-    },
-  });
+    });
+  }
+  await Asset.bulkCreate(toAdd);
   for (const it of toModify) {
     const {
       to: {relativePath},

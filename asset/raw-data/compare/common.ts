@@ -35,7 +35,7 @@ export function compareAssetProp(
   }
 }
 /**
- * Get the diff between dbAsset and fileAsset, or what should be changed if we want to update dbInfo by fileInfo
+ * Get the diff between these two assetInfo, to get what should be changed if we want make properties of item the same as properties of refer
  * @param refer only compare props of refer
  * @param item asset info on db
  */
