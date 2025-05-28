@@ -5,7 +5,7 @@ import {AssetInfoFull, AssetInfoPartial, DirAssetTree, DirAssetsStateChange} fro
 import {
   getAssetsPartailInfoListOfDir,
   getDirAssetMetaFilePath,
-  dirAssetTreeToList,
+  assetInfoTreeToList,
   getActionByStateChange,
   getAssetStateChange,
 } from '../../raw-data';
@@ -20,7 +20,7 @@ export async function getAssetStateChangeByDirMeta(
     );
   }
   const meta = rerequire(metaFile).meta as DirAssetTree;
-  const assetInfoList1 = dirAssetTreeToList(meta);
+  const assetInfoList1 = assetInfoTreeToList(meta);
   const assetInfoList2 = await getAssetsPartailInfoListOfDir(rootDir);
   return {meta, stateChange: await getAssetStateChange(assetInfoList1, assetInfoList2, {rootDir})};
 }

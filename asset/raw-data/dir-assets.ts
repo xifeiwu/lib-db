@@ -71,7 +71,7 @@ async function getDirAssetTree(
   return meta as Required<DirAssetTree>;
 }
 
-export async function getDirAssetFullInfoTree(
+export async function getAssetFullInfoTreeOfDir(
   rootDir: string,
   options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
     goThroughDirOptions?: GoThroughDirOptions;
@@ -83,7 +83,7 @@ export async function getDirAssetFullInfoTree(
 /**
  * dir assetPartialInfoMeta is mainly used for meta compare
  */
-export async function getDirAssetPartialInfoTree(
+export async function getAssetPartialInfoTreeOfDir(
   rootDir: string,
   options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
     goThroughDirOptions?: GoThroughDirOptions;
@@ -97,7 +97,7 @@ export async function saveDirAssetTree(rootDir: string, meta: DirAssetTree) {
   fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(meta)}`);
 }
 
-export function dirAssetTreeToList(tree: DirAssetTree) {
+export function assetInfoTreeToList(tree: DirAssetTree) {
   const results: AssetInfoFull[] = [];
   function traverse(meta: DirAssetTree | AssetInfoFull) {
     const {children} = meta as DirAssetTree;
@@ -111,7 +111,7 @@ export function dirAssetTreeToList(tree: DirAssetTree) {
   return results;
 }
 
-export function dirAssetListToTree(assetInfoList: AssetInfoPartial[], rootDir: string) {
+export function assetInfoListToTree(assetInfoList: AssetInfoPartial[], rootDir: string) {
   const tree: DirAssetTree = {rootDir, relativePath: '.', children: []};
   function insertOne(relativePath, info: AssetInfoPartial) {
     const normalized = path.normalize(relativePath);
@@ -146,8 +146,8 @@ export async function getAssetFullInfoListOfDir(
     goThroughDirOptions?: GoThroughDirOptions;
   }
 ): Promise<AssetInfoFull[]> {
-  const dirMeta = await getDirAssetFullInfoTree(rootDir, options);
-  return dirAssetTreeToList(dirMeta);
+  const dirMeta = await getAssetFullInfoTreeOfDir(rootDir, options);
+  return assetInfoTreeToList(dirMeta);
 }
 
 export async function getAssetsPartailInfoListOfDir(
@@ -156,8 +156,8 @@ export async function getAssetsPartailInfoListOfDir(
     goThroughDirOptions?: GoThroughDirOptions;
   }
 ): Promise<AssetInfoFull[]> {
-  const dirMeta = await getDirAssetPartialInfoTree(rootDir, options);
-  return dirAssetTreeToList(dirMeta);
+  const dirMeta = await getAssetPartialInfoTreeOfDir(rootDir, options);
+  return assetInfoTreeToList(dirMeta);
 }
 
 export function getShortIdToAssetInfo(infoList: AssetInfoFull[]): ShortIdToAssetInfo {
