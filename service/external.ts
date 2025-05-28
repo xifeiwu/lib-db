@@ -38,4 +38,5 @@ export {
   writeFileSync,
   recursiveDeleteFile,
   rerequire,
+  getPathWithBasenaneSuffix,
 } from '../../node';

@@ -27,6 +27,9 @@ export async function applyStateChangeToDb(
   const {Asset, folder} = dbInfo;
   const folderId = folder.id;
   const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
+  if (toAdd.length + toDelete.length + toModify.length === 0) {
+    return false;
+  }
   for (const item of toDelete) {
     const {shortId, relativePath} = item;
     await Asset.destroy({

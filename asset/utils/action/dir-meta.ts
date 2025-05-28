@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {rerequire} from '../../../service/external';
+import {formatDate, getPathWithBasenaneSuffix, rerequire} from '../../../service/external';
 import {AssetInfoFull, AssetInfoPartial, DirAssetTree, DirAssetsStateChange} from '../../types';
 import {
   getAssetsPartailInfoListOfDir,
@@ -9,6 +9,7 @@ import {
   getActionByStateChange,
   getAssetStateChange,
   assetInfoListToTree,
+  saveDirAssetTree,
 } from '../../raw-data';
 
 export async function getAssetStateChangeByDirMeta(
@@ -27,8 +28,12 @@ export async function getAssetStateChangeByDirMeta(
 }
 
 export async function applyStateChangeToDirMeta(stateChange: DirAssetsStateChange, meta: DirAssetTree) {
+  const {rootDir} = meta;
   const assetInfoList = assetInfoTreeToList(meta);
   const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
+  if (toAdd.length + toDelete.length + toModify.length === 0) {
+    return false;
+  }
   const pathToDeleteItem = toDelete.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
     return {
       ...sum,
@@ -57,7 +62,16 @@ export async function applyStateChangeToDirMeta(stateChange: DirAssetsStateChang
     result.push(info);
   }
   result.push(...toAdd);
-  const infoTree = assetInfoListToTree(result, meta.rootDir);
+  const infoTree = assetInfoListToTree(result, rootDir);
+  // return infoTree;
+  const metaFile = getDirAssetMetaFilePath(rootDir);
+  if (fs.existsSync(metaFile)) {
+    fs.renameSync(
+      metaFile,
+      getPathWithBasenaneSuffix(metaFile, formatDate(new Date(), '-yyyy-MM-dd-hh:mm:ss'))
+    );
+  }
+  saveDirAssetTree(rootDir, infoTree);
   return infoTree;
 }
 

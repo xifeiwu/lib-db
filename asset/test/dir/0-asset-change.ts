@@ -15,7 +15,6 @@ async function getAndApplyStateChange() {
   logColorful({}, stateChange);
   const newMeta = await applyStateChangeToDirMeta(stateChange, meta);
   logColorful({}, newMeta);
-  saveDirAssetTree(DATA_DIR, newMeta);
   {
     const {meta, stateChange} = await getAssetStateChangeByDirMeta(DATA_DIR);
     logColorful({}, stateChange);
