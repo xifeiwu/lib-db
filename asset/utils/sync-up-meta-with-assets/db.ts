@@ -1,20 +1,12 @@
-import {AssetStateChangeInfo} from '../../types';
+import {AssetStateChangeInfo, DBConfig} from '../../types';
 import {
   getAssetsPartailInfoListOfDir,
   getActionByStateChange,
   diffAssetInfoList,
   getAssetFullInfoListOfDir,
 } from '../../raw-data';
-import {AssetFolderBase, AssetParanoid} from '../../models';
-import {ModelCtor} from 'sequelize-typescript';
 
-export async function getAndSaveMetaToDb(
-  rootDir: string,
-  dbConfig: {
-    Asset: ModelCtor<AssetParanoid>;
-    AssetFolder: ModelCtor<AssetFolderBase>;
-  }
-) {
+export async function getAndSaveMetaToDb(rootDir: string, dbConfig: DBConfig) {
   const {Asset, AssetFolder} = dbConfig;
   const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
   const [folder] = await AssetFolder.findOrCreate({where: {dirname: rootDir}, defaults: {dirname: rootDir}});
@@ -23,10 +15,7 @@ export async function getAndSaveMetaToDb(
 
 export async function getAssetStateChangeByDb(
   rootDir: string,
-  dbConfig: {
-    Asset: ModelCtor<AssetParanoid>;
-    AssetFolder: ModelCtor<AssetFolderBase>;
-  }
+  dbConfig: DBConfig
 ): Promise<AssetStateChangeInfo> {
   const {AssetFolder, Asset} = dbConfig;
   const folder = AssetFolder.findOne({where: {dirname: rootDir}});
@@ -45,10 +34,7 @@ export async function getAssetStateChangeByDb(
 export async function applyStateChangeToDb(
   rootDir: string,
   stateChangeInfo: AssetStateChangeInfo,
-  dbConfig: {
-    Asset: ModelCtor<AssetParanoid>;
-    AssetFolder: ModelCtor<AssetFolderBase>;
-  }
+  dbConfig: DBConfig
 ) {
   const {Asset, AssetFolder: AssetFolder} = dbConfig;
   const {stateChange} = stateChangeInfo;

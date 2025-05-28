@@ -1,9 +1,10 @@
 import {logColorful} from '../../../service/external';
+import {DBConfig} from '../../types';
 import {applyStateChange, getAndSaveMeta, getAssetStateChange} from '../../utils';
 import {Asset, AssetFolder, DATA_DIR, getDefaultSequelize, syncAssetsTables} from '../service';
 import {createNewFileThatDeleted, initAsset, updateAssetsForAllCases} from '../utils';
 
-const dbConfig = {Asset, AssetFolder};
+const dbConfig: DBConfig = {Asset, AssetFolder};
 export async function initialAssetMeta() {
   const sequelize = await getDefaultSequelize();
   await syncAssetsTables({force: true});

@@ -1,16 +1,8 @@
-import {ModelCtor} from 'sequelize-typescript';
-import {AssetFolderBase, AssetParanoid} from '../../models';
 import {applyStateChangeToDb, getAndSaveMetaToDb, getAssetStateChangeByDb} from './db';
 import {applyStateChangeToDirMeta, getAndSaveMetaToDir, getAssetStateChangeByDirMeta} from './dir-meta';
-import {AssetStateChangeInfo} from '../../types';
+import {AssetStateChangeInfo, DBConfig} from '../../types';
 
-export async function getAndSaveMeta(
-  rootDir: string,
-  dbConfig?: {
-    Asset: ModelCtor<AssetParanoid>;
-    AssetFolder: ModelCtor<AssetFolderBase>;
-  }
-) {
+export async function getAndSaveMeta(rootDir: string, dbConfig?: DBConfig) {
   if (dbConfig) {
     return getAndSaveMetaToDb(rootDir, dbConfig);
   } else {
@@ -18,13 +10,7 @@ export async function getAndSaveMeta(
   }
 }
 
-export async function getAssetStateChange(
-  rootDir: string,
-  dbConfig?: {
-    Asset: ModelCtor<AssetParanoid>;
-    AssetFolder: ModelCtor<AssetFolderBase>;
-  }
-) {
+export async function getAssetStateChange(rootDir: string, dbConfig?: DBConfig) {
   if (dbConfig) {
     return getAssetStateChangeByDb(rootDir, dbConfig);
   } else {
@@ -35,10 +21,7 @@ export async function getAssetStateChange(
 export async function applyStateChange(
   rootDir: string,
   stateChangeInfo: AssetStateChangeInfo,
-  dbConfig?: {
-    Asset: ModelCtor<AssetParanoid>;
-    AssetFolder: ModelCtor<AssetFolderBase>;
-  }
+  dbConfig?: DBConfig
 ) {
   if (dbConfig) {
     return applyStateChangeToDb(rootDir, stateChangeInfo, dbConfig);
