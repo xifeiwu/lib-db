@@ -1,68 +1,25 @@
 import {getAssetStateChange} from '../../raw-data';
-import {
-  dirAssetTreeToList,
-  getAssetsPartailInfoListOfDir,
-  getDirAssetFullInfoTree,
-} from '../../raw-data/dir-assets';
-import {
-  AssetFolder,
-  Asset,
-  createDuplicateFile,
-  createNewFile,
-  createNewFiles,
-  DATA_DIR,
-  deleteFile,
-  getDefaultSequelize,
-  removeDataDir,
-  syncAssetsTables,
-  syncUpExistingFiles,
-  updateFile,
-} from '../service';
+import {getAssetsPartailInfoListOfDir, getAssetFullInfoListOfDir} from '../../raw-data/dir-assets';
+import {AssetFolder, Asset, DATA_DIR, getDefaultSequelize, syncAssetsTables} from '../service';
 import {applyStateChangeToDb} from '../../utils/action';
 import {logColorful} from '../../../service/external';
+import {createNewFileThatDeleted, initAsset, updateAssetsForAllCases} from '../utils/file-operation';
 
-export async function generateDirMetaAndUpdateFile() {
+export async function initialAssetInfo() {
   const sequelize = await getDefaultSequelize();
-  removeDataDir();
-  const existingFiles = syncUpExistingFiles();
-  //a10, a20, a30, a40
-  createNewFiles('a', 4);
-  // a11
-  await createDuplicateFile('a', 10);
-  // b10, b20
-  createNewFiles('b', 2);
-  const meta = await getDirAssetFullInfoTree(DATA_DIR);
-  const assetInfoList = dirAssetTreeToList(meta);
+  initAsset();
+  const assetInfoList = await getAssetFullInfoListOfDir(DATA_DIR);
   await syncAssetsTables({force: true});
   const folder = await AssetFolder.create({dirname: DATA_DIR});
   await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
   await sequelize.close();
 }
 
-export async function updateAssets1() {
-  // create a40
-  const {relativePath: fileCreated} = createNewFile('a');
-  // modify a20
-  const {relativePath: fileUpdated} = updateFile('a', 20);
-  // delete a40
-  const {relativePath: fileADeleted} = deleteFile('a', 40);
-  // delete b10
-  const {relativePath: fileDeleted} = deleteFile('b', 10);
-  // moved
-  deleteFile('a', 30);
-  createNewFile('b', 30);
-}
-export async function updateAssets2() {
-  // create a new file that deleted
-  createNewFile('a', 40);
-}
-
-export async function getAndApplyDirAssetStateChange() {
-  const sequelize = await getDefaultSequelize();
-  const assetsInfoListOfDir = await getAssetsPartailInfoListOfDir(DATA_DIR);
+async function getAndApplyStateChange() {
+  const latestAssetInfoList = await getAssetsPartailInfoListOfDir(DATA_DIR);
 
   const assetInfoInDb = await Asset.findAll({raw: true});
-  const stateChange = await getAssetStateChange(assetInfoInDb, assetsInfoListOfDir, {rootDir: DATA_DIR});
+  const stateChange = await getAssetStateChange(assetInfoInDb, latestAssetInfoList, {rootDir: DATA_DIR});
   logColorful({}, stateChange);
   await applyStateChangeToDb(stateChange, {
     Asset: Asset,
@@ -71,8 +28,17 @@ export async function getAndApplyDirAssetStateChange() {
 
   {
     const assetInfoInDb = await Asset.findAll({raw: true});
-    const stateChange = await getAssetStateChange(assetInfoInDb, assetsInfoListOfDir, {rootDir: DATA_DIR});
+    const stateChange = await getAssetStateChange(assetInfoInDb, latestAssetInfoList, {rootDir: DATA_DIR});
     logColorful({}, stateChange);
   }
+}
+export async function getAndApplyDirAssetStateChange() {
+  const sequelize = await getDefaultSequelize();
+  for (const [funcName, func] of Object.entries({updateAssetsForAllCases, createNewFileThatDeleted})) {
+    logColorful({color: 'red'}, `run case ${funcName}`);
+    func();
+    await getAndApplyStateChange();
+  }
+
   await sequelize.close();
 }

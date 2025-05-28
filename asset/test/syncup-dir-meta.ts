@@ -1,6 +1,6 @@
 import {logColorful} from '../../../node';
 import {applyStateChangeToDirMeta, getAssetStateChangeByDirMeta} from '../raw-data';
-import {getDirAssetFullInfoTree, saveDirAssetTree} from '../raw-data/dir-assets';
+import {getAssetFullInfoTreeOfDir, saveDirAssetTree} from '../raw-data/dir-assets';
 import {
   createDuplicateFile,
   createNewFile,
@@ -18,7 +18,7 @@ export async function generateDirMetaAndUpdateFile() {
   createNewFiles('a', 3);
   await createDuplicateFile('a', 10);
   createNewFiles('b', 2);
-  const meta = await getDirAssetFullInfoTree(DATA_DIR);
+  const meta = await getAssetFullInfoTreeOfDir(DATA_DIR);
   saveDirAssetTree(DATA_DIR, meta);
   // new
   const {relativePath: fileCreated} = createNewFile('a');

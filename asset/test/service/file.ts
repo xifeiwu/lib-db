@@ -15,7 +15,15 @@ interface FileOperationResult {
   size;
 }
 
-export const DATA_DIR = path.resolve(__dirname, '../data');
+export const DATA_DIR = path.resolve(__dirname, '../data/initial');
+
+/**
+ * folder used for:
+ * 1. from which import new asset
+ * 2. backup and sync up with initial data
+ */
+export const DATA_DIR_2 = path.resolve(__dirname, '../data/more');
+
 export type Folder = 'a' | 'b';
 const STEP = 10;
 // 10, 20, 30, 40,
@@ -83,7 +91,7 @@ export function deleteFile(folder: Folder, size: number) {
   return {fullPath, relativePath, size};
 }
 
-async function getNameForCreatingDuplicateFile(folder: Folder, referIndex?: number) {
+function getNameForCreatingDuplicateFile(folder: Folder, referIndex: number) {
   const sizeList = existingFiles[folder];
   const duplicateInfo = sizeList.reduce<Record<string, number>>((sum, size) => {
     const index = getIndex(size);
@@ -97,28 +105,28 @@ async function getNameForCreatingDuplicateFile(folder: Folder, referIndex?: numb
   if (info.length === 0) {
     throw new Error(`File count of folder ${folder} is empty`);
   }
-  if (referIndex !== undefined) {
-    if (
-      !info.find(([index]) => {
-        return parseInt(index) === referIndex;
-      })
-    ) {
-      throw new Error(`Can't found refer to index: ${referIndex}`);
-    }
-  } else {
-    const {value} = await selectOption<{label: string; value: number}>(
-      info.map(([index, count]) => {
-        return {
-          label: `${index} [${count}]`,
-          value: count,
-        };
-      }),
-      {
-        tip: 'Select the file want to duplicate',
-      }
-    );
-    referIndex = value;
+  // if (referIndex !== undefined) {
+  if (
+    !info.find(([index]) => {
+      return parseInt(index) === referIndex;
+    })
+  ) {
+    throw new Error(`Can't found refer to index: ${referIndex}`);
   }
+  // } else {
+  //   const {value} = await selectOption<{label: string; value: number}>(
+  //     info.map(([index, count]) => {
+  //       return {
+  //         label: `${index} [${count}]`,
+  //         value: count,
+  //       };
+  //     }),
+  //     {
+  //       tip: 'Select the file want to duplicate',
+  //     }
+  //   );
+  //   referIndex = value;
+  // }
   let step = 1;
   while (sizeList.includes(referIndex + step) && step < 10) {
     step++;
@@ -145,14 +153,14 @@ export function createNewFiles(folder: Folder, count: number = 1) {
   let i = 0;
   const results: FileOperationResult[] = [];
   while (i++ < count) {
-    createNewFile(folder);
+    results.push(createNewFile(folder));
   }
   return results;
 }
 
-export async function createDuplicateFile(folder: Folder, index?: number) {
-  const size = await getNameForCreatingDuplicateFile(folder, index);
-  return await createFile(folder, size);
+export function createDuplicateFile(folder: Folder, index: number) {
+  const size = getNameForCreatingDuplicateFile(folder, index);
+  return createFile(folder, size);
 }
 
 export function updateFile(folder: Folder, size: number) {
