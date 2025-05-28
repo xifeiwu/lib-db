@@ -157,8 +157,8 @@ export async function getAssetStateChange(
 
 export function getActionByStateChange(stateChange: DirAssetsStateChange) {
   const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
-  const toAdd: AssetInfoPartial[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
-  const toDelete: AssetInfoPartial[] = [...deleted, ...moved.map(it => it.from)];
+  const toAdd: AssetInfoFull[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
+  const toDelete: AssetInfoFull[] = [...deleted, ...moved.map(it => it.from)];
   return {toAdd, toDelete, toModify: modified};
 }
 

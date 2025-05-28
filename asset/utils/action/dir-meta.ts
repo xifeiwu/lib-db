@@ -8,6 +8,7 @@ import {
   assetInfoTreeToList,
   getActionByStateChange,
   getAssetStateChange,
+  assetInfoListToTree,
 } from '../../raw-data';
 
 export async function getAssetStateChangeByDirMeta(
@@ -26,6 +27,44 @@ export async function getAssetStateChangeByDirMeta(
 }
 
 export async function applyStateChangeToDirMeta(stateChange: DirAssetsStateChange, meta: DirAssetTree) {
+  const assetInfoList = assetInfoTreeToList(meta);
+  const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
+  const pathToDeleteItem = toDelete.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
+    return {
+      ...sum,
+      [it.relativePath]: it,
+    };
+  }, {});
+  const pathToModifyItem = toModify.reduce<Record<string, DirAssetsStateChange['modified'][0]>>((sum, it) => {
+    return {
+      ...sum,
+      [it.from.relativePath]: it,
+    };
+  }, {});
+  const result: AssetInfoFull[] = [];
+  for (const info of assetInfoList) {
+    const {relativePath} = info;
+    if (pathToDeleteItem[relativePath]) {
+      continue;
+    }
+    if (pathToModifyItem[relativePath]) {
+      result.push({
+        ...info,
+        ...pathToModifyItem[relativePath].changed,
+      });
+      continue;
+    }
+    result.push(info);
+  }
+  result.push(...toAdd);
+  const infoTree = assetInfoListToTree(result, meta.rootDir);
+  return infoTree;
+}
+
+/**]
+ * @deprecated by applyStateChangeToDirMeta, as it's logic is more common
+ */
+export async function applyStateChangeToDirMeta2(stateChange: DirAssetsStateChange, meta: DirAssetTree) {
   const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
   const modifyAction = toModify.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
     const {to, changed} = it;
