@@ -1,20 +1,30 @@
 import fs from 'fs';
 import path from 'path';
 import {formatDate, getPathWithBasenaneSuffix, rerequire} from '../../../service/external';
-import {AssetInfoFull, AssetInfoPartial, DirAssetTree, DirAssetsStateChange} from '../../types';
+import {
+  AssetInfoFull,
+  AssetInfoPartial,
+  AssetStateChangeInfo,
+  DirAssetTree,
+  DirAssetsStateChange,
+} from '../../types';
 import {
   getAssetsPartailInfoListOfDir,
   getDirAssetMetaFilePath,
   assetInfoTreeToList,
   getActionByStateChange,
-  getAssetStateChange,
+  diffAssetInfoList,
   assetInfoListToTree,
   saveDirAssetTree,
+  getAssetFullInfoTreeOfDir,
 } from '../../raw-data';
 
-export async function getAssetStateChangeByDirMeta(
-  rootDir: string
-): Promise<{meta: DirAssetTree; stateChange: DirAssetsStateChange}> {
+export async function getAndSaveMetaToDir(rootDir: string) {
+  const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
+  saveDirAssetTree(rootDir, infoTree);
+}
+
+export async function getAssetStateChangeByDirMeta(rootDir: string): Promise<AssetStateChangeInfo> {
   const metaFile = getDirAssetMetaFilePath(rootDir);
   if (!fs.existsSync(metaFile)) {
     throw new Error(
@@ -22,14 +32,17 @@ export async function getAssetStateChangeByDirMeta(
     );
   }
   const meta = rerequire(metaFile).meta as DirAssetTree;
-  const assetInfoList1 = assetInfoTreeToList(meta);
-  const assetInfoList2 = await getAssetsPartailInfoListOfDir(rootDir);
-  return {meta, stateChange: await getAssetStateChange(assetInfoList1, assetInfoList2, {rootDir})};
+  const initialAssetInfoList = assetInfoTreeToList(meta);
+  const latestAssetInfoList = await getAssetsPartailInfoListOfDir(rootDir);
+  return {
+    initialAssetInfoList,
+    latestAssetInfoList,
+    stateChange: await diffAssetInfoList(initialAssetInfoList, latestAssetInfoList, {rootDir}),
+  };
 }
 
-export async function applyStateChangeToDirMeta(stateChange: DirAssetsStateChange, meta: DirAssetTree) {
-  const {rootDir} = meta;
-  const assetInfoList = assetInfoTreeToList(meta);
+export async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo: AssetStateChangeInfo) {
+  const {initialAssetInfoList, stateChange} = stateChangeInfo;
   const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
   if (toAdd.length + toDelete.length + toModify.length === 0) {
     return false;
@@ -46,24 +59,23 @@ export async function applyStateChangeToDirMeta(stateChange: DirAssetsStateChang
       [it.from.relativePath]: it,
     };
   }, {});
-  const result: AssetInfoFull[] = [];
-  for (const info of assetInfoList) {
+  const results: AssetInfoFull[] = [];
+  for (const info of initialAssetInfoList) {
     const {relativePath} = info;
     if (pathToDeleteItem[relativePath]) {
       continue;
     }
     if (pathToModifyItem[relativePath]) {
-      result.push({
+      results.push({
         ...info,
         ...pathToModifyItem[relativePath].changed,
       });
       continue;
     }
-    result.push(info);
+    results.push(info);
   }
-  result.push(...toAdd);
-  const infoTree = assetInfoListToTree(result, rootDir);
-  // return infoTree;
+  results.push(...toAdd);
+  const infoTree = assetInfoListToTree(results, rootDir);
   const metaFile = getDirAssetMetaFilePath(rootDir);
   if (fs.existsSync(metaFile)) {
     fs.renameSync(
@@ -72,7 +84,6 @@ export async function applyStateChangeToDirMeta(stateChange: DirAssetsStateChang
     );
   }
   saveDirAssetTree(rootDir, infoTree);
-  return infoTree;
 }
 
 /**]

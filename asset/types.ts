@@ -43,6 +43,11 @@ export interface GetAssetInfoParams {
   /** append short id to filename or not */
   appendShortId?: boolean;
 }
+export interface AssetStateChangeInfo {
+  initialAssetInfoList: AssetInfoFull[];
+  latestAssetInfoList: AssetInfoPartial[];
+  stateChange: DirAssetsStateChange;
+}
 
 export interface DirAssetsStateChange {
   added: AssetInfoFull[];

@@ -52,7 +52,7 @@ export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
  * @param currentAssetInfoList, get from lastest content, use AssetInfoPartial here can reduce cost.
  * @returns
  */
-export async function getAssetStateChange(
+export async function diffAssetInfoList(
   referAssetInfoList: AssetInfoFull[],
   currentAssetInfoList: AssetInfoPartial[],
   config: {
