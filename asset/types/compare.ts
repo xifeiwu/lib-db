@@ -23,7 +23,7 @@ export interface DirAssetsStateChange {
 }
 
 export interface AssetStateChangeInfo {
-  initialAssetInfoList: AssetInfoFull[];
+  assetInfoListMeta: AssetInfoFull[];
   latestAssetInfoList: AssetInfoPartial[];
   stateChange: DirAssetsStateChange;
 }
@@ -32,9 +32,10 @@ export interface AssetStateChangeInfo {
  * What should do to import new assets from dir to target dir
  */
 export interface ImportNewAssetsAction {
-  canAdd: ShortIdToAssetInfo;
+  toAdd: ShortIdToAssetInfo;
   duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}>;
   deletedOnTarget: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}>;
+  isNeedAction: boolean;
 }
 
 type AssetInfoGetFromCopy = PartialExcept<Partial<AssetInfoFull>, 'sha1' | 'shortId' | 'relativePath'>;

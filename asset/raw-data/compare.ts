@@ -161,7 +161,7 @@ export async function diffAssetInfoList(
   };
 }
 
-export function getActionByStateChange(stateChange: DirAssetsStateChange) {
+export function getActionToMetaByStateChange(stateChange: DirAssetsStateChange) {
   const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
   const toAdd: AssetInfoFull[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
   const toDelete: AssetInfoFull[] = [...deleted, ...moved.map(it => it.from)];
@@ -202,7 +202,7 @@ export async function getActionForImportNewAssets(
       throw new Error(`id should not equal to ${id}`);
     }
   }
-  const canAdd: ShortIdToAssetInfo = {};
+  const toAdd: ShortIdToAssetInfo = {};
   const duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
   const deletedOnTarget: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
   /** Handle asset in files but not in db */
@@ -213,10 +213,10 @@ export async function getActionForImportNewAssets(
         throw new Error(`length should not equal 1`);
       }
       // Only add first one when there are duplicated files
-      canAdd[shortId] = assetInfo[0];
+      toAdd[shortId] = assetInfo[0];
       duplcated[shortId] = {from: assetInfo};
     } else {
-      canAdd[shortId] = assetInfo;
+      toAdd[shortId] = assetInfo;
     }
   }
   // function toArray(info: AssetInfoFull[] | AssetInfoFull) {
@@ -236,7 +236,11 @@ export async function getActionForImportNewAssets(
       to: toAssetInfoArray(info2),
     };
   }
-  return {canAdd, duplcated, deletedOnTarget};
+  const isNeedAction =
+    [toAdd, duplcated, deletedOnTarget].reduce<number>((sum, it) => {
+      return sum + Object.keys(it ?? {}).length;
+    }, 0) > 0;
+  return {toAdd, duplcated, deletedOnTarget, isNeedAction};
 }
 
 /**

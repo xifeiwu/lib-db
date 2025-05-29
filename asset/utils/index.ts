@@ -1,1 +1,1 @@
-export * from './sync-up-meta-with-assets';
+export * from './0-sync-up-meta-with-assets';

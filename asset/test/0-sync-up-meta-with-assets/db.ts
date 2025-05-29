@@ -8,15 +8,15 @@ export async function initialAssetMeta() {
   const sequelize = await getDefaultSequelize();
   await syncAssetsTables({force: true});
   initAsset();
-  getAndSaveMeta(DATA_DIR, {sequelize});
+  getAndSaveMeta(DATA_DIR, sequelize);
 }
 
 async function getAndApplyStateChange(sequelize: Sequelize) {
-  const stateChangeInfo = await getAssetStateChange(DATA_DIR, {sequelize});
+  const stateChangeInfo = await getAssetStateChange(DATA_DIR, sequelize);
   logColorful({}, stateChangeInfo.stateChange);
   await applyStateChange(DATA_DIR, stateChangeInfo, {sequelize});
   {
-    const {stateChange} = await getAssetStateChange(DATA_DIR, {sequelize});
+    const {stateChange} = await getAssetStateChange(DATA_DIR, sequelize);
     logColorful({}, stateChange);
   }
 }

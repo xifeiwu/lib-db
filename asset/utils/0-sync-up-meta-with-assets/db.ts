@@ -1,12 +1,12 @@
 import {AssetStateChangeInfo} from '../../types';
 import {
   getAssetsPartailInfoListOfDir,
-  getActionByStateChange,
+  getActionToMetaByStateChange,
   diffAssetInfoList,
   getAssetFullInfoListOfDir,
 } from '../../raw-data';
 import {Asset, AssetFolder} from '../../models';
-import { Sequelize } from 'sequelize';
+import {Sequelize} from 'sequelize-typescript';
 
 export async function getAndSaveMetaToDb(rootDir: string, sequelize: Sequelize) {
   const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
@@ -14,31 +14,35 @@ export async function getAndSaveMetaToDb(rootDir: string, sequelize: Sequelize) 
   await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
 }
 
-export async function getAssetStateChangeByDb(rootDir: string, sequelize: Sequelize): Promise<AssetStateChangeInfo> {
+export async function getAssetStateChangeByDb(
+  rootDir: string,
+  sequelize: Sequelize
+): Promise<AssetStateChangeInfo> {
   const folder = AssetFolder.findOne({where: {dirname: rootDir}});
   if (!folder) {
     throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
   }
-  const initialAssetInfoList = await Asset.findAll({raw: true});
+  const assetInfoListMeta = await Asset.findAll({raw: true});
   const latestAssetInfoList = await getAssetsPartailInfoListOfDir(rootDir);
   return {
-    initialAssetInfoList,
+    assetInfoListMeta,
     latestAssetInfoList,
-    stateChange: await diffAssetInfoList(initialAssetInfoList, latestAssetInfoList, {rootDir}),
+    stateChange: await diffAssetInfoList(assetInfoListMeta, latestAssetInfoList, {rootDir}),
   };
 }
 
-export async function applyStateChangeToDb(rootDir: string, stateChangeInfo: AssetStateChangeInfo, sequelize: Sequelize) {
+export async function applyStateChangeToDb(
+  rootDir: string,
+  stateChangeInfo: AssetStateChangeInfo,
+  sequelize: Sequelize
+) {
   const {stateChange} = stateChangeInfo;
   const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
   if (!folder) {
     throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
   }
   const folderId = folder.id;
-  const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
-  if (toAdd.length + toDelete.length + toModify.length === 0) {
-    return false;
-  }
+  const {toAdd, toDelete, toModify} = getActionToMetaByStateChange(stateChange);
   for (const item of toDelete) {
     const {shortId, relativePath} = item;
     await Asset.destroy({

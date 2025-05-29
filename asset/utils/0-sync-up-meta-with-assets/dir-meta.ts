@@ -12,7 +12,7 @@ import {
   getAssetsPartailInfoListOfDir,
   getDirAssetMetaFilePath,
   assetInfoTreeToList,
-  getActionByStateChange,
+  getActionToMetaByStateChange,
   diffAssetInfoList,
   assetInfoListToTree,
   saveDirAssetTree,
@@ -32,21 +32,18 @@ export async function getAssetStateChangeByDirMeta(rootDir: string): Promise<Ass
     );
   }
   const meta = rerequire(metaFile).meta as DirAssetTree;
-  const initialAssetInfoList = assetInfoTreeToList(meta);
+  const assetInfoListMeta = assetInfoTreeToList(meta);
   const latestAssetInfoList = await getAssetsPartailInfoListOfDir(rootDir);
   return {
-    initialAssetInfoList,
+    assetInfoListMeta,
     latestAssetInfoList,
-    stateChange: await diffAssetInfoList(initialAssetInfoList, latestAssetInfoList, {rootDir}),
+    stateChange: await diffAssetInfoList(assetInfoListMeta, latestAssetInfoList, {rootDir}),
   };
 }
 
 export async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo: AssetStateChangeInfo) {
-  const {initialAssetInfoList, stateChange} = stateChangeInfo;
-  const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
-  if (toAdd.length + toDelete.length + toModify.length === 0) {
-    return false;
-  }
+  const {assetInfoListMeta, stateChange} = stateChangeInfo;
+  const {toAdd, toDelete, toModify} = getActionToMetaByStateChange(stateChange);
   const pathToDeleteItem = toDelete.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
     return {
       ...sum,
@@ -60,7 +57,7 @@ export async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo
     };
   }, {});
   const results: AssetInfoFull[] = [];
-  for (const info of initialAssetInfoList) {
+  for (const info of assetInfoListMeta) {
     const {relativePath} = info;
     if (pathToDeleteItem[relativePath]) {
       continue;
@@ -86,11 +83,11 @@ export async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo
   saveDirAssetTree(rootDir, infoTree);
 }
 
-/**]
+/**
  * @deprecated by applyStateChangeToDirMeta, as it's logic is more common
  */
 export async function applyStateChangeToDirMeta2(stateChange: DirAssetsStateChange, meta: DirAssetTree) {
-  const {toAdd, toDelete, toModify} = getActionByStateChange(stateChange);
+  const {toAdd, toDelete, toModify} = getActionToMetaByStateChange(stateChange);
   const modifyAction = toModify.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
     const {to, changed} = it;
     return {

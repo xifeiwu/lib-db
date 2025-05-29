@@ -206,3 +206,9 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
 
   return getInstance(options, {dbSource, models});
 }
+
+export function getSequelizeInstKey(inst: Sequelize) {
+  const {dialect, storage, host, database} = inst.options;
+  const key = dialect === 'sqlite' ? storage : `${host}/${database}`;
+  return `${dialect}:${key}`;
+}
