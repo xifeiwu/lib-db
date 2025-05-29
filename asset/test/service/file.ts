@@ -23,12 +23,19 @@ function getRelativePath(folder: Folder, size: number) {
   const relativePath = `${folder}/${size}.txt`;
   return relativePath;
 }
-const existingFiles: {
-  [tag in Folder]: number[];
-} = {
-  a: [],
-  b: [],
-};
+
+type ExistingFiles = Record<string, {[tag in Folder]: number[]}>;
+const allExistingFiles: ExistingFiles = {};
+
+function getExistingFiles(rootDir: string) {
+  if (!allExistingFiles[rootDir]) {
+    allExistingFiles[rootDir] = {
+      a: [],
+      b: [],
+    };
+  }
+  return allExistingFiles[rootDir];
+}
 
 function getIndex(size: number) {
   return Math.floor(size / STEP) * STEP;
@@ -42,6 +49,7 @@ export function removeDataDir(rootDir: string) {
 
 const REG_RELATIVE_PATH = /^([ab])\/([0-9]+).txt$/;
 export function syncUpExistingFiles(rootDir: string) {
+  const existingFiles = getExistingFiles(rootDir);
   const fileInfoList = getFileInfoList(rootDir);
   for (const fileInfo of fileInfoList) {
     const {relativePath} = fileInfo;
@@ -56,6 +64,7 @@ export function syncUpExistingFiles(rootDir: string) {
 }
 
 function createFile(rootDir: string, folder: Folder, size: number, content?: string) {
+  const existingFiles = getExistingFiles(rootDir);
   const relativePath = getRelativePath(folder, size);
   const fullPath = path.join(rootDir, relativePath);
   if (fs.existsSync(fullPath)) {
@@ -71,6 +80,7 @@ function createFile(rootDir: string, folder: Folder, size: number, content?: str
 }
 
 export function deleteFile(rootDir: string, folder: Folder, size: number) {
+  const existingFiles = getExistingFiles(rootDir);
   const relativePath = getRelativePath(folder, size);
   const fullPath = path.join(rootDir, relativePath);
   if (!fs.existsSync(fullPath)) {
@@ -82,6 +92,7 @@ export function deleteFile(rootDir: string, folder: Folder, size: number) {
 }
 
 function getNameForCreatingDuplicateFile(rootDir: string, folder: Folder, referIndex: number) {
+  const existingFiles = getExistingFiles(rootDir);
   const sizeList = existingFiles[folder];
   const duplicateInfo = sizeList.reduce<Record<string, number>>((sum, size) => {
     const index = getIndex(size);
@@ -128,6 +139,7 @@ function getNameForCreatingDuplicateFile(rootDir: string, folder: Folder, referI
 }
 
 export function createNewFile(rootDir: string, folder: Folder, size?: number, content?: string) {
+  const existingFiles = getExistingFiles(rootDir);
   const sizeList = existingFiles[folder];
   if (size !== undefined) {
     if (sizeList.includes(size)) {

@@ -6,7 +6,7 @@ import {createNewFileThatDeleted, initAsset, updateAssetsForAllCases} from '../u
 const rootDir = DATA_DIR;
 export async function initialAssetMeta() {
   initAsset(rootDir);
-  getAndSaveMeta(rootDir);
+  await getAndSaveMeta(rootDir);
 }
 
 async function getAndApplyStateChange() {
@@ -20,6 +20,7 @@ async function getAndApplyStateChange() {
 }
 
 export async function getAndApplyDirAssetStateChange() {
+  await initialAssetMeta();
   for (const [funcName, func] of Object.entries({updateAssetsForAllCases, createNewFileThatDeleted})) {
     logColorful({color: 'red'}, `run case ${funcName}`);
     func(rootDir);

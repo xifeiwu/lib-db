@@ -50,7 +50,7 @@ export async function syncUpAssets(
       defaultValue: true,
     });
   }
-  if (action.isNeedAction) {
+  if (!action.isNeedAction) {
     return false;
   }
   await doSyncUpAsstAction(to.rootDir, action);

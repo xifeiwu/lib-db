@@ -7,6 +7,7 @@ import {
   assetInfoListToTree,
   assetInfoTreeToList,
   getDirAssetMetaFilePath,
+  getMetaByDir,
   getPartialAssetInfo,
   saveDirAssetTree,
   saveDirMeta,
@@ -42,11 +43,7 @@ export async function getMetaHandlerToDb(rootDir: string) {
 }
 
 export async function getMetaHandlerToDir(rootDir: string) {
-  if (!fs.existsSync(rootDir)) {
-    throw new Error(`rootDir not exist: ${rootDir}`);
-  }
-
-  const meta = rerequire(rootDir).meta as DirAssetTree;
+  const meta = getMetaByDir(rootDir);
   const assetInfoList = assetInfoTreeToList(meta);
 
   async function insertItem(assetInfo: AssetInfoFull) {
@@ -73,7 +70,7 @@ export async function doSyncUpAsstAction(
     dirPrefix?: string;
   }
 ) {
-  const {dirPrefix, sequelize} = options ?? {};
+  const {dirPrefix = '', sequelize} = options ?? {};
   const {insertItem, removeItem, saveState} = sequelize
     ? await getMetaHandlerToDb(rootDir)
     : await getMetaHandlerToDir(rootDir);

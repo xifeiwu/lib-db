@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import {formatDate, getPathWithBasenaneSuffix, rerequire} from '../../../service/external';
 import {
   AssetInfoFull,
   AssetInfoPartial,
@@ -10,14 +9,13 @@ import {
 } from '../../types';
 import {
   getAssetsPartailInfoListOfDir,
-  getDirAssetMetaFilePath,
   assetInfoTreeToList,
   getActionToMetaByStateChange,
   diffAssetInfoList,
-  assetInfoListToTree,
   saveDirAssetTree,
   getAssetFullInfoTreeOfDir,
   saveDirMeta,
+  getMetaByDir,
 } from '../../raw-data';
 
 export async function getAndSaveMetaToDir(rootDir: string) {
@@ -26,13 +24,7 @@ export async function getAndSaveMetaToDir(rootDir: string) {
 }
 
 export async function getAssetStateChangeByDirMeta(rootDir: string): Promise<AssetStateChangeInfo> {
-  const metaFile = getDirAssetMetaFilePath(rootDir);
-  if (!fs.existsSync(metaFile)) {
-    throw new Error(
-      `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
-    );
-  }
-  const meta = rerequire(metaFile).meta as DirAssetTree;
+  const meta = getMetaByDir(rootDir);
   const assetInfoListMeta = assetInfoTreeToList(meta);
   const latestAssetInfoList = await getAssetsPartailInfoListOfDir(rootDir);
   return {

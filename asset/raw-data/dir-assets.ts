@@ -9,6 +9,7 @@ import {
   makeSureDirExist,
   formatDate,
   getPathWithBasenaneSuffix,
+  rerequire,
 } from '../../service/external';
 import {
   AssetInfoFull,
@@ -41,10 +42,26 @@ async function getOneAssetMeta(
   return (await getAssetInfo({...getAssetInfoParams, relativePath})) as AssetInfoFull;
 }
 
-export function getDirAssetMetaFilePath(rootDir: string) {
+export function getDirMetaDir(rootDir: string) {
   const metaDir = path.join(rootDir, '.meta');
   makeSureDirExist(metaDir, {isDir: true});
+  return metaDir;
+}
+
+export function getDirAssetMetaFilePath(rootDir: string) {
+  const metaDir = getDirMetaDir(rootDir);
   return path.resolve(metaDir, 'index.ts');
+}
+
+export function getMetaByDir(rootDir: string) {
+  const metaFile = getDirAssetMetaFilePath(rootDir);
+  if (!fs.existsSync(metaFile)) {
+    throw new Error(
+      `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
+    );
+  }
+  const meta = rerequire(metaFile).meta as DirAssetTree;
+  return meta;
 }
 
 async function getDirAssetTree(

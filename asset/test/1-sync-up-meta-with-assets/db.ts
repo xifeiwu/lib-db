@@ -9,7 +9,7 @@ export async function initialAssetMeta() {
   const sequelize = await getDefaultSequelize();
   await syncAssetsTables({force: true});
   initAsset(rootDir);
-  getAndSaveMeta(rootDir, sequelize);
+  await getAndSaveMeta(rootDir, sequelize);
 }
 
 async function getAndApplyStateChange(sequelize: Sequelize) {
@@ -23,6 +23,7 @@ async function getAndApplyStateChange(sequelize: Sequelize) {
 }
 
 export async function getAndApplyDirAssetStateChange() {
+  await initialAssetMeta();
   const sequelize = await getDefaultSequelize();
   for (const [funcName, func] of Object.entries({updateAssetsForAllCases, createNewFileThatDeleted})) {
     logColorful({color: 'red'}, `run case ${funcName}`);

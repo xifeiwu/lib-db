@@ -3,15 +3,15 @@ import path from 'path';
 import {Sequelize} from 'sequelize-typescript';
 import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {getActionForImportNewAssets} from '../../raw-data';
+import {getActionForImportNewAssets, getDirMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
 import {getOneAssetInfo} from '../../raw-data/service';
 
 export async function importNewAssets(
-  from: {rootDir: string; sequelize: Sequelize},
-  to: {rootDir: string; sequelize: Sequelize},
+  from: {rootDir: string; sequelize?: Sequelize},
+  to: {rootDir: string; sequelize?: Sequelize},
   options?: {
     needConfirm?: boolean;
   }
@@ -35,13 +35,19 @@ export async function importNewAssets(
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
   const logFile = path.join(
-    from.rootDir,
-    `import-new-asset-to-${to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir}-${formatDate(
-      new Date(),
-      '-yyyy-MM-dd-hh:mm:ss'
-    )}`
+    getDirMetaDir(from.rootDir),
+    `import-new-asset-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
   );
-  fs.writeFileSync(logFile, `export const action=${JSON.stringify(action)}`);
+  fs.writeFileSync(
+    logFile,
+    `export const target='${
+      to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir
+    }';export const action=${JSON.stringify(action)}`
+  );
+  // Not handle duplicate action
+  if (!action.isNeedAction || Object.keys(action.toAdd).length === 0) {
+    return false;
+  }
   if (needConfirm) {
     await goOnOrNot({
       tips: [
@@ -50,9 +56,6 @@ export async function importNewAssets(
       style: {color: 'red'},
       defaultValue: true,
     });
-  }
-  if (action.isNeedAction) {
-    return false;
   }
   const {toAdd} = action;
   await doSyncUpAsstAction(to.rootDir, {

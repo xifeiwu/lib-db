@@ -34,12 +34,16 @@ export async function applyStateChange(
   if (needConfirm) {
     logColorful({}, stateChange);
     await goOnOrNot({
-      tips: [`Will apply these state change to asset meta(${getSequelizeInstKey(sequelize)})`],
+      tips: [
+        `Will apply these state change to asset meta(${
+          sequelize ? getSequelizeInstKey(sequelize) : rootDir
+        })`,
+      ],
       style: {color: 'red'},
       defaultValue: true,
     });
   }
-  if (stateChange.isNeedAction) {
+  if (!stateChange.isNeedAction) {
     return false;
   }
   if (sequelize) {
