@@ -22,11 +22,13 @@ export async function checkStateChange() {
   logColorful({}, stateChangeInfo2.stateChange);
 }
 export async function runImportNewAssets() {
+  await prepareMeta();
   await importNewAssets({rootDir: DATA_DIR_2}, {rootDir: DATA_DIR});
   await checkStateChange();
 }
 
 export async function runSyncUpAssets() {
+  await prepareMeta();
   await syncUpAssets({rootDir: DATA_DIR}, {rootDir: DATA_DIR_2});
   await checkStateChange();
 }

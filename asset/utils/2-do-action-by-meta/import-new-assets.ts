@@ -61,24 +61,28 @@ export async function importNewAssets(
     });
   }
   const {toAdd = {}} = allAction;
-  await doSyncUpAsstAction(to.rootDir, {
-    copyFiles: Object.values(toAdd).map(it => {
-      const asset = getOneAssetInfo(it);
-      const {sha1, shortId, relativePath} = asset;
-      return {
-        from: {
-          rootDir: from.rootDir,
-          asset,
-        },
-        to: {
-          rootDir: to.rootDir,
-          asset: {
-            sha1,
-            shortId,
-            relativePath,
+  await doSyncUpAsstAction(
+    to.rootDir,
+    {
+      copyFiles: Object.values(toAdd).map(it => {
+        const asset = getOneAssetInfo(it);
+        const {sha1, shortId, relativePath} = asset;
+        return {
+          from: {
+            rootDir: from.rootDir,
+            asset,
           },
-        },
-      };
-    }),
-  });
+          to: {
+            rootDir: to.rootDir,
+            asset: {
+              sha1,
+              shortId,
+              relativePath,
+            },
+          },
+        };
+      }),
+    },
+    {sequelize: to.sequelize}
+  );
 }
