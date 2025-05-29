@@ -6,6 +6,8 @@ import {goOnOrNot, logColorful} from '../../../../node';
 import {getActionForImportNewAssets} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
+import {doSyncUpAsstAction} from './do-action';
+import {getOneAssetInfo} from '../../raw-data/service';
 
 export async function importNewAssets(
   from: {rootDir: string; sequelize: Sequelize},
@@ -34,7 +36,7 @@ export async function importNewAssets(
   );
   const logFile = path.join(
     from.rootDir,
-    `import-new-asset-to${to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir}-${formatDate(
+    `import-new-asset-to-${to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir}-${formatDate(
       new Date(),
       '-yyyy-MM-dd-hh:mm:ss'
     )}`
@@ -53,4 +55,24 @@ export async function importNewAssets(
     return false;
   }
   const {toAdd} = action;
+  await doSyncUpAsstAction(to.rootDir, {
+    copyFile: Object.values(toAdd).map(it => {
+      const asset = getOneAssetInfo(it);
+      const {sha1, shortId, relativePath} = asset;
+      return {
+        from: {
+          rootDir: from.rootDir,
+          asset,
+        },
+        to: {
+          rootDir: to.rootDir,
+          asset: {
+            sha1,
+            shortId,
+            relativePath,
+          },
+        },
+      };
+    }),
+  });
 }

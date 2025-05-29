@@ -345,5 +345,10 @@ export async function syncUpFilesByMeta(
   //   (sourceCanDelete ? moveFile : copyFile).push(action);
   // }
 
-  return {copyFile, deleteFile, moveFile};
+  const isNeedAction =
+    [copyFile, deleteFile, moveFile].reduce<number>((sum, it) => {
+      return sum + it.length;
+    }, 0) > 0;
+
+  return {copyFile, deleteFile, moveFile, isNeedAction};
 }

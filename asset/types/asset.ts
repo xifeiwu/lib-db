@@ -1,9 +1,6 @@
 /**
  * Info that can get from asset itself
  */
-// export interface AssetInfo {
-// }
-
 import {InferAttributes} from 'sequelize';
 import {PartialExcept, PickPartial} from '../../service/external';
 import {Asset} from '../models';

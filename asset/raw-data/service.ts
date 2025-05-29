@@ -6,3 +6,13 @@ export function toAssetInfoArray(info: AssetInfoFull[] | AssetInfoFull) {
   }
   return [info];
 }
+
+export function getOneAssetInfo(info: AssetInfoFull[] | AssetInfoFull) {
+  if (Array.isArray(info)) {
+    if (info.length === 0) {
+      return null;
+    }
+    return info[0];
+  }
+  return info;
+}
