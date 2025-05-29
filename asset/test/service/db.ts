@@ -1,6 +1,7 @@
-import {Sequelize, SyncOptions} from 'sequelize';
+import {SyncOptions} from 'sequelize';
 import {AssetFolder, Asset} from '../../models';
 import {getInstanceByShortCut} from '../../../service';
+import {Sequelize} from 'sequelize-typescript';
 
 const models = [AssetFolder, Asset];
 export {AssetFolder, Asset};

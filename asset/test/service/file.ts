@@ -5,7 +5,6 @@ import {
   getRandomBase64String,
   getSequentialBase64String,
   recursiveDeleteFile,
-  selectOption,
   writeFileSync,
 } from '../../../service/external';
 
@@ -14,15 +13,6 @@ interface FileOperationResult {
   relativePath;
   size;
 }
-
-export const DATA_DIR = path.resolve(__dirname, '../data/initial');
-
-/**
- * folder used for:
- * 1. from which import new asset
- * 2. backup and sync up with initial data
- */
-export const DATA_DIR_2 = path.resolve(__dirname, '../data/more');
 
 export type Folder = 'a' | 'b';
 const STEP = 10;
@@ -44,15 +34,15 @@ function getIndex(size: number) {
   return Math.floor(size / STEP) * STEP;
 }
 
-export function removeDataDir() {
-  if (fs.existsSync(DATA_DIR)) {
-    recursiveDeleteFile(DATA_DIR);
+export function removeDataDir(rootDir: string) {
+  if (fs.existsSync(rootDir)) {
+    recursiveDeleteFile(rootDir);
   }
 }
 
 const REG_RELATIVE_PATH = /^([ab])\/([0-9]+).txt$/;
-export function syncUpExistingFiles() {
-  const fileInfoList = getFileInfoList(DATA_DIR);
+export function syncUpExistingFiles(rootDir: string) {
+  const fileInfoList = getFileInfoList(rootDir);
   for (const fileInfo of fileInfoList) {
     const {relativePath} = fileInfo;
     const execResult = REG_RELATIVE_PATH.exec(relativePath);
@@ -65,9 +55,9 @@ export function syncUpExistingFiles() {
   return existingFiles;
 }
 
-function createFile(folder: Folder, size: number, content?: string) {
+function createFile(rootDir: string, folder: Folder, size: number, content?: string) {
   const relativePath = getRelativePath(folder, size);
-  const fullPath = path.join(DATA_DIR, relativePath);
+  const fullPath = path.join(rootDir, relativePath);
   if (fs.existsSync(fullPath)) {
     throw new Error(`file already exist: ${fullPath}`);
   }
@@ -80,9 +70,9 @@ function createFile(folder: Folder, size: number, content?: string) {
   return {fullPath, relativePath, size};
 }
 
-export function deleteFile(folder: Folder, size: number) {
+export function deleteFile(rootDir: string, folder: Folder, size: number) {
   const relativePath = getRelativePath(folder, size);
-  const fullPath = path.join(DATA_DIR, relativePath);
+  const fullPath = path.join(rootDir, relativePath);
   if (!fs.existsSync(fullPath)) {
     return null;
   }
@@ -91,7 +81,7 @@ export function deleteFile(folder: Folder, size: number) {
   return {fullPath, relativePath, size};
 }
 
-function getNameForCreatingDuplicateFile(folder: Folder, referIndex: number) {
+function getNameForCreatingDuplicateFile(rootDir: string, folder: Folder, referIndex: number) {
   const sizeList = existingFiles[folder];
   const duplicateInfo = sizeList.reduce<Record<string, number>>((sum, size) => {
     const index = getIndex(size);
@@ -137,7 +127,7 @@ function getNameForCreatingDuplicateFile(folder: Folder, referIndex: number) {
   return referIndex + step;
 }
 
-export function createNewFile(folder: Folder, size?: number, content?: string) {
+export function createNewFile(rootDir: string, folder: Folder, size?: number, content?: string) {
   const sizeList = existingFiles[folder];
   if (size !== undefined) {
     if (sizeList.includes(size)) {
@@ -146,26 +136,26 @@ export function createNewFile(folder: Folder, size?: number, content?: string) {
   } else {
     size = SIZE_LIST.find(it => !sizeList.includes(it));
   }
-  return createFile(folder, size, content);
+  return createFile(rootDir, folder, size, content);
 }
 
-export function createNewFiles(folder: Folder, count: number = 1) {
+export function createNewFiles(rootDir: string, folder: Folder, count: number = 1) {
   let i = 0;
   const results: FileOperationResult[] = [];
   while (i++ < count) {
-    results.push(createNewFile(folder));
+    results.push(createNewFile(rootDir, folder));
   }
   return results;
 }
 
-export function createDuplicateFile(folder: Folder, index: number) {
-  const size = getNameForCreatingDuplicateFile(folder, index);
-  return createFile(folder, size);
+export function createDuplicateFile(rootDir: string, folder: Folder, index: number) {
+  const size = getNameForCreatingDuplicateFile(rootDir, folder, index);
+  return createFile(rootDir, folder, size);
 }
 
-export function updateFile(folder: Folder, size: number) {
+export function updateFile(rootDir: string, folder: Folder, size: number) {
   const relativePath = getRelativePath(folder, size);
-  const fullPath = path.join(DATA_DIR, relativePath);
+  const fullPath = path.join(rootDir, relativePath);
   if (!fs.existsSync(fullPath)) {
     throw new Error(`file to update not exist: ${fullPath}`);
   }

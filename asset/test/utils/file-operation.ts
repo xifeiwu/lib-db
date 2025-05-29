@@ -8,32 +8,32 @@ import {
   updateFile,
 } from '../service';
 
-export async function initAsset() {
-  removeDataDir();
-  const existingFiles = syncUpExistingFiles();
+export async function initAsset(rootDir: string) {
+  removeDataDir(rootDir);
+  const existingFiles = syncUpExistingFiles(rootDir);
   //a10, a20, a30, a40, a50
-  createNewFiles('a', 5);
+  createNewFiles(rootDir, 'a', 5);
   // a11
-  createDuplicateFile('a', 10);
+  createDuplicateFile(rootDir, 'a', 10);
   // b10, b20
-  createNewFiles('b', 2);
+  createNewFiles(rootDir, 'b', 2);
 }
 
-export async function updateAssetsForAllCases() {
+export async function updateAssetsForAllCases(rootDir: string) {
   // create new file a60
-  const {relativePath: fileCreated} = createNewFile('a', 60);
+  const {relativePath: fileCreated} = createNewFile(rootDir, 'a', 60);
   // delete a20
-  const {relativePath: fileDeleted} = deleteFile('a', 20);
+  const {relativePath: fileDeleted} = deleteFile(rootDir, 'a', 20);
   // modify a40
-  const {relativePath: fileUpdated} = updateFile('a', 30);
+  const {relativePath: fileUpdated} = updateFile(rootDir, 'a', 30);
   // moved a40 to b40
-  deleteFile('a', 40);
-  createNewFile('b', 40);
+  deleteFile(rootDir, 'a', 40);
+  createNewFile(rootDir, 'b', 40);
   // copy a50 to b50
-  createNewFile('b', 50);
+  createNewFile(rootDir, 'b', 50);
 }
 
 // create a new file that deleted
-export async function createNewFileThatDeleted() {
-  createNewFile('a', 20);
+export async function createNewFileThatDeleted(rootDir: string) {
+  createNewFile(rootDir, 'a', 20);
 }

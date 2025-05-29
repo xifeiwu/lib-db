@@ -3,17 +3,18 @@ import {applyStateChange, getAndSaveMeta, getAssetStateChange} from '../../utils
 import {DATA_DIR} from '../service';
 import {createNewFileThatDeleted, initAsset, updateAssetsForAllCases} from '../utils';
 
+const rootDir = DATA_DIR;
 export async function initialAssetMeta() {
-  initAsset();
-  getAndSaveMeta(DATA_DIR);
+  initAsset(rootDir);
+  getAndSaveMeta(rootDir);
 }
 
 async function getAndApplyStateChange() {
-  const stateChangeInfo = await getAssetStateChange(DATA_DIR);
+  const stateChangeInfo = await getAssetStateChange(rootDir);
   logColorful({}, stateChangeInfo.stateChange);
-  await applyStateChange(DATA_DIR, stateChangeInfo);
+  await applyStateChange(rootDir, stateChangeInfo);
   {
-    const {stateChange} = await getAssetStateChange(DATA_DIR);
+    const {stateChange} = await getAssetStateChange(rootDir);
     logColorful({}, stateChange);
   }
 }
@@ -21,7 +22,7 @@ async function getAndApplyStateChange() {
 export async function getAndApplyDirAssetStateChange() {
   for (const [funcName, func] of Object.entries({updateAssetsForAllCases, createNewFileThatDeleted})) {
     logColorful({color: 'red'}, `run case ${funcName}`);
-    func();
+    func(rootDir);
     await getAndApplyStateChange();
   }
 }
