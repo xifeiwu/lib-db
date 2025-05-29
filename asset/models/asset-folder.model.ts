@@ -1,10 +1,11 @@
 import {BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table} from 'sequelize-typescript';
+import {Asset} from './asset.model';
 
 @Table({
-  tableName: 'asset_folder_base',
+  tableName: 'asset_folder',
   timestamps: true,
 })
-export class AssetFolderBase<T extends Model<T> = any> extends Model<T> {
+export class AssetFolder extends Model<AssetFolder> {
   @Column({
     type: DataType.INTEGER,
     autoIncrement: true,
@@ -16,4 +17,7 @@ export class AssetFolderBase<T extends Model<T> = any> extends Model<T> {
     comment: 'root dirname',
   })
   declare dirname: string;
+
+  @HasMany(() => Asset)
+  assets: Asset[];
 }

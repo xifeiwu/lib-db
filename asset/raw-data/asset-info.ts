@@ -1,12 +1,12 @@
 import fs from 'fs';
 import path from 'path';
-import {AssetBase} from '../models';
+import {Asset} from '../models';
 import {hashData} from '../../service/external';
 import {SHORT_ID_LENGTH} from './constant';
 import {AssetInfoPartial, AssetInfoFull, GetAssetInfoParams} from '../types';
 import {appendShortIdToFilePath, parseFilePath} from './short-id';
 
-export async function getSha1AsId(fullPath: string): Promise<Pick<AssetBase<any>, 'id' | 'shortId'>> {
+export async function getSha1AsId(fullPath: string): Promise<Pick<Asset<any>, 'id' | 'shortId'>> {
   if (!fs.existsSync(fullPath)) {
     throw new Error(`file not exist: ${fullPath}`);
   }

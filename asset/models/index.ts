@@ -1,7 +1,6 @@
-import {AssetFolderBase} from './asset-folder.model';
-import {AssetBase} from './asset-base.model';
-import {AssetParanoid} from './asset-paranoid.model';
+import {AssetFolder} from './asset-folder.model';
+import {Asset} from './asset.model';
 
-export {AssetFolderBase, AssetBase, AssetParanoid};
-// export const assetModels = [AssetBase, AssetParanoid];
-// export const assetModelPath = __dirname;
+export {AssetFolder, Asset};
+export const assetModels = [AssetFolder, Asset];
+export const assetModelPath = __dirname;

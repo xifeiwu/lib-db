@@ -1,17 +1,18 @@
 import {DataTypes} from 'sequelize';
 import {BelongsTo, Column, DataType, ForeignKey, Is, Model, Table} from 'sequelize-typescript';
 import {shouldBetween0And100} from '../../service';
-import {AssetFolderBase} from './asset-folder.model';
+import {AssetFolder} from './asset-folder.model';
 
 /**
  * It can be used as a Base Model
  * 1. The Base Model should also be added to models list for Sequelize initialization, or the model based on it will not work.
  */
 @Table({
-  tableName: 'asset_base',
+  tableName: 'asset',
   timestamps: true,
+  paranoid: true,
 })
-export class AssetBase<T extends Model<T> = any> extends Model<T> {
+export class Asset extends Model<Asset> {
   @Column({
     type: 'char(27)',
     field: 'sha1',
@@ -93,12 +94,16 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
   })
   declare description: string;
 
-  /** Should be override by sub class */
-  @ForeignKey(() => AssetFolderBase)
+  @ForeignKey(() => AssetFolder)
   @Column({
     type: DataType.INTEGER,
     field: 'folder_id',
     primaryKey: true,
   })
   declare folderId: number;
+  @BelongsTo(() => AssetFolder, {
+    foreignKey: 'folderId',
+    targetKey: 'id',
+  })
+  declare folder: AssetFolder;
 }

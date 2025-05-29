@@ -1,7 +1,7 @@
 import path from 'path';
 import assert from 'assert';
 import {ModelCtor, Table} from 'sequelize-typescript';
-import {AssetBase} from '../models';
+import {Asset} from '../models';
 import {getInstanceByShortCut} from '../../service';
 import {getFileInfoList, logColorful} from '../../service/external';
 import {Sequelize, SyncOptions} from 'sequelize';
@@ -10,9 +10,9 @@ import {getFullAssetInfo} from '../raw-data';
 @Table({
   tableName: 'asset_document',
 })
-class Document extends AssetBase<Document> {}
+class Document extends Asset<Document> {}
 
-const models = [AssetBase, Document];
+const models = [Asset, Document];
 async function syncAssetsTables(options?: SyncOptions) {
   return Promise.all(models.map(it => it.sync(options)));
 }
@@ -76,7 +76,7 @@ export async function reInitAssets() {
     assetInfoList.push(assetInfo);
   }
   await Document.bulkCreate(assetInfoList);
-  await AssetBase.bulkCreate(assetInfoList);
+  await Asset.bulkCreate(assetInfoList);
   logColorful({}, assetInfoList);
 }
 
@@ -88,7 +88,7 @@ export async function paranoid() {
 
   const targetFile = 'xifeiwu.pdf';
 
-  async function runOnce(Asset: ModelCtor<AssetBase>, param: {isParanoid?: boolean}) {
+  async function runOnce(Asset: ModelCtor<Asset>, param: {isParanoid?: boolean}) {
     const {isParanoid} = param;
     // Make sure target record exist.
     const deletedCount = await Asset.destroy({

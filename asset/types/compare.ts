@@ -1,11 +1,11 @@
 import {ModelCtor} from 'sequelize-typescript';
 import {PartialExcept} from '../../service/external';
-import {AssetFolderBase, AssetParanoid} from '../models';
+import {AssetFolder, Asset} from '../models';
 import {AssetInfoFull, AssetInfoPartial, ShortIdToAssetInfo} from './asset';
 
 export interface DBConfig {
-  Asset: ModelCtor<AssetParanoid>;
-  AssetFolder: ModelCtor<AssetFolderBase>;
+  Asset: ModelCtor<Asset>;
+  AssetFolder: ModelCtor<AssetFolder>;
 }
 
 export interface DirAssetsStateChange {

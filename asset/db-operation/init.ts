@@ -1,6 +1,6 @@
 import {SyncOptions} from 'sequelize';
-import {AssetBase} from '../models';
+import {Asset} from '../models';
 
 export function syncAssetsTables(options?: SyncOptions) {
-  return AssetBase.sync(options);
+  return Asset.sync(options);
 }
