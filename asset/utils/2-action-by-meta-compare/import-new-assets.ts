@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {Sequelize} from 'sequelize-typescript';
-import {applyStateChange, getAssetStateChange} from '../0-sync-up-meta-with-assets';
+import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getActionForImportNewAssets} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
