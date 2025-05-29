@@ -85,21 +85,21 @@ export async function diffAssetInfoList(
     }
   }
 
-  const filesNew: AssetInfoFull[] = [];
-  const filesCopied: {
+  const added: AssetInfoFull[] = [];
+  const copied: {
     from: AssetInfoFull;
     to: AssetInfoFull;
   }[] = [];
-  const filesMoved: {
+  const moved: {
     from: AssetInfoFull;
     to: AssetInfoFull;
   }[] = [];
-  const filesModified: {
+  const modified: {
     from: AssetInfoFull;
     to: AssetInfoFull;
     changed: Partial<AssetInfoFull>;
   }[] = [];
-  let filesDeleted: AssetInfoFull[] = [];
+  let deleted: AssetInfoFull[] = [];
 
   /**
    * All cases:
@@ -113,17 +113,17 @@ export async function diffAssetInfoList(
     const {shortId} = fullInfo;
     const info1 = getAssetInfoByShortId(shortIdToAssetInfo1, shortId);
     if (!info1) {
-      filesNew.push(fullInfo);
+      added.push(fullInfo);
       continue;
     }
     const {relativePath} = info1;
     if (pathCommon.includes(relativePath)) {
-      filesCopied.push({
+      copied.push({
         from: info1,
         to: fullInfo,
       });
     } else if (pathOnlyIn1.includes(relativePath)) {
-      filesMoved.push({
+      moved.push({
         from: info1,
         to: fullInfo,
       });
@@ -136,7 +136,7 @@ export async function diffAssetInfoList(
     if (changed) {
       /** Once there are asset props change, should recalculate assets sha1 */
       const newInfo2 = await toFullAssetInfo(info2, rootDir);
-      filesModified.push({
+      modified.push({
         from: info1,
         to: newInfo2,
         changed: diffAssets(newInfo2, info1),
@@ -144,14 +144,20 @@ export async function diffAssetInfoList(
     }
   }
 
-  const pathOfMovedIn1 = filesMoved.map(it => it.from.relativePath);
-  filesDeleted = pathOnlyIn1.filter(p => !pathOfMovedIn1.includes(p)).map(p => pathToInfo1[p]);
+  const pathOfMovedIn1 = moved.map(it => it.from.relativePath);
+  deleted = pathOnlyIn1.filter(p => !pathOfMovedIn1.includes(p)).map(p => pathToInfo1[p]);
+
+  const isNeedAction =
+    [added, copied, moved, modified, deleted].reduce<number>((sum, it) => {
+      return sum + it.length;
+    }, 0) > 0;
   return {
-    added: filesNew,
-    copied: filesCopied,
-    moved: filesMoved,
-    modified: filesModified,
-    deleted: filesDeleted,
+    added,
+    copied,
+    moved,
+    modified,
+    deleted,
+    isNeedAction,
   };
 }
 
@@ -159,7 +165,9 @@ export function getActionByStateChange(stateChange: DirAssetsStateChange) {
   const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
   const toAdd: AssetInfoFull[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
   const toDelete: AssetInfoFull[] = [...deleted, ...moved.map(it => it.from)];
-  return {toAdd, toDelete, toModify: modified};
+  const toModify = modified;
+  const isNeedAction = toAdd.length + toDelete.length + toModify.length > 0;
+  return {toAdd, toDelete, toModify, isNeedAction};
 }
 
 /**

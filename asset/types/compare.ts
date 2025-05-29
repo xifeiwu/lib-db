@@ -19,6 +19,7 @@ export interface DirAssetsStateChange {
     changed: Partial<AssetInfoFull>;
   }[];
   deleted: AssetInfoFull[];
+  isNeedAction: boolean;
 }
 
 export interface AssetStateChangeInfo {

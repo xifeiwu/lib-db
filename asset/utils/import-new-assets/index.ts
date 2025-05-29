@@ -1,7 +1,8 @@
 import { Sequelize } from 'sequelize';
 
 export async function importNewAssets(
-  fromDir: string,
-  toDir: string,
-  options?: {sequelize: Sequelize}
-) {}
+  from: {rootDir: string; sequelize: Sequelize},
+  to: {rootDir: string; sequelize: Sequelize}
+) {
+  const {} = get
+}
