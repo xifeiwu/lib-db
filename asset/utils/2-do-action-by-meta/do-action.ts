@@ -1,20 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import {Sequelize} from 'sequelize-typescript';
 import {AssetInfoFull, CopyAction, DirAssetTree, SyncUpAssetAction} from '../../types';
 import {Asset, AssetFolder} from '../../models';
-import {
-  assetInfoListToTree,
-  assetInfoTreeToList,
-  getDirAssetMetaFilePath,
-  getMetaByDir,
-  getPartialAssetInfo,
-  saveDirAssetTree,
-  saveDirMeta,
-} from '../../raw-data';
+import {assetInfoTreeToList, getMetaByDir, getPartialAssetInfo, saveDirMeta} from '../../raw-data';
 import {logColorful} from '../../../service/external';
+import {DbConfig} from '../../types';
 
-export async function getMetaHandlerToDb(rootDir: string) {
+export async function getMetaHandlerToDb(rootDir: string, dbConfig: DbConfig) {
+  const {AssetFolder, Asset} = dbConfig;
   const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
   if (!folder) {
     throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
@@ -89,13 +82,13 @@ export async function doSyncUpAsstAction(
   rootDir: string,
   allActions: Partial<SyncUpAssetAction>,
   options?: {
-    sequelize?: Sequelize;
+    dbConfig?: DbConfig;
     dirPrefix?: string;
   }
 ) {
-  const {dirPrefix = '', sequelize} = options ?? {};
-  const {insertOrUpdateItem, removeItem, saveState} = sequelize
-    ? await getMetaHandlerToDb(rootDir)
+  const {dirPrefix = '', dbConfig} = options ?? {};
+  const {insertOrUpdateItem, removeItem, saveState} = dbConfig
+    ? await getMetaHandlerToDb(rootDir, dbConfig)
     : await getMetaHandlerToDir(rootDir);
   const {copyFiles = [], moveFiles = [], deleteFiles = []} = allActions;
 

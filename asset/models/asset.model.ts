@@ -12,7 +12,7 @@ import {AssetFolder} from './asset-folder.model';
   timestamps: true,
   paranoid: true,
 })
-export class Asset extends Model<Asset> {
+export class Asset<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: 'char(27)',
     field: 'sha1',
@@ -94,16 +94,16 @@ export class Asset extends Model<Asset> {
   })
   declare description: string;
 
-  @ForeignKey(() => AssetFolder)
-  @Column({
-    type: DataType.INTEGER,
-    field: 'folder_id',
-    primaryKey: true,
-  })
+  // @ForeignKey(() => AssetFolder)
+  // @Column({
+  //   type: DataType.INTEGER,
+  //   field: 'folder_id',
+  //   primaryKey: true,
+  // })
   declare folderId: number;
-  @BelongsTo(() => AssetFolder, {
-    foreignKey: 'folderId',
-    targetKey: 'id',
-  })
+  // @BelongsTo(() => AssetFolder, {
+  //   foreignKey: 'folderId',
+  //   targetKey: 'id',
+  // })
   declare folder: AssetFolder;
 }

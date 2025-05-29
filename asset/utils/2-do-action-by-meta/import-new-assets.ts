@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import {Sequelize} from 'sequelize-typescript';
 import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getActionForImportNewAssets, getDirMetaDir} from '../../raw-data';
@@ -8,25 +7,26 @@ import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
 import {getOneAssetInfo} from '../../raw-data/service';
+import {DbConfig} from '../../types';
 
 export async function importNewAssets(
-  from: {rootDir: string; sequelize?: Sequelize},
-  to: {rootDir: string; sequelize?: Sequelize},
+  from: {rootDir: string; dbConfig?: DbConfig},
+  to: {rootDir: string; dbConfig?: DbConfig},
   options?: {
     needConfirm?: boolean;
   }
 ) {
   const {needConfirm = true} = options ?? {};
-  const stateChangeInfo1 = await getAssetStateChange(from.rootDir, from.sequelize);
-  const stateChangeInfo2 = await getAssetStateChange(to.rootDir, to.sequelize);
+  const stateChangeInfo1 = await getAssetStateChange(from.rootDir, from.dbConfig);
+  const stateChangeInfo2 = await getAssetStateChange(to.rootDir, to.dbConfig);
   const isNeedAction = stateChangeInfo1.stateChange.isNeedAction || stateChangeInfo2.stateChange.isNeedAction;
   if (isNeedAction) {
     logColorful({color: 'red'}, 'apply change to assets meta as there are some change on assets');
     if (stateChangeInfo1.stateChange.isNeedAction) {
-      await applyStateChange(from.rootDir, stateChangeInfo1, {sequelize: from.sequelize, needConfirm});
+      await applyStateChange(from.rootDir, stateChangeInfo1, {dbConfig: from.dbConfig, needConfirm});
     }
     if (stateChangeInfo2.stateChange.isNeedAction) {
-      await applyStateChange(to.rootDir, stateChangeInfo2, {sequelize: from.sequelize, needConfirm});
+      await applyStateChange(to.rootDir, stateChangeInfo2, {dbConfig: from.dbConfig, needConfirm});
     }
     return await importNewAssets(from, to);
   }
@@ -35,8 +35,10 @@ export async function importNewAssets(
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
 
-  const fromTargetKey = from.sequelize ? getSequelizeInstKey(from.sequelize) : from.rootDir;
-  const toTargetKey = to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir;
+  const fromTargetKey = from?.dbConfig?.sequelize
+    ? getSequelizeInstKey(from.dbConfig.sequelize)
+    : from.rootDir;
+  const toTargetKey = to?.dbConfig?.sequelize ? getSequelizeInstKey(to.dbConfig.sequelize) : to.rootDir;
   if (!allAction.isNeedAction) {
     logColorful({color: 'red'}, `No importNewAssets action between ${fromTargetKey} and ${toTargetKey}`);
     return;
@@ -46,10 +48,9 @@ export async function importNewAssets(
     getDirMetaDir(from.rootDir),
     `import-new-asset-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
   );
-  const targetKey = to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir;
   fs.writeFileSync(
     logFile,
-    `export const target='${targetKey}';export const action=${JSON.stringify(allAction)}`
+    `export const target='${toTargetKey}';export const action=${JSON.stringify(allAction)}`
   );
   if (needConfirm) {
     await goOnOrNot({
@@ -83,6 +84,6 @@ export async function importNewAssets(
         };
       }),
     },
-    {sequelize: to.sequelize}
+    {dbConfig: to.dbConfig}
   );
 }

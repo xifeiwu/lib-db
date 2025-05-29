@@ -5,10 +5,10 @@ import {
   diffAssetInfoList,
   getAssetFullInfoListOfDir,
 } from '../../raw-data';
-import {Asset, AssetFolder} from '../../models';
-import {Sequelize} from 'sequelize-typescript';
+import {DbConfig} from '../../types/db';
 
-export async function getAndSaveMetaToDb(rootDir: string, sequelize: Sequelize) {
+export async function getAndSaveMetaToDb(rootDir: string, dbConfig: DbConfig) {
+  const {AssetFolder, Asset} = dbConfig;
   const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
   const [folder] = await AssetFolder.findOrCreate({where: {dirname: rootDir}, defaults: {dirname: rootDir}});
   await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
@@ -16,8 +16,9 @@ export async function getAndSaveMetaToDb(rootDir: string, sequelize: Sequelize) 
 
 export async function getAssetStateChangeByDb(
   rootDir: string,
-  sequelize: Sequelize
+  dbConfig: DbConfig
 ): Promise<AssetStateChangeInfo> {
+  const {AssetFolder, Asset} = dbConfig;
   const folder = AssetFolder.findOne({where: {dirname: rootDir}});
   if (!folder) {
     throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
@@ -34,8 +35,9 @@ export async function getAssetStateChangeByDb(
 export async function applyStateChangeToDb(
   rootDir: string,
   stateChangeInfo: AssetStateChangeInfo,
-  sequelize: Sequelize
+  dbConfig: DbConfig
 ) {
+  const {AssetFolder, Asset} = dbConfig;
   const {stateChange} = stateChangeInfo;
   const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
   if (!folder) {

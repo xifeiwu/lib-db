@@ -5,7 +5,7 @@ import {Asset} from './asset.model';
   tableName: 'asset_folder',
   timestamps: true,
 })
-export class AssetFolder extends Model<AssetFolder> {
+export class AssetFolder<T extends Model<T> = any> extends Model<T>  {
   @Column({
     type: DataType.INTEGER,
     autoIncrement: true,
@@ -18,6 +18,6 @@ export class AssetFolder extends Model<AssetFolder> {
   })
   declare dirname: string;
 
-  @HasMany(() => Asset)
-  assets: Asset[];
+  // @HasMany(() => Asset)
+  declare assets: Asset[];
 }
