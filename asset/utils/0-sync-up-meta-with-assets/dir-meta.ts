@@ -17,6 +17,7 @@ import {
   assetInfoListToTree,
   saveDirAssetTree,
   getAssetFullInfoTreeOfDir,
+  saveDirMeta,
 } from '../../raw-data';
 
 export async function getAndSaveMetaToDir(rootDir: string) {
@@ -72,15 +73,7 @@ export async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo
     results.push(info);
   }
   results.push(...toAdd);
-  const infoTree = assetInfoListToTree(results, rootDir);
-  const metaFile = getDirAssetMetaFilePath(rootDir);
-  if (fs.existsSync(metaFile)) {
-    fs.renameSync(
-      metaFile,
-      getPathWithBasenaneSuffix(metaFile, formatDate(new Date(), '-yyyy-MM-dd-hh:mm:ss'))
-    );
-  }
-  saveDirAssetTree(rootDir, infoTree);
+  saveDirMeta(rootDir, results);
 }
 
 /**

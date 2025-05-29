@@ -7,6 +7,8 @@ import {
   GoThroughDirOptions,
   FileInfoTreeItem,
   makeSureDirExist,
+  formatDate,
+  getPathWithBasenaneSuffix,
 } from '../../service/external';
 import {
   AssetInfoFull,
@@ -206,6 +208,18 @@ export function getRelativePathToAssetInfo(infoList: AssetInfoFull[]) {
     results[relativePath] = info;
   }
   return results;
+}
+
+export function saveDirMeta(rootDir: string, assetInfoList: AssetInfoFull[]) {
+  const infoTree = assetInfoListToTree(assetInfoList, rootDir);
+  const metaFile = getDirAssetMetaFilePath(rootDir);
+  if (fs.existsSync(metaFile)) {
+    fs.renameSync(
+      metaFile,
+      getPathWithBasenaneSuffix(metaFile, formatDate(new Date(), '-yyyy-MM-dd-hh:mm:ss'))
+    );
+  }
+  saveDirAssetTree(rootDir, infoTree);
 }
 
 /**

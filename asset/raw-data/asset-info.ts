@@ -6,7 +6,7 @@ import {SHORT_ID_LENGTH} from './constant';
 import {AssetInfoPartial, AssetInfoFull, GetAssetInfoParams} from '../types';
 import {appendShortIdToFilePath, parseFilePath} from './short-id';
 
-export async function getSha1AsId(fullPath: string): Promise<Pick<Asset<any>, 'id' | 'shortId'>> {
+export async function getSha1AsId(fullPath: string): Promise<Pick<Asset, 'id' | 'shortId'>> {
   if (!fs.existsSync(fullPath)) {
     throw new Error(`file not exist: ${fullPath}`);
   }
@@ -69,6 +69,10 @@ export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetI
 export async function getFullAssetInfo(options: GetAssetInfoParams): Promise<AssetInfoFull> {
   const assetInfo = await getAssetInfo({...options, reCalcId: true});
   return assetInfo as AssetInfoFull;
+}
+export async function getPartialAssetInfo(options: GetAssetInfoParams) {
+  const assetInfo = await getAssetInfo({...options, reCalcId: false});
+  return assetInfo;
 }
 
 export async function toFullAssetInfo(

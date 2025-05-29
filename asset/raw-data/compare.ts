@@ -219,12 +219,6 @@ export async function getActionForImportNewAssets(
       toAdd[shortId] = assetInfo;
     }
   }
-  // function toArray(info: AssetInfoFull[] | AssetInfoFull) {
-  //   if (Array.isArray(info)) {
-  //     return info;
-  //   }
-  //   return [info];
-  // }
   /** Handle common assets */
   for (const shortId of idCommon) {
     const info1 = idToInfo1[shortId];
@@ -277,11 +271,14 @@ export async function syncUpFilesByMeta(
     }
   }
 
-  // try to find same file in target dir to avoid cost by lookup idToInfo2
+  /**
+   * try to find same file in target dir to avoid cost by lookup idToInfo2
+   */
   function getCopyActionInfo(assetInfo: AssetInfoFull) {
     const {relativePath} = assetInfo;
     const infoList2 = toAssetInfoArray(idToInfo2[assetInfo.shortId] ?? []);
     if (infoList2.length > 0) {
+      /** try to recover the file by move aciton in rootDir2 to reduce resource cost */
       const deleted = infoList2.find(it => pathOnlyIn2.includes(it.relativePath));
       const asset = deleted ?? infoList2[0];
       const {sha1, shortId} = asset;
@@ -338,15 +335,15 @@ export async function syncUpFilesByMeta(
     }
   }
 
-  for (const [relativePath, assetInfo1] of Object.entries(pathToInfo1)) {
-    const assetInfo2 = pathToInfo2[relativePath];
-    if (assetInfo1.shortId === assetInfo2.shortId) {
-      continue;
-    }
-    const result = getCopyActionInfo(assetInfo1);
-    const {sourceCanDelete, action} = result;
-    (sourceCanDelete ? moveFile : copyFile).push(action);
-  }
+  // for (const [relativePath, assetInfo1] of Object.entries(pathToInfo1)) {
+  //   const assetInfo2 = pathToInfo2[relativePath];
+  //   if (assetInfo1.shortId === assetInfo2.shortId) {
+  //     continue;
+  //   }
+  //   const result = getCopyActionInfo(assetInfo1);
+  //   const {sourceCanDelete, action} = result;
+  //   (sourceCanDelete ? moveFile : copyFile).push(action);
+  // }
 
   return {copyFile, deleteFile, moveFile};
 }
