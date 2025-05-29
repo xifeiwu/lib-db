@@ -1,6 +1,7 @@
-import {DBConfig} from '../../types';
+import { Sequelize } from 'sequelize';
 
 export async function importNewAssets(
-  from: {rootDir: string; dbConfig: DBConfig},
-  to: {rootDir: string; dbConfig: DBConfig}
+  fromDir: string,
+  toDir: string,
+  options?: {sequelize: Sequelize}
 ) {}

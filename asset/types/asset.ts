@@ -12,7 +12,7 @@ import {Asset} from '../models';
  * shortId is from basename
  */
 export type AssetInfoFull = Pick<
-  InferAttributes<Asset<any>>,
+  InferAttributes<Asset>,
   'sha1' | 'shortId' | 'relativePath' | 'extname' | 'size' | 'modifyDate' | 'changeDate' | 'deletedAt'
 >;
 export type AssetInfoPartial = PickPartial<AssetInfoFull, 'sha1' | 'shortId'>;

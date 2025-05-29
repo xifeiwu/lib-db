@@ -3,11 +3,6 @@ import {PartialExcept} from '../../service/external';
 import {AssetFolder, Asset} from '../models';
 import {AssetInfoFull, AssetInfoPartial, ShortIdToAssetInfo} from './asset';
 
-export interface DBConfig {
-  Asset: ModelCtor<Asset>;
-  AssetFolder: ModelCtor<AssetFolder>;
-}
-
 export interface DirAssetsStateChange {
   added: AssetInfoFull[];
   copied: {
