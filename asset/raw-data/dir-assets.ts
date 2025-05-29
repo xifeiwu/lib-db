@@ -10,6 +10,7 @@ import {
   formatDate,
   getPathWithBasenaneSuffix,
   rerequire,
+  logColorful,
 } from '../../service/external';
 import {
   AssetInfoFull,
@@ -146,6 +147,10 @@ export function assetInfoListToTree(assetInfoList: AssetInfoPartial[], rootDir: 
       } else {
         tmpChildren = (target as DirAssetTree).children;
       }
+    }
+    let target: DirAssetTree | AssetInfoPartial;
+    if (target = tmpChildren.find(it => it.relativePath === info.relativePath)) {
+      logColorful({color: 'red'}, `There shouldn't be two child have same relativePath, how to handle this?`);
     }
     tmpChildren.push(info);
   }

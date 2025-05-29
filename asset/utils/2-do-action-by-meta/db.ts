@@ -19,7 +19,7 @@ export async function doSyncUpActionToDb(
     throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
   }
   const folderId = folder.id;
-  const {copyFile = [], moveFile = [], deleteFile = []} = allActions;
+  const {copyFiles: copyFile = [], moveFiles: moveFile = [], deleteFiles: deleteFile = []} = allActions;
 
   const referMoveCntMap: Record<string, number> = {};
   for (const aciton of moveFile) {

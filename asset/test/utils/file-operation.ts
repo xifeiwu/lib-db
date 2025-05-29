@@ -24,7 +24,7 @@ export async function updateAssetsForAllCases(rootDir: string) {
   const {relativePath: fileCreated} = createNewFile(rootDir, 'a', 60);
   // delete a20
   const {relativePath: fileDeleted} = deleteFile(rootDir, 'a', 20);
-  // modify a40
+  // modify a30
   const {relativePath: fileUpdated} = updateFile(rootDir, 'a', 30);
   // moved a40 to b40
   deleteFile(rootDir, 'a', 40);

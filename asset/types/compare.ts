@@ -51,8 +51,8 @@ export interface CopyAction {
 }
 
 export interface SyncUpAssetAction {
-  copyFile: Array<CopyAction>;
-  moveFile: Array<CopyAction>;
-  deleteFile: Array<string>;
+  copyFiles: Array<CopyAction>;
+  moveFiles: Array<CopyAction>;
+  deleteFiles: Array<string>;
   isNeedAction: boolean;
 }

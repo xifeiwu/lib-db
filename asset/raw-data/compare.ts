@@ -318,9 +318,8 @@ export async function syncUpFilesByMeta(
       },
     };
   }
-  const copyFile: SyncUpAssetAction['copyFile'] = [];
-  const moveFile: SyncUpAssetAction['moveFile'] = [];
-  const deleteFile: Array<string> = pathOnlyIn2;
+  const copyFiles: SyncUpAssetAction['copyFiles'] = [];
+  const moveFiles: SyncUpAssetAction['moveFiles'] = [];
 
   for (const [relativePath, assetInfo1] of Object.entries(pathToInfo1)) {
     const assetInfo2 = pathToInfo2[relativePath];
@@ -328,27 +327,20 @@ export async function syncUpFilesByMeta(
       if (assetInfo2.shortId === assetInfo1.shortId) {
         continue;
       }
-      // try to find same file in target dir to avoid cost by lookup idToInfo2
-      const result = getCopyActionInfo(assetInfo1);
-      const {sourceCanDelete, action} = result;
-      (sourceCanDelete ? moveFile : copyFile).push(action);
     }
+    // try to find same file in target dir to avoid cost by lookup idToInfo2
+    const result = getCopyActionInfo(assetInfo1);
+    const {sourceCanDelete, action} = result;
+    (sourceCanDelete ? moveFiles : copyFiles).push(action);
   }
 
-  // for (const [relativePath, assetInfo1] of Object.entries(pathToInfo1)) {
-  //   const assetInfo2 = pathToInfo2[relativePath];
-  //   if (assetInfo1.shortId === assetInfo2.shortId) {
-  //     continue;
-  //   }
-  //   const result = getCopyActionInfo(assetInfo1);
-  //   const {sourceCanDelete, action} = result;
-  //   (sourceCanDelete ? moveFile : copyFile).push(action);
-  // }
-
+  const filesToMove = moveFiles.map(it => it.from.asset.relativePath);
+  // Not delete files that will be moved to another space
+  const deleteFiles: Array<string> = pathOnlyIn2.filter(it => !filesToMove.includes(it));
   const isNeedAction =
-    [copyFile, deleteFile, moveFile].reduce<number>((sum, it) => {
+    [copyFiles, deleteFiles, moveFiles].reduce<number>((sum, it) => {
       return sum + it.length;
     }, 0) > 0;
 
-  return {copyFile, deleteFile, moveFile, isNeedAction};
+  return {copyFiles, deleteFiles, moveFiles, isNeedAction};
 }

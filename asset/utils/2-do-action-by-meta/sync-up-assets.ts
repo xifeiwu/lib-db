@@ -3,14 +3,14 @@ import path from 'path';
 import {Sequelize} from 'sequelize-typescript';
 import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {syncUpFilesByMeta} from '../../raw-data';
+import {getDirMetaDir, syncUpFilesByMeta} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
 
 export async function syncUpAssets(
-  from: {rootDir: string; sequelize: Sequelize},
-  to: {rootDir: string; sequelize: Sequelize},
+  from: {rootDir: string; sequelize?: Sequelize},
+  to: {rootDir: string; sequelize?: Sequelize},
   options?: {
     needConfirm?: boolean;
   }
@@ -29,18 +29,23 @@ export async function syncUpAssets(
     }
     return await syncUpAssets(from, to);
   }
-  const action = await syncUpFilesByMeta(
+  const allAction = await syncUpFilesByMeta(
     {assetInfoList: stateChangeInfo1.assetInfoListMeta, rootDir: from.rootDir},
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
+  const fromTargetKey = from.sequelize ? getSequelizeInstKey(from.sequelize) : from.rootDir;
+  const toTargetKey = to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir;
+  if (!allAction.isNeedAction) {
+    logColorful({color: 'red'}, `No sync up action between ${fromTargetKey} and ${toTargetKey}`);
+  }
   const logFile = path.join(
-    from.rootDir,
-    `import-new-asset-to-${to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir}-${formatDate(
-      new Date(),
-      '-yyyy-MM-dd-hh:mm:ss'
-    )}`
+    getDirMetaDir(from.rootDir),
+    `sync-up-assets-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
   );
-  fs.writeFileSync(logFile, `export const action=${JSON.stringify(action)}`);
+  fs.writeFileSync(
+    logFile,
+    `export const target='${toTargetKey}';export const action=${JSON.stringify(allAction)}`
+  );
   if (needConfirm) {
     await goOnOrNot({
       tips: [
@@ -50,8 +55,8 @@ export async function syncUpAssets(
       defaultValue: true,
     });
   }
-  if (!action.isNeedAction) {
+  if (!allAction.isNeedAction) {
     return false;
   }
-  await doSyncUpAsstAction(to.rootDir, action);
+  await doSyncUpAsstAction(to.rootDir, allAction);
 }

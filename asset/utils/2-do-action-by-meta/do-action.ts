@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {Sequelize} from 'sequelize-typescript';
-import {AssetInfoFull, DirAssetTree, SyncUpAssetAction} from '../../types';
+import {AssetInfoFull, CopyAction, DirAssetTree, SyncUpAssetAction} from '../../types';
 import {Asset, AssetFolder} from '../../models';
 import {
   assetInfoListToTree,
@@ -12,7 +12,7 @@ import {
   saveDirAssetTree,
   saveDirMeta,
 } from '../../raw-data';
-import {formatDate, getPathWithBasenaneSuffix, rerequire} from '../../../service/external';
+import {logColorful} from '../../../service/external';
 
 export async function getMetaHandlerToDb(rootDir: string) {
   const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
@@ -20,11 +20,25 @@ export async function getMetaHandlerToDb(rootDir: string) {
     throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
   }
   const folderId = folder.id;
-  async function insertItem(assetInfo: AssetInfoFull) {
-    return await Asset.create({
-      ...assetInfo,
-      folderId,
+  async function insertOrUpdateItem(assetInfo: AssetInfoFull) {
+    const item = await Asset.findOne({
+      where: {
+        relativePath: assetInfo.relativePath,
+        folderId,
+      },
     });
+    if (item) {
+      await item.update({
+        ...assetInfo,
+        folderId,
+      });
+      return item;
+    } else {
+      return await Asset.create({
+        ...assetInfo,
+        folderId,
+      });
+    }
   }
   async function removeItem(relativePath: string) {
     await Asset.destroy({
@@ -39,15 +53,24 @@ export async function getMetaHandlerToDb(rootDir: string) {
     });
   }
   async function saveState() {}
-  return {insertItem, removeItem, getItems, saveState};
+  return {insertOrUpdateItem, removeItem, getItems, saveState};
 }
 
 export async function getMetaHandlerToDir(rootDir: string) {
   const meta = getMetaByDir(rootDir);
   const assetInfoList = assetInfoTreeToList(meta);
 
-  async function insertItem(assetInfo: AssetInfoFull) {
-    return assetInfoList.push(assetInfo);
+  async function insertOrUpdateItem(assetInfo: AssetInfoFull) {
+    const item = assetInfoList.find(it => it.relativePath === assetInfo.relativePath);
+    if (item) {
+      Object.entries(assetInfo).forEach(([key, value]) => {
+        item[key] = value;
+      });
+      return item;
+    } else {
+      assetInfoList.push(assetInfo);
+      return assetInfo;
+    }
   }
   async function removeItem(relativePath: string) {
     const index = assetInfoList.findIndex(it => it.relativePath === relativePath);
@@ -59,7 +82,7 @@ export async function getMetaHandlerToDir(rootDir: string) {
   async function saveState() {
     saveDirMeta(rootDir, assetInfoList);
   }
-  return {insertItem, removeItem, getItems, saveState};
+  return {insertOrUpdateItem, removeItem, getItems, saveState};
 }
 
 export async function doSyncUpAsstAction(
@@ -71,13 +94,13 @@ export async function doSyncUpAsstAction(
   }
 ) {
   const {dirPrefix = '', sequelize} = options ?? {};
-  const {insertItem, removeItem, saveState} = sequelize
+  const {insertOrUpdateItem, removeItem, saveState} = sequelize
     ? await getMetaHandlerToDb(rootDir)
     : await getMetaHandlerToDir(rootDir);
-  const {copyFile = [], moveFile = [], deleteFile = []} = allActions;
+  const {copyFiles = [], moveFiles = [], deleteFiles = []} = allActions;
 
   const referMoveCntMap: Record<string, number> = {};
-  for (const aciton of moveFile) {
+  for (const aciton of moveFiles) {
     const {
       from: {
         asset: {relativePath},
@@ -89,14 +112,35 @@ export async function doSyncUpAsstAction(
     referMoveCntMap[relativePath]++;
   }
 
-  for (const action of [...copyFile, ...moveFile]) {
+  // do delete action first
+  for (const relativePath of deleteFiles) {
+    const fullPath = path.join(rootDir, relativePath);
+    logColorful({color: 'blue'}, `delete file: ${fullPath}`);
+    fs.unlinkSync(fullPath);
+    await removeItem(relativePath);
+  }
+
+  const sameDirActions: CopyAction[] = [];
+  const crossDirActions: CopyAction[] = [];
+  for (const action of [...copyFiles, ...moveFiles]) {
+    const {from, to} = action;
+    if (from.rootDir === to.rootDir) {
+      sameDirActions.push(action);
+    } else {
+      crossDirActions.push(action);
+    }
+  }
+  for (const action of [...sameDirActions, ...crossDirActions]) {
     const {from, to} = action;
     const {
       asset: {relativePath, sha1, shortId},
     } = from;
-    const relativePath2 = path.join(dirPrefix, relativePath);
-    fs.copyFileSync(path.join(from.rootDir, relativePath), path.join(to.rootDir, relativePath2));
-    await insertItem({
+    const fromPath = path.join(from.rootDir, relativePath);
+    const relativePath2 = path.join(dirPrefix, to.asset.relativePath);
+    const toPath = path.join(to.rootDir, relativePath2);
+    logColorful({color: 'blue'}, `copy file from ${fromPath} to ${toPath}`);
+    fs.copyFileSync(fromPath, toPath);
+    await insertOrUpdateItem({
       ...(await getPartialAssetInfo({rootDir: to.rootDir, relativePath: relativePath2})),
       sha1,
       shortId,
@@ -106,15 +150,13 @@ export async function doSyncUpAsstAction(
     if (referMoveCntMap[relativePath] !== undefined) {
       referMoveCntMap[relativePath]--;
       if (referMoveCntMap[relativePath] === 0) {
-        const {relativePath, shortId} = from.asset;
-        fs.unlinkSync(path.join(from.rootDir, relativePath));
+        const {relativePath} = from.asset;
+        const fullPath = path.join(from.rootDir, relativePath);
+        logColorful({color: 'blue'}, `delete file: ${fullPath}`);
+        fs.unlinkSync(fullPath);
         await removeItem(relativePath);
       }
     }
-  }
-  for (const relativePath of deleteFile) {
-    fs.unlinkSync(path.join(rootDir, relativePath));
-    await removeItem(relativePath);
   }
   saveState();
 }

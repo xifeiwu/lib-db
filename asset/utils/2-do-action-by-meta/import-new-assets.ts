@@ -30,24 +30,27 @@ export async function importNewAssets(
     }
     return await importNewAssets(from, to);
   }
-  const action = await getActionForImportNewAssets(
+  const allAction = await getActionForImportNewAssets(
     {assetInfoList: stateChangeInfo1.assetInfoListMeta, rootDir: from.rootDir},
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
+
+  const fromTargetKey = from.sequelize ? getSequelizeInstKey(from.sequelize) : from.rootDir;
+  const toTargetKey = to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir;
+  if (!allAction.isNeedAction) {
+    logColorful({color: 'red'}, `No importNewAssets action between ${fromTargetKey} and ${toTargetKey}`);
+    return;
+  }
+
   const logFile = path.join(
     getDirMetaDir(from.rootDir),
     `import-new-asset-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
   );
+  const targetKey = to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir;
   fs.writeFileSync(
     logFile,
-    `export const target='${
-      to.sequelize ? getSequelizeInstKey(to.sequelize) : to.rootDir
-    }';export const action=${JSON.stringify(action)}`
+    `export const target='${targetKey}';export const action=${JSON.stringify(allAction)}`
   );
-  // Not handle duplicate action
-  if (!action.isNeedAction || Object.keys(action.toAdd).length === 0) {
-    return false;
-  }
   if (needConfirm) {
     await goOnOrNot({
       tips: [
@@ -57,9 +60,9 @@ export async function importNewAssets(
       defaultValue: true,
     });
   }
-  const {toAdd} = action;
+  const {toAdd = {}} = allAction;
   await doSyncUpAsstAction(to.rootDir, {
-    copyFile: Object.values(toAdd).map(it => {
+    copyFiles: Object.values(toAdd).map(it => {
       const asset = getOneAssetInfo(it);
       const {sha1, shortId, relativePath} = asset;
       return {
