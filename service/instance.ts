@@ -24,7 +24,7 @@ const dbSources: {
 } = {
   explore: null,
   local_explorer_explore: null,
-  employees: null,
+  asset: null,
   local_explorer_employees: null,
   assist: null,
   local_project_assist: null,

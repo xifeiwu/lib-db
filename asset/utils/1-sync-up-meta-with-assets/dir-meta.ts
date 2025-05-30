@@ -1,4 +1,3 @@
-import fs from 'fs';
 import path from 'path';
 import {
   AssetInfoFull,
@@ -17,7 +16,7 @@ import {
   getMetaByDir,
 } from '../../raw-data';
 
-export async function getAndSaveMetaToDir(rootDir: string) {
+export async function ininAssetMetaToDir(rootDir: string) {
   const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
   saveDirMetaToFile(rootDir, infoTree);
 }

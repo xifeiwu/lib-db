@@ -1,6 +1,6 @@
 import fs from 'fs';
-import {applyStateChangeToDb, getAndSaveMetaToDb, getAssetStateChangeByDb} from './db';
-import {applyStateChangeToDirMeta, getAndSaveMetaToDir, getAssetStateChangeByDirMeta} from './dir-meta';
+import {applyStateChangeToDb, ininAssetMetaToDb, getAssetStateChangeByDb} from './db';
+import {applyStateChangeToDirMeta, ininAssetMetaToDir, getAssetStateChangeByDirMeta} from './dir-meta';
 import {AssetStateChangeInfo} from '../../types';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getSequelizeInstKey} from '../../../service';
@@ -9,9 +9,9 @@ import {getMetaFilePath} from '../../raw-data';
 
 export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
   if (dbConfig) {
-    return getAndSaveMetaToDb(rootDir, dbConfig);
+    return ininAssetMetaToDb(rootDir, dbConfig);
   } else {
-    return getAndSaveMetaToDir(rootDir);
+    return ininAssetMetaToDir(rootDir);
   }
 }
 
@@ -86,9 +86,22 @@ export async function makeSureMetaIsUptodate(
     needConfirm?: boolean;
   }
 ) {
-  const metaFile = getMetaFilePath(rootDir);
-  if (!fs.existsSync(metaFile)) {
-    return await initAssetMeta(rootDir, options?.dbConfig);
+  let initMeta = false;
+  if (options?.dbConfig) {
+    const {AssetFolder} = options.dbConfig;
+    const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
+    if (!folder) {
+      initMeta = true;
+    }
+  } else {
+    const metaFile = getMetaFilePath(rootDir);
+    if (!fs.existsSync(metaFile)) {
+      initMeta = true;
+    }
   }
-  syncUpAssetsChangeToMeta(rootDir, options);
+  if (initMeta) {
+    return await initAssetMeta(rootDir, options?.dbConfig);
+  } else {
+    await syncUpAssetsChangeToMeta(rootDir, options);
+  }
 }

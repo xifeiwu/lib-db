@@ -7,9 +7,12 @@ import {
 } from '../../raw-data';
 import {AssetDbConfig} from '../../types/db';
 
-export async function getAndSaveMetaToDb(rootDir: string, dbConfig: AssetDbConfig) {
+export async function ininAssetMetaToDb(rootDir: string, dbConfig: AssetDbConfig) {
   const {AssetFolder, Asset} = dbConfig;
   const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
+  for (const Ctor of [AssetFolder, Asset]) {
+    await Ctor.sync();
+  }
   const [folder] = await AssetFolder.findOrCreate({where: {dirname: rootDir}, defaults: {dirname: rootDir}});
   await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
 }
@@ -19,11 +22,12 @@ export async function getAssetStateChangeByDb(
   dbConfig: AssetDbConfig
 ): Promise<AssetStateChangeInfo> {
   const {AssetFolder, Asset} = dbConfig;
-  const folder = AssetFolder.findOne({where: {dirname: rootDir}});
+  const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
   if (!folder) {
     throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
   }
-  const assetInfoListMeta = await Asset.findAll({raw: true});
+  const folderId = folder.id;
+  const assetInfoListMeta = await Asset.findAll({where: {folderId}, raw: true});
   const latestAssetInfoList = await getAssetsPartailInfoListOfDir(rootDir);
   return {
     assetInfoListMeta,
