@@ -1,6 +1,6 @@
 import {getAndSaveMeta, getAssetStateChange} from '../../utils';
 import {importNewAssets} from '../../utils/2-do-action-by-meta/import-new-assets';
-import {syncUpAssets} from '../../utils/2-do-action-by-meta/sync-up-assets';
+import {syncUpAssetsBetweenDifferentDir} from '../../utils/2-do-action-by-meta/sync-up-assets';
 import {Asset, AssetFolder, DATA_DIR, DATA_DIR_2, getDefaultSequelize, syncAssetsTables} from '../service';
 import {initAsset, updateAssetsForAllCases} from '../utils';
 import {logColorful} from '../../../service/external';
@@ -37,6 +37,6 @@ export async function runImportNewAssets() {
 export async function runSyncUpAssets() {
   await prepareMeta();
   const sequelize = await getDefaultSequelize();
-  await syncUpAssets({rootDir: DATA_DIR, dbConfig: {AssetFolder, Asset, sequelize}}, {rootDir: DATA_DIR_2});
+  await syncUpAssetsBetweenDifferentDir({rootDir: DATA_DIR, dbConfig: {AssetFolder, Asset, sequelize}}, {rootDir: DATA_DIR_2});
   await checkStateChange();
 }

@@ -8,7 +8,7 @@ import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
 import {DbConfig} from '../../types';
 
-export async function syncUpAssets(
+export async function syncUpAssetsBetweenDifferentDir(
   from: {rootDir: string; dbConfig?: DbConfig},
   to: {rootDir: string; dbConfig?: DbConfig},
   options?: {
@@ -27,7 +27,7 @@ export async function syncUpAssets(
     if (stateChangeInfo2.stateChange.isNeedAction) {
       await applyStateChange(to.rootDir, stateChangeInfo2, {dbConfig: from.dbConfig, needConfirm});
     }
-    return await syncUpAssets(from, to);
+    return await syncUpAssetsBetweenDifferentDir(from, to);
   }
   const allAction = await syncUpFilesByMeta(
     {assetInfoList: stateChangeInfo1.assetInfoListMeta, rootDir: from.rootDir},
