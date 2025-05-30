@@ -36,9 +36,12 @@ export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetI
     sha1 = sha1Info.id;
     if (shortIdFromName !== sha1Info.shortId) {
       shortId = sha1Info.shortId;
-      /** If shortIdFromBaseName exist and different from shortId calculated, we should update shortId on file basename */
+      /**
+       * If shortIdFromBaseName exist and it's vlaue is different from shortId calculated
+       * we should update shortId on file basename
+       */
       if (shortIdFromName || appendShortId) {
-        newRelativePath = appendShortIdToFilePath(relativePath, shortIdFromName);
+        newRelativePath = appendShortIdToFilePath(relativePath, shortId);
         if (newRelativePath !== relativePath) {
           fs.renameSync(path.resolve(rootDir, fullPath), path.resolve(rootDir, newRelativePath));
         }
