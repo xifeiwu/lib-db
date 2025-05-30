@@ -12,7 +12,6 @@ import {
   assetInfoTreeToList,
   getActionToMetaByStateChange,
   diffAssetInfoList,
-  saveDirAssetTree,
   getAssetFullInfoTreeOfDir,
   saveDirMeta,
   getMetaByDir,
@@ -20,7 +19,7 @@ import {
 
 export async function getAndSaveMetaToDir(rootDir: string) {
   const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
-  saveDirAssetTree(rootDir, infoTree);
+  saveDirMeta(rootDir, infoTree);
 }
 
 export async function getAssetStateChangeByDirMeta(rootDir: string): Promise<AssetStateChangeInfo> {

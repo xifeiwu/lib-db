@@ -112,11 +112,6 @@ export async function getAssetPartialInfoTreeOfDir(
   return await getDirAssetTree(rootDir, {...(options ?? {}), reCalcId: false});
 }
 
-export async function saveDirAssetTree(rootDir: string, meta: DirAssetTree) {
-  const metaFile = getDirAssetMetaFilePath(rootDir);
-  fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(meta)}`);
-}
-
 export function assetInfoTreeToList(tree: DirAssetTree) {
   const results: AssetInfoFull[] = [];
   function traverse(meta: DirAssetTree | AssetInfoFull) {
@@ -149,7 +144,7 @@ export function assetInfoListToTree(assetInfoList: AssetInfoPartial[], rootDir: 
       }
     }
     let target: DirAssetTree | AssetInfoPartial;
-    if (target = tmpChildren.find(it => it.relativePath === info.relativePath)) {
+    if ((target = tmpChildren.find(it => it.relativePath === info.relativePath))) {
       logColorful({color: 'red'}, `There shouldn't be two child have same relativePath, how to handle this?`);
     }
     tmpChildren.push(info);
@@ -232,8 +227,10 @@ export function getRelativePathToAssetInfo(infoList: AssetInfoFull[]) {
   return results;
 }
 
-export function saveDirMeta(rootDir: string, assetInfoList: AssetInfoFull[]) {
-  const infoTree = assetInfoListToTree(assetInfoList, rootDir);
+export function saveDirMeta(rootDir: string, assetMeta: AssetInfoFull[] | DirAssetTree) {
+  if (Array.isArray(assetMeta)) {
+    assetMeta = assetInfoListToTree(assetMeta, rootDir);
+  }
   const metaFile = getDirAssetMetaFilePath(rootDir);
   if (fs.existsSync(metaFile)) {
     fs.renameSync(
@@ -241,7 +238,7 @@ export function saveDirMeta(rootDir: string, assetInfoList: AssetInfoFull[]) {
       getPathWithBasenaneSuffix(metaFile, formatDate(new Date(), '-yyyy-MM-dd-hh:mm:ss'))
     );
   }
-  saveDirAssetTree(rootDir, infoTree);
+  fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta)}`);
 }
 
 /**
