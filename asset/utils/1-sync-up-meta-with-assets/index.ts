@@ -3,7 +3,6 @@ import {applyStateChangeToDirMeta, getAndSaveMetaToDir, getAssetStateChangeByDir
 import {AssetStateChangeInfo} from '../../types';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getSequelizeInstKey} from '../../../service';
-import {Sequelize} from 'sequelize-typescript';
 import {DbConfig} from '../../types/db';
 
 export async function getAndSaveMeta(rootDir: string, dbConfig?: DbConfig) {
@@ -27,7 +26,6 @@ export async function applyStateChange(
   stateChangeInfo: AssetStateChangeInfo,
   options?: {
     dbConfig?: DbConfig;
-    // sequelize: Sequelize;
     needConfirm?: boolean;
   }
 ) {
@@ -53,4 +51,27 @@ export async function applyStateChange(
   } else {
     return applyStateChangeToDirMeta(rootDir, stateChangeInfo);
   }
+}
+
+export async function syncUpAssetsChangeToMeta(
+  rootDir: string,
+  options?: {
+    dbConfig?: DbConfig;
+    needConfirm?: boolean;
+  }
+) {
+  const {dbConfig, needConfirm} = options ?? {};
+  const stateChangeInfo = await getAssetStateChange(rootDir, dbConfig);
+  if (!stateChangeInfo.stateChange.isNeedAction) {
+    return false;
+  }
+  if (needConfirm) {
+    logColorful({}, stateChangeInfo.stateChange);
+    await goOnOrNot({
+      tips: [`Are you sure to apply state change above?`],
+      style: {color: 'red'},
+      defaultValue: true,
+    });
+  }
+  await applyStateChange(rootDir, stateChangeInfo, options);
 }

@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {AssetInfoFull, CopyAction, DirAssetTree, SyncUpAssetAction} from '../../types';
-import {Asset, AssetFolder} from '../../models';
+import {AssetInfoFull, CopyAction, SyncUpAssetAction} from '../../types';
 import {assetInfoTreeToList, getMetaByDir, getPartialAssetInfo, saveDirMeta} from '../../raw-data';
 import {logColorful} from '../../../service/external';
 import {DbConfig} from '../../types';
