@@ -1,4 +1,4 @@
-import {getAndSaveMeta, getAssetStateChange} from '../../utils';
+import {initAssetMeta, getAssetStateChange} from '../../utils';
 import {importNewAssets} from '../../utils/2-do-action-by-meta/import-new-assets';
 import {syncUpAssetsBetweenDifferentDir} from '../../utils/2-do-action-by-meta/sync-up-assets';
 import {DATA_DIR, DATA_DIR_2} from '../service';
@@ -9,10 +9,10 @@ const rootDir = DATA_DIR_2;
 
 export async function prepareMeta() {
   initAsset(DATA_DIR);
-  await getAndSaveMeta(DATA_DIR);
+  await initAssetMeta(DATA_DIR);
   initAsset(rootDir);
   updateAssetsForAllCases(rootDir);
-  await getAndSaveMeta(rootDir);
+  await initAssetMeta(rootDir);
 }
 
 export async function checkStateChange() {

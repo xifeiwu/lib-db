@@ -1,12 +1,12 @@
 import {logColorful} from '../../../service/external';
-import {applyStateChange, getAndSaveMeta, getAssetStateChange} from '../../utils';
+import {applyStateChange, initAssetMeta, getAssetStateChange} from '../../utils';
 import {DATA_DIR} from '../service';
 import {createNewFileThatDeleted, initAsset, updateAssetsForAllCases} from '../utils';
 
 const rootDir = DATA_DIR;
 export async function initialAssetMeta() {
   initAsset(rootDir);
-  await getAndSaveMeta(rootDir);
+  await initAssetMeta(rootDir);
 }
 
 async function getAndApplyStateChange() {

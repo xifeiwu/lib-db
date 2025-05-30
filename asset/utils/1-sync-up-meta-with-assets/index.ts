@@ -5,7 +5,7 @@ import {goOnOrNot, logColorful} from '../../../../node';
 import {getSequelizeInstKey} from '../../../service';
 import {DbConfig} from '../../types/db';
 
-export async function getAndSaveMeta(rootDir: string, dbConfig?: DbConfig) {
+export async function initAssetMeta(rootDir: string, dbConfig?: DbConfig) {
   if (dbConfig) {
     return getAndSaveMetaToDb(rootDir, dbConfig);
   } else {

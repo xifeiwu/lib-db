@@ -1,6 +1,6 @@
 import {Sequelize} from 'sequelize-typescript';
 import {logColorful} from '../../../service/external';
-import {applyStateChange, getAndSaveMeta, getAssetStateChange} from '../../utils';
+import {applyStateChange, initAssetMeta, getAssetStateChange} from '../../utils';
 import {Asset, AssetFolder, DATA_DIR, getDefaultSequelize, syncAssetsTables} from '../service';
 import {createNewFileThatDeleted, initAsset, updateAssetsForAllCases} from '../utils';
 
@@ -9,7 +9,7 @@ export async function initialAssetMeta() {
   const sequelize = await getDefaultSequelize();
   await syncAssetsTables({force: true});
   initAsset(rootDir);
-  await getAndSaveMeta(rootDir, {AssetFolder, Asset, sequelize});
+  await initAssetMeta(rootDir, {AssetFolder, Asset, sequelize});
 }
 
 async function getAndApplyStateChange(sequelize: Sequelize) {
