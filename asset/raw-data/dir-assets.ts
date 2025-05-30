@@ -12,13 +12,7 @@ import {
   rerequire,
   logColorful,
 } from '../../service/external';
-import {
-  AssetInfoFull,
-  GetAssetInfoParams,
-  AssetTree,
-  ShortIdToAssetInfo,
-  AssetInfoPartial,
-} from '../types';
+import {AssetInfoFull, GetAssetInfoParams, AssetTree, ShortIdToAssetInfo, AssetInfoPartial} from '../types';
 import {getAssetInfo} from './asset-info';
 
 async function getOneAssetMeta(
@@ -54,12 +48,11 @@ export function getMetaFilePath(rootDir: string) {
   return path.resolve(metaDir, 'index.ts');
 }
 
-export function getMetaByDir(rootDir: string) {
+export function getMetaByDir(rootDir: string): AssetTree {
   const metaFile = getMetaFilePath(rootDir);
   if (!fs.existsSync(metaFile)) {
-    throw new Error(
-      `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
-    );
+    throw new Error(`Can't found meta file: ${metaFile}`);
+    // return {rootDir, relativePath: '.'};
   }
   const meta = rerequire(metaFile).meta as AssetTree;
   return meta;
