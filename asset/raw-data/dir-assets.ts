@@ -15,7 +15,7 @@ import {
 import {
   AssetInfoFull,
   GetAssetInfoParams,
-  DirAssetTree,
+  AssetTree,
   ShortIdToAssetInfo,
   AssetInfoPartial,
 } from '../types';
@@ -24,11 +24,11 @@ import {getAssetInfo} from './asset-info';
 async function getOneAssetMeta(
   item: FileInfoTreeItem,
   getAssetInfoParams: Omit<GetAssetInfoParams, 'relativePath'>
-): Promise<DirAssetTree | AssetInfoFull> {
+): Promise<AssetTree | AssetInfoFull> {
   const {relativePath, children: fileList, stat} = item;
   if (stat.isDirectory()) {
     /** make sure children exist for dir path */
-    const children: Array<DirAssetTree | AssetInfoFull> = [];
+    const children: Array<AssetTree | AssetInfoFull> = [];
     for (const file of fileList) {
       children.push(await getOneAssetMeta(file, getAssetInfoParams));
     }
@@ -49,19 +49,19 @@ export function getDirMetaDir(rootDir: string) {
   return metaDir;
 }
 
-export function getDirAssetMetaFilePath(rootDir: string) {
+export function getMetaFilePath(rootDir: string) {
   const metaDir = getDirMetaDir(rootDir);
   return path.resolve(metaDir, 'index.ts');
 }
 
 export function getMetaByDir(rootDir: string) {
-  const metaFile = getDirAssetMetaFilePath(rootDir);
+  const metaFile = getMetaFilePath(rootDir);
   if (!fs.existsSync(metaFile)) {
     throw new Error(
       `Can't found meta info of dir ${rootDir}, please generate assets meta by function getDirAssetsFullMeta`
     );
   }
-  const meta = rerequire(metaFile).meta as DirAssetTree;
+  const meta = rerequire(metaFile).meta as AssetTree;
   return meta;
 }
 
@@ -70,7 +70,7 @@ async function getDirAssetTree(
   options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
     goThroughDirOptions?: GoThroughDirOptions;
   }
-): Promise<Required<DirAssetTree>> {
+): Promise<Required<AssetTree>> {
   const {
     goThroughDirOptions = {
       dirFilter({basename}) {
@@ -86,9 +86,9 @@ async function getDirAssetTree(
     throw new Error(`Not exist or is not directory: ${rootDir}`);
   }
   const fileTree = getFileInfoTree(rootDir, goThroughDirOptions);
-  const meta = (await getOneAssetMeta(fileTree, {...getAssetInfoParams, rootDir})) as DirAssetTree;
+  const meta = (await getOneAssetMeta(fileTree, {...getAssetInfoParams, rootDir})) as AssetTree;
   meta.rootDir = rootDir;
-  return meta as Required<DirAssetTree>;
+  return meta as Required<AssetTree>;
 }
 
 export async function getAssetFullInfoTreeOfDir(
@@ -96,7 +96,7 @@ export async function getAssetFullInfoTreeOfDir(
   options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
     goThroughDirOptions?: GoThroughDirOptions;
   }
-): Promise<Required<DirAssetTree>> {
+): Promise<Required<AssetTree>> {
   return await getDirAssetTree(rootDir, {...(options ?? {}), reCalcId: true});
 }
 
@@ -108,14 +108,14 @@ export async function getAssetPartialInfoTreeOfDir(
   options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
     goThroughDirOptions?: GoThroughDirOptions;
   }
-): Promise<Required<DirAssetTree>> {
+): Promise<Required<AssetTree>> {
   return await getDirAssetTree(rootDir, {...(options ?? {}), reCalcId: false});
 }
 
-export function assetInfoTreeToList(tree: DirAssetTree) {
+export function assetInfoTreeToList(tree: AssetTree) {
   const results: AssetInfoFull[] = [];
-  function traverse(meta: DirAssetTree | AssetInfoFull) {
-    const {children} = meta as DirAssetTree;
+  function traverse(meta: AssetTree | AssetInfoFull) {
+    const {children} = meta as AssetTree;
     if (!Array.isArray(children)) {
       results.push(meta as AssetInfoFull);
     } else {
@@ -127,7 +127,7 @@ export function assetInfoTreeToList(tree: DirAssetTree) {
 }
 
 export function assetInfoListToTree(assetInfoList: AssetInfoPartial[], rootDir: string) {
-  const tree: DirAssetTree = {rootDir, relativePath: '.', children: []};
+  const tree: AssetTree = {rootDir, relativePath: '.', children: []};
   function insertOne(relativePath, info: AssetInfoPartial) {
     const normalized = path.normalize(relativePath);
     const parts = normalized.split(path.sep).slice(0, -1);
@@ -136,14 +136,14 @@ export function assetInfoListToTree(assetInfoList: AssetInfoPartial[], rootDir: 
     while ((part = parts.shift()) !== undefined) {
       const target = tmpChildren.find(it => it.relativePath === part);
       if (!target) {
-        const children: DirAssetTree['children'] = [];
+        const children: AssetTree['children'] = [];
         tmpChildren.push({relativePath: part, children});
         tmpChildren = children;
       } else {
-        tmpChildren = (target as DirAssetTree).children;
+        tmpChildren = (target as AssetTree).children;
       }
     }
-    let target: DirAssetTree | AssetInfoPartial;
+    let target: AssetTree | AssetInfoPartial;
     if ((target = tmpChildren.find(it => it.relativePath === info.relativePath))) {
       logColorful({color: 'red'}, `There shouldn't be two child have same relativePath, how to handle this?`);
     }
@@ -227,11 +227,11 @@ export function getRelativePathToAssetInfo(infoList: AssetInfoFull[]) {
   return results;
 }
 
-export function saveDirMeta(rootDir: string, assetMeta: AssetInfoFull[] | DirAssetTree) {
+export function saveDirMetaToFile(rootDir: string, assetMeta: AssetInfoFull[] | AssetTree) {
   if (Array.isArray(assetMeta)) {
     assetMeta = assetInfoListToTree(assetMeta, rootDir);
   }
-  const metaFile = getDirAssetMetaFilePath(rootDir);
+  const metaFile = getMetaFilePath(rootDir);
   if (fs.existsSync(metaFile)) {
     fs.renameSync(
       metaFile,

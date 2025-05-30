@@ -6,11 +6,11 @@ import {getDirMetaDir, syncUpFilesByMeta} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
-import {DbConfig} from '../../types';
+import {AssetDbConfig} from '../../types';
 
 export async function syncUpAssetsBetweenDifferentDir(
-  from: {rootDir: string; dbConfig?: DbConfig},
-  to: {rootDir: string; dbConfig?: DbConfig},
+  from: {rootDir: string; dbConfig?: AssetDbConfig},
+  to: {rootDir: string; dbConfig?: AssetDbConfig},
   options?: {
     needConfirm?: boolean;
   }

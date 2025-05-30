@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import {AssetInfoFull, CopyAction, SyncUpAssetAction} from '../../types';
-import {assetInfoTreeToList, getMetaByDir, getPartialAssetInfo, saveDirMeta} from '../../raw-data';
+import {assetInfoTreeToList, getMetaByDir, getPartialAssetInfo, saveDirMetaToFile} from '../../raw-data';
 import {logColorful} from '../../../service/external';
-import {DbConfig} from '../../types';
+import {AssetDbConfig} from '../../types';
 
-export async function getMetaHandlerToDb(rootDir: string, dbConfig: DbConfig) {
+export async function getMetaHandlerToDb(rootDir: string, dbConfig: AssetDbConfig) {
   const {AssetFolder, Asset} = dbConfig;
   const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
   if (!folder) {
@@ -72,7 +72,7 @@ export async function getMetaHandlerToDir(rootDir: string) {
     return assetInfoList;
   }
   async function saveState() {
-    saveDirMeta(rootDir, assetInfoList);
+    saveDirMetaToFile(rootDir, assetInfoList);
   }
   return {insertOrUpdateItem, removeItem, getItems, saveState};
 }
@@ -81,7 +81,7 @@ export async function doSyncUpAsstAction(
   rootDir: string,
   allActions: Partial<SyncUpAssetAction>,
   options?: {
-    dbConfig?: DbConfig;
+    dbConfig?: AssetDbConfig;
     dirPrefix?: string;
   }
 ) {

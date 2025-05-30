@@ -7,11 +7,11 @@ import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
 import {getOneAssetInfo} from '../../raw-data/service';
-import {DbConfig} from '../../types';
+import {AssetDbConfig} from '../../types';
 
 export async function importNewAssets(
-  from: {rootDir: string; dbConfig?: DbConfig},
-  to: {rootDir: string; dbConfig?: DbConfig},
+  from: {rootDir: string; dbConfig?: AssetDbConfig},
+  to: {rootDir: string; dbConfig?: AssetDbConfig},
   options?: {
     needConfirm?: boolean;
   }

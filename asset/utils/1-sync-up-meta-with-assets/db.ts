@@ -5,9 +5,9 @@ import {
   diffAssetInfoList,
   getAssetFullInfoListOfDir,
 } from '../../raw-data';
-import {DbConfig} from '../../types/db';
+import {AssetDbConfig} from '../../types/db';
 
-export async function getAndSaveMetaToDb(rootDir: string, dbConfig: DbConfig) {
+export async function getAndSaveMetaToDb(rootDir: string, dbConfig: AssetDbConfig) {
   const {AssetFolder, Asset} = dbConfig;
   const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
   const [folder] = await AssetFolder.findOrCreate({where: {dirname: rootDir}, defaults: {dirname: rootDir}});
@@ -16,7 +16,7 @@ export async function getAndSaveMetaToDb(rootDir: string, dbConfig: DbConfig) {
 
 export async function getAssetStateChangeByDb(
   rootDir: string,
-  dbConfig: DbConfig
+  dbConfig: AssetDbConfig
 ): Promise<AssetStateChangeInfo> {
   const {AssetFolder, Asset} = dbConfig;
   const folder = AssetFolder.findOne({where: {dirname: rootDir}});
@@ -35,7 +35,7 @@ export async function getAssetStateChangeByDb(
 export async function applyStateChangeToDb(
   rootDir: string,
   stateChangeInfo: AssetStateChangeInfo,
-  dbConfig: DbConfig
+  dbConfig: AssetDbConfig
 ) {
   const {AssetFolder, Asset} = dbConfig;
   const {stateChange} = stateChangeInfo;

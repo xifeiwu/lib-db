@@ -5,8 +5,8 @@
 import {AssetInfoFull} from '../types';
 
 // export type AssetMeta = DirAssetMeta | AssetInfoFull;
-export type DirAssetTree = {
+export type AssetTree = {
   rootDir?: string;
   relativePath: string;
-  children?: Array<DirAssetTree | AssetInfoFull>;
+  children?: Array<AssetTree | AssetInfoFull>;
 };

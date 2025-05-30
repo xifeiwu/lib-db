@@ -4,7 +4,7 @@ import {
   AssetInfoFull,
   AssetInfoPartial,
   AssetStateChangeInfo,
-  DirAssetTree,
+  AssetTree,
   DirAssetsStateChange,
 } from '../../types';
 import {
@@ -13,13 +13,13 @@ import {
   getActionToMetaByStateChange,
   diffAssetInfoList,
   getAssetFullInfoTreeOfDir,
-  saveDirMeta,
+  saveDirMetaToFile,
   getMetaByDir,
 } from '../../raw-data';
 
 export async function getAndSaveMetaToDir(rootDir: string) {
   const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
-  saveDirMeta(rootDir, infoTree);
+  saveDirMetaToFile(rootDir, infoTree);
 }
 
 export async function getAssetStateChangeByDirMeta(rootDir: string): Promise<AssetStateChangeInfo> {
@@ -64,13 +64,13 @@ export async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo
     results.push(info);
   }
   results.push(...toAdd);
-  saveDirMeta(rootDir, results);
+  saveDirMetaToFile(rootDir, results);
 }
 
 /**
  * @deprecated by applyStateChangeToDirMeta, as it's logic is more common
  */
-export async function applyStateChangeToDirMeta2(stateChange: DirAssetsStateChange, meta: DirAssetTree) {
+export async function applyStateChangeToDirMeta2(stateChange: DirAssetsStateChange, meta: AssetTree) {
   const {toAdd, toDelete, toModify} = getActionToMetaByStateChange(stateChange);
   const modifyAction = toModify.reduce<Record<string, AssetInfoPartial>>((sum, it) => {
     const {to, changed} = it;
@@ -108,9 +108,9 @@ export async function applyStateChangeToDirMeta2(stateChange: DirAssetsStateChan
     dirnameToAction[dirname]['toDelete'].push(it);
   }
 
-  function convert(meta: DirAssetTree | AssetInfoFull) {
-    if (Array.isArray((meta as DirAssetTree).children)) {
-      const {rootDir, relativePath, children} = meta as DirAssetTree;
+  function convert(meta: AssetTree | AssetInfoFull) {
+    if (Array.isArray((meta as AssetTree).children)) {
+      const {rootDir, relativePath, children} = meta as AssetTree;
       let toAdd: AssetInfoPartial[] = [];
       let pathToDelete: string[] = [];
       if (dirnameToAction[relativePath]) {

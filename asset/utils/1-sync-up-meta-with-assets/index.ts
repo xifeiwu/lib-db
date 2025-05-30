@@ -1,11 +1,13 @@
+import fs from 'fs';
 import {applyStateChangeToDb, getAndSaveMetaToDb, getAssetStateChangeByDb} from './db';
 import {applyStateChangeToDirMeta, getAndSaveMetaToDir, getAssetStateChangeByDirMeta} from './dir-meta';
 import {AssetStateChangeInfo} from '../../types';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getSequelizeInstKey} from '../../../service';
-import {DbConfig} from '../../types/db';
+import {AssetDbConfig} from '../../types/db';
+import {getMetaFilePath} from '../../raw-data';
 
-export async function initAssetMeta(rootDir: string, dbConfig?: DbConfig) {
+export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
   if (dbConfig) {
     return getAndSaveMetaToDb(rootDir, dbConfig);
   } else {
@@ -13,7 +15,7 @@ export async function initAssetMeta(rootDir: string, dbConfig?: DbConfig) {
   }
 }
 
-export async function getAssetStateChange(rootDir: string, dbConfig?: DbConfig) {
+export async function getAssetStateChange(rootDir: string, dbConfig?: AssetDbConfig) {
   if (dbConfig) {
     return getAssetStateChangeByDb(rootDir, dbConfig);
   } else {
@@ -25,7 +27,7 @@ export async function applyStateChange(
   rootDir: string,
   stateChangeInfo: AssetStateChangeInfo,
   options?: {
-    dbConfig?: DbConfig;
+    dbConfig?: AssetDbConfig;
     needConfirm?: boolean;
   }
 ) {
@@ -56,7 +58,7 @@ export async function applyStateChange(
 export async function syncUpAssetsChangeToMeta(
   rootDir: string,
   options?: {
-    dbConfig?: DbConfig;
+    dbConfig?: AssetDbConfig;
     needConfirm?: boolean;
   }
 ) {
@@ -74,4 +76,19 @@ export async function syncUpAssetsChangeToMeta(
     });
   }
   await applyStateChange(rootDir, stateChangeInfo, options);
+  return true;
+}
+
+export async function makeSureMetaIsUptodate(
+  rootDir: string,
+  options?: {
+    dbConfig?: AssetDbConfig;
+    needConfirm?: boolean;
+  }
+) {
+  const metaFile = getMetaFilePath(rootDir);
+  if (!fs.existsSync(metaFile)) {
+    return await initAssetMeta(rootDir, options?.dbConfig);
+  }
+  syncUpAssetsChangeToMeta(rootDir, options);
 }
