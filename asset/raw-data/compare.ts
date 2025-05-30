@@ -136,11 +136,14 @@ export async function diffAssetInfoList(
     if (changed) {
       /** Once there are asset props change, should recalculate assets sha1 */
       const newInfo2 = await toFullAssetInfo(info2, rootDir);
-      modified.push({
-        from: info1,
-        to: newInfo2,
-        changed: diffAssets(newInfo2, info1),
-      });
+      const changed2 = diffAssets(newInfo2, info1);
+      if (changed2) {
+        modified.push({
+          from: info1,
+          to: newInfo2,
+          changed,
+        });
+      }
     }
   }
 
