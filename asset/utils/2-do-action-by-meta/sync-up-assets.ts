@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {getDirMetaDir, syncUpFilesByMeta} from '../../raw-data';
+import {getMetaDir, syncUpFilesByMeta} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
@@ -41,7 +41,7 @@ export async function syncUpAssetsBetweenDifferentDir(
     logColorful({color: 'red'}, `No sync up action between ${fromTargetKey} and ${toTargetKey}`);
   }
   const logFile = path.join(
-    getDirMetaDir(from.rootDir),
+    getMetaDir(from.rootDir),
     `sync-up-assets-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
   );
   fs.writeFileSync(

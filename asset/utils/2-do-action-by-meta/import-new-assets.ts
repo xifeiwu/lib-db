@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {getActionForImportNewAssets, getDirMetaDir} from '../../raw-data';
+import {getActionForImportNewAssets, getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
@@ -45,7 +45,7 @@ export async function importNewAssets(
   }
 
   const logFile = path.join(
-    getDirMetaDir(from.rootDir),
+    getMetaDir(from.rootDir),
     `import-new-asset-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
   );
   fs.writeFileSync(

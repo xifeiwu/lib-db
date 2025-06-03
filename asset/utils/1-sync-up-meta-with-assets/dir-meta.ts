@@ -13,7 +13,7 @@ import {
   diffAssetInfoList,
   getAssetFullInfoTreeOfDir,
   saveDirMetaToFile,
-  getMetaByDir,
+  getMetaOfDir,
 } from '../../raw-data';
 
 export async function ininAssetMetaToDir(rootDir: string) {
@@ -22,7 +22,7 @@ export async function ininAssetMetaToDir(rootDir: string) {
 }
 
 export async function getAssetStateChangeByDirMeta(rootDir: string): Promise<AssetStateChangeInfo> {
-  const meta = getMetaByDir(rootDir);
+  const meta = getMetaOfDir(rootDir);
   const assetInfoListMeta = assetInfoTreeToList(meta);
   const latestAssetInfoList = await getAssetsPartailInfoListOfDir(rootDir);
   return {

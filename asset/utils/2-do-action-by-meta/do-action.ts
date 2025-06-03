@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {AssetInfoFull, CopyAction, SyncUpAssetAction} from '../../types';
-import {assetInfoTreeToList, getMetaByDir, getPartialAssetInfo, saveDirMetaToFile} from '../../raw-data';
+import {assetInfoTreeToList, getMetaOfDir, getPartialAssetInfo, saveDirMetaToFile} from '../../raw-data';
 import {logColorful} from '../../../service/external';
 import {AssetDbConfig} from '../../types';
 
@@ -49,7 +49,7 @@ export async function getMetaHandlerToDb(rootDir: string, dbConfig: AssetDbConfi
 }
 
 export async function getMetaHandlerToDir(rootDir: string) {
-  const meta = getMetaByDir(rootDir);
+  const meta = getMetaOfDir(rootDir);
   const assetInfoList = assetInfoTreeToList(meta);
 
   async function insertOrUpdateItem(assetInfo: AssetInfoFull) {
