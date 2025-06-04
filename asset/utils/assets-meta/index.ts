@@ -1,31 +1,60 @@
 import fs from 'fs';
-import {ininAssetMetaToDb, getAssetStateChangeByDb} from './db';
-import {ininAssetMetaToDir, getAssetStateChangeByDirMeta} from './dir-meta';
-import {ActionToAssetsAndMeta, AssetStateChangeInfo, GetMetaHandler} from '../../types';
+import {ActionToAssetsAndMeta, AssetInfoFull, AssetStateChangeInfo, GetMetaHandler} from '../../types';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getSequelizeInstKey} from '../../../service';
 import {AssetDbConfig} from '../../types/db';
 import {
+  assetInfoTreeToList,
   doActionToAssetsAndMeta,
+  getAssetFullInfoListOfDir,
+  getAssetFullInfoTreeOfDir,
+  getAssetsPartailInfoListOfDir,
   getMetaFilePath,
   getMetaHandlerToDb,
   getMetaHandlerToDir,
+  getMetaOfDir,
+  saveDirMetaToFile,
 } from '../../raw-data';
+import {diffAssetInfoList} from './service';
 
 export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
   if (dbConfig) {
-    return ininAssetMetaToDb(rootDir, dbConfig);
+    const {AssetFolder, Asset} = dbConfig;
+    const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
+    for (const Ctor of [AssetFolder, Asset]) {
+      await Ctor.sync();
+    }
+    const [folder] = await AssetFolder.findOrCreate({
+      where: {dirname: rootDir},
+      defaults: {dirname: rootDir},
+    });
+    await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
   } else {
-    return ininAssetMetaToDir(rootDir);
+    const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
+    saveDirMetaToFile(rootDir, infoTree);
   }
 }
 
 export async function getAssetStateChange(rootDir: string, dbConfig?: AssetDbConfig) {
+  let assetInfoListMeta: AssetInfoFull[] = [];
+  let latestAssetInfoList: AssetInfoFull[] = await getAssetsPartailInfoListOfDir(rootDir);
   if (dbConfig) {
-    return getAssetStateChangeByDb(rootDir, dbConfig);
+    const {AssetFolder, Asset} = dbConfig;
+    const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
+    if (!folder) {
+      throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
+    }
+    const folderId = folder.id;
+    assetInfoListMeta = await Asset.findAll({where: {folderId}, raw: true});
   } else {
-    return getAssetStateChangeByDirMeta(rootDir);
+    const meta = getMetaOfDir(rootDir);
+    assetInfoListMeta = assetInfoTreeToList(meta);
   }
+  return {
+    assetInfoListMeta,
+    latestAssetInfoList,
+    stateChange: await diffAssetInfoList(assetInfoListMeta, latestAssetInfoList, {rootDir}),
+  };
 }
 
 export async function applyStateChange(
@@ -103,7 +132,7 @@ export async function applyStateChange(
   await doActionToAssetsAndMeta(rootDir, {allActions, getMetaHandler, notChangeAsset: true});
 }
 
-export async function syncUpAssetsChangeToMeta(
+async function syncUpAssetsChangeToMeta(
   rootDir: string,
   options?: {
     dbConfig?: AssetDbConfig;
