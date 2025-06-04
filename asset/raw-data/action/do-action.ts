@@ -7,6 +7,13 @@ import {getPartialAssetInfo} from '../asset-info';
 export async function doActionToAssetsAndMeta(rootDir: string, config?: DoSyncUpAssetActionOptions) {
   const {allActions, notChangeAsset, getMetaHandler, dirPrefix = '', logging} = config ?? {};
   const {copyFiles = [], moveFiles = [], deleteFiles = []} = allActions;
+  const isNeedAction =
+    [copyFiles, deleteFiles, moveFiles].reduce<number>((sum, it) => {
+      return sum + it.length;
+    }, 0) > 0;
+  if (!isNeedAction) {
+    return false;
+  }
   const {insertOrUpdateItem, removeItem, saveState} = await getMetaHandler(rootDir);
   const referMoveCntMap: Record<string, number> = {};
   for (const aciton of moveFiles) {

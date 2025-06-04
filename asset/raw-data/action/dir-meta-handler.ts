@@ -10,25 +10,29 @@ export const getMetaHandlerToDb = (dbConfig: AssetDbConfig) => {
     }
     const folderId = folder.id;
     async function insertOrUpdateItem(assetInfo: AssetInfoFull) {
-      const item = await Asset.findOne({
+      let item = await Asset.findOne({
         where: {
           relativePath: assetInfo.relativePath,
           folderId,
         },
+        paranoid: false,
       });
-      if (item) {
+      if (!item) {
+        item = await Asset.create({
+          ...assetInfo,
+          folderId,
+        });
+      } else {
+        if (item.deletedAt) {
+          await item.restore();
+        }
         await item.update({
           ...assetInfo,
           folderId,
         });
-        return item.toJSON();
-      } else {
-        const asset = await Asset.create({
-          ...assetInfo,
-          folderId,
-        });
-        return asset.toJSON();
       }
+
+      return item.toJSON();
     }
     async function removeItem(relativePath: string) {
       const asset = await Asset.findOne({

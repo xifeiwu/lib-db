@@ -23,11 +23,11 @@ export interface CopyAction {
   };
 }
 
-export interface SyncUpAssetAction {
+export interface ActionToAssetsAndMeta {
   copyFiles: Array<CopyAction>;
   moveFiles: Array<CopyAction>;
   deleteFiles: Array<string>;
-  isNeedAction: boolean;
+  // isNeedAction: boolean;
 }
 
 export type GetMetaHandler = (rootDir: string) => Promise<{
@@ -38,7 +38,7 @@ export type GetMetaHandler = (rootDir: string) => Promise<{
 }>;
 
 export interface DoSyncUpAssetActionOptions {
-  allActions: Partial<SyncUpAssetAction>;
+  allActions: Partial<ActionToAssetsAndMeta>;
   getMetaHandler: GetMetaHandler;
   /** do change to asset or not?  */
   notChangeAsset?: boolean;

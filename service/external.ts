@@ -41,4 +41,5 @@ export {
   rerequire,
   getPathWithBasenaneSuffix,
   goOnOrNot,
+  getPathWithDtSuffix,
 } from '../../node';

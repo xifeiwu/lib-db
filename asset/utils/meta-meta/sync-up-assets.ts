@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../assets-meta';
 import {getSequelizeInstKey} from '../../../service';
-import {formatDate, goOnOrNot, logColorful} from '../../../service/external';
+import {formatDate, getPathWithDtSuffix, goOnOrNot, logColorful} from '../../../service/external';
 import {AssetDbConfig, GetMetaHandler} from '../../types';
 import {
   getRelativePathToAssetInfo,
@@ -13,7 +13,7 @@ import {
   getMetaHandlerToDir,
   getMetaDir,
 } from '../../raw-data';
-import {AssetInfoFull, SyncUpAssetAction} from '../../types';
+import {AssetInfoFull, ActionToAssetsAndMeta} from '../../types';
 
 /**
  * Make sure file content of dir `to` the same as dir `from`.
@@ -22,7 +22,7 @@ import {AssetInfoFull, SyncUpAssetAction} from '../../types';
 export async function getActionForSyncUpFiles(
   from: {assetInfoList: AssetInfoFull[]; rootDir: string},
   to: {assetInfoList: AssetInfoFull[]; rootDir: string}
-): Promise<SyncUpAssetAction> {
+): Promise<ActionToAssetsAndMeta> {
   // const idToInfo1 = getShortIdToAssetInfo(from.assetInfoList);
   const pathToInfo1 = getRelativePathToAssetInfo(from.assetInfoList);
   const idToInfo2 = getShortIdToAssetInfo(to.assetInfoList);
@@ -96,8 +96,8 @@ export async function getActionForSyncUpFiles(
       },
     };
   }
-  const copyFiles: SyncUpAssetAction['copyFiles'] = [];
-  const moveFiles: SyncUpAssetAction['moveFiles'] = [];
+  const copyFiles: ActionToAssetsAndMeta['copyFiles'] = [];
+  const moveFiles: ActionToAssetsAndMeta['moveFiles'] = [];
 
   for (const [relativePath, assetInfo1] of Object.entries(pathToInfo1)) {
     const assetInfo2 = pathToInfo2[relativePath];
@@ -115,12 +115,8 @@ export async function getActionForSyncUpFiles(
   const filesToMove = moveFiles.map(it => it.from.asset.relativePath);
   // Not delete files that will be moved to another space
   const deleteFiles: Array<string> = pathOnlyIn2.filter(it => !filesToMove.includes(it));
-  const isNeedAction =
-    [copyFiles, deleteFiles, moveFiles].reduce<number>((sum, it) => {
-      return sum + it.length;
-    }, 0) > 0;
 
-  return {copyFiles, deleteFiles, moveFiles, isNeedAction};
+  return {copyFiles, deleteFiles, moveFiles};
 }
 
 export async function syncUpAssetsBetweenDir(
@@ -152,16 +148,10 @@ export async function syncUpAssetsBetweenDir(
     ? getSequelizeInstKey(from.dbConfig.sequelize)
     : from.rootDir;
   const toTargetKey = to?.dbConfig?.sequelize ? getSequelizeInstKey(to.dbConfig.sequelize) : to.rootDir;
-  if (!allActions.isNeedAction) {
-    logColorful({color: 'red'}, `No sync up action between ${fromTargetKey} and ${toTargetKey}`);
-  }
-  const logFile = path.join(
-    getMetaDir(from.rootDir),
-    `sync-up-assets-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
-  );
+  const logFile = getPathWithDtSuffix(path.join(getMetaDir(from.rootDir), 'sync-up-assets.ts'));
   fs.writeFileSync(
     logFile,
-    `export const target='${toTargetKey}';export const action=${JSON.stringify(allActions)}`
+    `export const target='${toTargetKey}';\nexport const action=${JSON.stringify(allActions, null, 2)}`
   );
   if (needConfirm) {
     await goOnOrNot({
@@ -172,10 +162,6 @@ export async function syncUpAssetsBetweenDir(
       defaultValue: true,
     });
   }
-  if (!allActions.isNeedAction) {
-    return false;
-  }
-
   const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
   await doActionToAssetsAndMeta(to.rootDir, {allActions, getMetaHandler});
 }

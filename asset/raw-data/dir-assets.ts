@@ -5,10 +5,9 @@ import {
   GoThroughDirOptions,
   FileInfoTreeItem,
   makeSureDirExist,
-  formatDate,
-  getPathWithBasenaneSuffix,
   rerequire,
   logColorful,
+  getPathWithDtSuffix,
 } from '../../service/external';
 import {AssetInfoFull, GetAssetInfoParams, AssetTree, ShortIdToAssetInfo, AssetInfoPartial} from '../types';
 import {getAssetInfo} from './asset-info';
@@ -232,10 +231,7 @@ export function saveDirMetaToFile(rootDir: string, assetMeta: AssetInfoFull[] | 
   }
   const metaFile = getMetaFilePath(rootDir);
   if (fs.existsSync(metaFile)) {
-    fs.renameSync(
-      metaFile,
-      getPathWithBasenaneSuffix(metaFile, formatDate(new Date(), '-yyyy-MM-ddThh:mm:ss'))
-    );
+    fs.renameSync(metaFile, getPathWithDtSuffix(metaFile));
   }
   fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta)}`);
 }

@@ -1,11 +1,16 @@
 import fs from 'fs';
-import {applyStateChangeToDb, ininAssetMetaToDb, getAssetStateChangeByDb} from './db';
-import {applyStateChangeToDirMeta, ininAssetMetaToDir, getAssetStateChangeByDirMeta} from './dir-meta';
-import {AssetStateChangeInfo} from '../../types';
+import {ininAssetMetaToDb, getAssetStateChangeByDb} from './db';
+import {ininAssetMetaToDir, getAssetStateChangeByDirMeta} from './dir-meta';
+import {ActionToAssetsAndMeta, AssetStateChangeInfo, GetMetaHandler} from '../../types';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getSequelizeInstKey} from '../../../service';
 import {AssetDbConfig} from '../../types/db';
-import {getMetaFilePath} from '../../raw-data';
+import {
+  doActionToAssetsAndMeta,
+  getMetaFilePath,
+  getMetaHandlerToDb,
+  getMetaHandlerToDir,
+} from '../../raw-data';
 
 export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
   if (dbConfig) {
@@ -48,11 +53,54 @@ export async function applyStateChange(
   if (!stateChange.isNeedAction) {
     return false;
   }
-  if (dbConfig) {
-    return applyStateChangeToDb(rootDir, stateChangeInfo, dbConfig);
-  } else {
-    return applyStateChangeToDirMeta(rootDir, stateChangeInfo);
-  }
+  const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
+  const allActions: ActionToAssetsAndMeta = {copyFiles: [], moveFiles: [], deleteFiles: []};
+  allActions.copyFiles.push(
+    ...added.map(it => {
+      return {
+        from: {
+          rootDir,
+          asset: it,
+        },
+        to: {
+          rootDir,
+          asset: it,
+        },
+      };
+    }),
+    ...[...copied, ...modified].map(it => {
+      const {from, to} = it;
+      return {
+        from: {
+          rootDir,
+          asset: from,
+        },
+        to: {
+          rootDir,
+          asset: to,
+        },
+      };
+    })
+  );
+  allActions.moveFiles.push(
+    ...moved.map(it => {
+      const {from, to} = it;
+      return {
+        from: {
+          rootDir,
+          asset: from,
+        },
+        to: {
+          rootDir,
+          asset: to,
+        },
+      };
+    })
+  );
+  allActions.deleteFiles.push(...deleted.map(it => it.relativePath));
+
+  const getMetaHandler: GetMetaHandler = dbConfig ? getMetaHandlerToDb(dbConfig) : getMetaHandlerToDir;
+  await doActionToAssetsAndMeta(rootDir, {allActions, getMetaHandler, notChangeAsset: true});
 }
 
 export async function syncUpAssetsChangeToMeta(

@@ -31,7 +31,7 @@ export async function getAssetStateChangeByDirMeta(rootDir: string): Promise<Ass
   };
 }
 
-export async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo: AssetStateChangeInfo) {
+async function applyStateChangeToDirMeta(rootDir: string, stateChangeInfo: AssetStateChangeInfo) {
   const {assetInfoListMeta, stateChange} = stateChangeInfo;
   const {toAdd, toDelete, toModify} = getActionToMetaByStateChange(stateChange);
   const pathToDeleteItem = toDelete.reduce<Record<string, AssetInfoPartial>>((sum, it) => {

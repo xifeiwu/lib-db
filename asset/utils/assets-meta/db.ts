@@ -32,7 +32,7 @@ export async function getAssetStateChangeByDb(
   };
 }
 
-export async function applyStateChangeToDb(
+async function applyStateChangeToDb(
   rootDir: string,
   stateChangeInfo: AssetStateChangeInfo,
   dbConfig: AssetDbConfig
