@@ -29,4 +29,6 @@ export interface GetAssetInfoParams {
   reCalcId?: boolean;
   /** append short id to filename or not */
   appendShortId?: boolean;
+  /** as cal sha1 will use a lot of time, a log can show what's in process */
+  logging?: boolean;
 }

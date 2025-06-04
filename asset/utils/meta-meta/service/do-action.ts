@@ -1,0 +1,79 @@
+import fs from 'fs';
+import path from 'path';
+import {
+  AssetInfoFull,
+  CopyAction,
+  DoSyncUpAssetActionOptions,
+  GetMetaHandler,
+  SyncUpAssetAction,
+} from '../../../types';
+import {assetInfoTreeToList, getMetaOfDir, getPartialAssetInfo, saveDirMetaToFile} from '../../../raw-data';
+import {logColorful} from '../../../../service/external';
+import {AssetDbConfig} from '../../../types';
+import {getMetaHandlerToDb, getMetaHandlerToDir} from '../service';
+
+export async function doSyncUpAssetsAction(rootDir: string, config?: DoSyncUpAssetActionOptions) {
+  const {allActions, getMetaHandler, dirPrefix = ''} = config ?? {};
+  const {copyFiles = [], moveFiles = [], deleteFiles = []} = allActions;
+  const {insertOrUpdateItem, removeItem, saveState} = await getMetaHandler(rootDir);
+  const referMoveCntMap: Record<string, number> = {};
+  for (const aciton of moveFiles) {
+    const {
+      from: {
+        asset: {relativePath},
+      },
+    } = aciton;
+    if (referMoveCntMap[relativePath] === undefined) {
+      referMoveCntMap[relativePath] = 0;
+    }
+    referMoveCntMap[relativePath]++;
+  }
+
+  // do delete action first
+  for (const relativePath of deleteFiles) {
+    const fullPath = path.join(rootDir, relativePath);
+    logColorful({color: 'blue'}, `delete file: ${fullPath}`);
+    fs.unlinkSync(fullPath);
+    await removeItem(relativePath);
+  }
+
+  const sameDirActions: CopyAction[] = [];
+  const crossDirActions: CopyAction[] = [];
+  for (const action of [...copyFiles, ...moveFiles]) {
+    const {from, to} = action;
+    if (from.rootDir === to.rootDir) {
+      sameDirActions.push(action);
+    } else {
+      crossDirActions.push(action);
+    }
+  }
+  for (const action of [...sameDirActions, ...crossDirActions]) {
+    const {from, to} = action;
+    const {
+      asset: {relativePath, sha1, shortId},
+    } = from;
+    const fromPath = path.join(from.rootDir, relativePath);
+    const relativePath2 = path.join(dirPrefix, to.asset.relativePath);
+    const toPath = path.join(to.rootDir, relativePath2);
+    logColorful({color: 'blue'}, `copy file from ${fromPath} to ${toPath}`);
+    fs.copyFileSync(fromPath, toPath);
+    await insertOrUpdateItem({
+      ...(await getPartialAssetInfo({rootDir: to.rootDir, relativePath: relativePath2})),
+      sha1,
+      shortId,
+    });
+
+    /** remove the moveFile.from.asset when referCnt is zero */
+    if (referMoveCntMap[relativePath] !== undefined) {
+      referMoveCntMap[relativePath]--;
+      if (referMoveCntMap[relativePath] === 0) {
+        const {relativePath} = from.asset;
+        const fullPath = path.join(from.rootDir, relativePath);
+        logColorful({color: 'blue'}, `delete file: ${fullPath}`);
+        fs.unlinkSync(fullPath);
+        await removeItem(relativePath);
+      }
+    }
+  }
+  saveState();
+}

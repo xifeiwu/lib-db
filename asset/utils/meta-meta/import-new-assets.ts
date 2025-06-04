@@ -9,20 +9,13 @@ import {doSyncUpAssetsAction} from './service';
 import {getOneAssetInfo} from '../../raw-data';
 import {AssetDbConfig} from '../../types';
 import {
-  diffAssets,
-  getAssetInfoByShortId,
-  getRelativePathToAssetInfo,
   getShortIdToAssetInfo,
   toAssetInfoArray,
-  toFullAssetInfo,
 } from '../../raw-data';
 import {
   AssetInfoFull,
-  AssetInfoPartial,
-  DirAssetsStateChange,
   ImportNewAssetsAction,
   ShortIdToAssetInfo,
-  SyncUpAssetAction,
 } from '../../types';
 
 /**

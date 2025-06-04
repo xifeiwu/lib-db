@@ -1,9 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import {Asset} from '../models';
-import {hashData} from '../../service/external';
+import {hashData, logColorful, byteToWord} from '../../service/external';
 import {SHORT_ID_LENGTH} from './constant';
 import {AssetInfoPartial, AssetInfoFull, GetAssetInfoParams} from '../types';
+import {isBoolean, isDate, toDate} from '../../service/external';
 import {appendShortIdToFilePath, parseFilePath} from './short-id';
 
 export async function getSha1AsId(fullPath: string): Promise<Pick<Asset, 'id' | 'shortId'>> {
@@ -22,16 +23,23 @@ export async function getSha1AsId(fullPath: string): Promise<Pick<Asset, 'id' | 
  * @returns
  */
 export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetInfoPartial> {
-  const {relativePath, rootDir, reCalcId, appendShortId} = options ?? {};
+  const {relativePath, rootDir, reCalcId, appendShortId, logging} = options ?? {};
   const fullPath = path.join(rootDir, relativePath);
   if (!fs.existsSync(fullPath)) {
     throw new Error(`File not exist: ${fullPath}`);
   }
   const {shortId: shortIdFromName, extname} = parseFilePath(fullPath);
+  let newRelativePath = relativePath;
+  /** file stat may be change by action of appendIdToFile */
+  const newFullPath = path.resolve(rootDir, newRelativePath);
+  const stat = fs.statSync(newFullPath);
+  const {ctime, mtime, size: sizeInByte} = stat;
   let sha1: string;
   let shortId = shortIdFromName;
-  let newRelativePath = relativePath;
   if (reCalcId) {
+    if (logging) {
+      logColorful({}, `calculating sha1 for file ${fullPath}[${byteToWord(sizeInByte)}]`);
+    }
     const sha1Info = await getSha1AsId(fullPath);
     sha1 = sha1Info.id;
     if (shortIdFromName !== sha1Info.shortId) {
@@ -48,10 +56,6 @@ export async function getAssetInfo(options?: GetAssetInfoParams): Promise<AssetI
       }
     }
   }
-  /** file stat may be change by action of appendIdToFile */
-  const newFullPath = path.resolve(rootDir, newRelativePath);
-  const stat = fs.statSync(newFullPath);
-  const {ctime, mtime, size: sizeInByte} = stat;
   const assetInfo: AssetInfoPartial = {
     relativePath: newRelativePath,
     changeDate: ctime,
@@ -94,6 +98,40 @@ export async function toFullAssetInfo(
     }) as Promise<Required<AssetInfoPartial>>;
   }
   return {...assetInfo, sha1, shortId};
+}
+
+function compareAssetProp(
+  fileValue: Date | boolean | number | string,
+  dbValue: Date | boolean | number | string
+) {
+  if (isDate(fileValue)) {
+    /** accurate is millisecond */
+    const fileDateInMs = toDate(fileValue as Date | string).getTime();
+    const dbDateInMs = toDate(dbValue as Date | string).getTime();
+    return fileDateInMs === dbDateInMs;
+  } else if (isBoolean(fileValue)) {
+    return fileValue == Boolean(dbValue);
+  } else {
+    return fileValue === dbValue;
+  }
+}
+/**
+ * Get the diff between these two assetInfo, to get what should be changed if we want make properties of item the same as properties of refer
+ * @param refer only compare props of refer
+ * @param item asset info on db
+ */
+export function diffAssets(refer: AssetInfoFull, item: AssetInfoFull) {
+  const diff: Partial<AssetInfoFull> = {};
+  for (const key of ['sha1', 'shortId', 'relativePath', 'extname', 'size', 'modifyDate', 'changeDate']) {
+    if (refer[key] !== undefined && !compareAssetProp(refer[key], item[key])) {
+      diff[key] = refer[key];
+    }
+  }
+  if (Object.keys(diff).length > 0) {
+    return diff;
+  } else {
+    return null;
+  }
 }
 
 export function toAssetInfoArray(info: AssetInfoFull[] | AssetInfoFull) {

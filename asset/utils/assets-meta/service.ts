@@ -127,10 +127,9 @@ export async function diffAssetInfoList(
 }
 
 export function getActionToMetaByStateChange(stateChange: DirAssetsStateChange) {
-  const {added = [], copied = [], moved = [], modified = [], deleted = []} = stateChange;
+  const {added = [], copied = [], moved = [], modified = [], deleted = [], isNeedAction} = stateChange;
   const toAdd: AssetInfoFull[] = [...added, ...copied.map(it => it.to), ...moved.map(it => it.to)];
   const toDelete: AssetInfoFull[] = [...deleted, ...moved.map(it => it.from)];
   const toModify = modified;
-  const isNeedAction = toAdd.length + toDelete.length + toModify.length > 0;
   return {toAdd, toDelete, toModify, isNeedAction};
 }

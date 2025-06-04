@@ -1,32 +1,5 @@
-import {ModelCtor} from 'sequelize-typescript';
 import {PartialExcept} from '../../service/external';
-import {AssetFolder, Asset} from '../models';
-import {AssetInfoFull, AssetInfoPartial, ShortIdToAssetInfo} from './asset';
-
-export interface DirAssetsStateChange {
-  added: AssetInfoFull[];
-  copied: {
-    from: AssetInfoFull;
-    to: AssetInfoFull;
-  }[];
-  moved: {
-    from: AssetInfoFull;
-    to: AssetInfoFull;
-  }[];
-  modified: {
-    from: AssetInfoFull;
-    to: AssetInfoFull;
-    changed: Partial<AssetInfoFull>;
-  }[];
-  deleted: AssetInfoFull[];
-  isNeedAction: boolean;
-}
-
-export interface AssetStateChangeInfo {
-  assetInfoListMeta: AssetInfoFull[];
-  latestAssetInfoList: AssetInfoPartial[];
-  stateChange: DirAssetsStateChange;
-}
+import {AssetInfoFull, ShortIdToAssetInfo} from './asset';
 
 /**
  * What should do to import new assets from dir to target dir
@@ -55,4 +28,17 @@ export interface SyncUpAssetAction {
   moveFiles: Array<CopyAction>;
   deleteFiles: Array<string>;
   isNeedAction: boolean;
+}
+
+export type GetMetaHandler = (rootDir: string) => Promise<{
+  insertOrUpdateItem: (assetInfo: AssetInfoFull) => Promise<AssetInfoFull>;
+  removeItem: (relativePath: string) => Promise<AssetInfoFull>;
+  getItems: () => Promise<AssetInfoFull[]>;
+  saveState: () => Promise<AssetInfoFull[]>;
+}>;
+
+export interface DoSyncUpAssetActionOptions {
+  allActions: Partial<SyncUpAssetAction>;
+  getMetaHandler: GetMetaHandler;
+  dirPrefix?: string;
 }

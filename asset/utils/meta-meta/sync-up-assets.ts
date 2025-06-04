@@ -7,22 +7,8 @@ import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAssetsAction} from './service';
 import {AssetDbConfig} from '../../types';
-import {
-  diffAssets,
-  getAssetInfoByShortId,
-  getRelativePathToAssetInfo,
-  getShortIdToAssetInfo,
-  toAssetInfoArray,
-  toFullAssetInfo,
-} from '../../raw-data';
-import {
-  AssetInfoFull,
-  AssetInfoPartial,
-  DirAssetsStateChange,
-  ImportNewAssetsAction,
-  ShortIdToAssetInfo,
-  SyncUpAssetAction,
-} from '../../types';
+import {getRelativePathToAssetInfo, getShortIdToAssetInfo, toAssetInfoArray} from '../../raw-data';
+import {AssetInfoFull, SyncUpAssetAction} from '../../types';
 
 /**
  * Make sure file content of dir `to` the same as dir `from`.

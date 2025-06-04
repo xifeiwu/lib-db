@@ -17,6 +17,7 @@ export {
   runFuncTestCases,
   getSequentialBase64String,
   set,
+  byteToWord,
 } from '../../fe/common';
 export {
   getDbConfig,

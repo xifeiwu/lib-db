@@ -35,11 +35,13 @@ async function getOneAssetMeta(
   return (await getAssetInfo({...getAssetInfoParams, relativePath})) as AssetInfoFull;
 }
 
+interface GetDirAssetTreeOptions {
+  goThroughDirOptions?: GoThroughDirOptions;
+  getAssetInfoParams?: Omit<GetAssetInfoParams, 'rootDir' | 'relativePath'>;
+}
 async function getDirAssetTree(
   rootDir: string,
-  options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
-    goThroughDirOptions?: GoThroughDirOptions;
-  }
+  options?: GetDirAssetTreeOptions
 ): Promise<Required<AssetTree>> {
   const {
     goThroughDirOptions = {
@@ -50,7 +52,7 @@ async function getDirAssetTree(
         return !basename.startsWith('.');
       },
     },
-    ...getAssetInfoParams
+    getAssetInfoParams = {},
   } = options ?? {};
   if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
     throw new Error(`Not exist or is not directory: ${rootDir}`);
@@ -63,11 +65,13 @@ async function getDirAssetTree(
 
 export async function getAssetFullInfoTreeOfDir(
   rootDir: string,
-  options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
-    goThroughDirOptions?: GoThroughDirOptions;
-  }
+  options?: GetDirAssetTreeOptions
 ): Promise<Required<AssetTree>> {
-  return await getDirAssetTree(rootDir, {...(options ?? {}), reCalcId: true});
+  const {getAssetInfoParams = {}, goThroughDirOptions} = options ?? {};
+  return await getDirAssetTree(rootDir, {
+    goThroughDirOptions,
+    getAssetInfoParams: {...getAssetInfoParams, reCalcId: true},
+  });
 }
 
 /**
@@ -75,11 +79,13 @@ export async function getAssetFullInfoTreeOfDir(
  */
 export async function getAssetPartialInfoTreeOfDir(
   rootDir: string,
-  options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
-    goThroughDirOptions?: GoThroughDirOptions;
-  }
+  options?: GetDirAssetTreeOptions
 ): Promise<Required<AssetTree>> {
-  return await getDirAssetTree(rootDir, {...(options ?? {}), reCalcId: false});
+  const {getAssetInfoParams = {}, goThroughDirOptions} = options ?? {};
+  return await getDirAssetTree(rootDir, {
+    goThroughDirOptions,
+    getAssetInfoParams: {...getAssetInfoParams, reCalcId: false},
+  });
 }
 
 export function assetInfoTreeToList(tree: AssetTree) {
@@ -134,9 +140,7 @@ export function assetInfoListToTree(assetInfoList: AssetInfoPartial[], rootDir: 
  */
 export async function getAssetFullInfoListOfDir(
   rootDir: string,
-  options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
-    goThroughDirOptions?: GoThroughDirOptions;
-  }
+  options?: GetDirAssetTreeOptions
 ): Promise<AssetInfoFull[]> {
   const infoTree = await getAssetFullInfoTreeOfDir(rootDir, options);
   return assetInfoTreeToList(infoTree);
@@ -147,9 +151,7 @@ export async function getAssetFullInfoListOfDir(
  */
 export async function getAssetsPartailInfoListOfDir(
   rootDir: string,
-  options?: Pick<GetAssetInfoParams, 'reCalcId' | 'appendShortId'> & {
-    goThroughDirOptions?: GoThroughDirOptions;
-  }
+  options?: GetDirAssetTreeOptions
 ): Promise<AssetInfoFull[]> {
   const infoTree = await getAssetPartialInfoTreeOfDir(rootDir, options);
   return assetInfoTreeToList(infoTree);
