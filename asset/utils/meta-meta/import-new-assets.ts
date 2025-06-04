@@ -2,13 +2,18 @@ import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../assets-meta';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {getMetaDir} from '../../raw-data';
+import {getAssetInfoByShortId, getMetaDir, needActionToAssetsAndMeta} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {getOneAssetInfo, doActionToAssetsAndMeta, getMetaHandlerToDb, getMetaHandlerToDir} from '../../raw-data';
-import {AssetDbConfig, GetMetaHandler} from '../../types';
-import {getShortIdToAssetInfo, toAssetInfoArray} from '../../raw-data';
-import {AssetInfoFull, ImportNewAssetsAction, ShortIdToAssetInfo} from '../../types';
+import {
+  getOneAssetInfo,
+  doActionToAssetsAndMeta,
+  getMetaHandlerToDb,
+  getMetaHandlerToDir,
+} from '../../raw-data';
+import {ActionToAssetsAndMeta, AssetDbConfig, GetMetaHandler} from '../../types';
+import {getShortIdToAssetInfo} from '../../raw-data';
+import {AssetInfoFull, ShortIdToAssetInfo} from '../../types';
 
 /**
  * What should do to import new assets from dir to target dir
@@ -21,7 +26,7 @@ import {AssetInfoFull, ImportNewAssetsAction, ShortIdToAssetInfo} from '../../ty
 export async function getActionForImportNewAssets(
   from: {assetInfoList: AssetInfoFull[]; rootDir: string},
   to: {assetInfoList: AssetInfoFull[]; rootDir: string}
-): Promise<ImportNewAssetsAction> {
+): Promise<ActionToAssetsAndMeta> {
   const idToInfo1 = getShortIdToAssetInfo(from.assetInfoList);
   const idToInfo2 = getShortIdToAssetInfo(to.assetInfoList);
   const idAll = Array.from(new Set([...Object.keys(idToInfo1), ...Object.keys(idToInfo2)]));
@@ -43,38 +48,32 @@ export async function getActionForImportNewAssets(
     }
   }
   const toAdd: ShortIdToAssetInfo = {};
-  const duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
-  const deletedOnTarget: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
   /** Handle asset in files but not in db */
   for (const shortId of id1Only) {
-    const assetInfo = idToInfo1[shortId];
-    if (Array.isArray(assetInfo)) {
-      if (assetInfo.length === 1) {
-        throw new Error(`length should not equal 1`);
-      }
-      // Only add first one when there are duplicated files
-      toAdd[shortId] = assetInfo[0];
-      duplcated[shortId] = {from: assetInfo};
-    } else {
-      toAdd[shortId] = assetInfo;
-    }
+    toAdd[shortId] = getAssetInfoByShortId(idToInfo1, shortId);
   }
-  /** Handle common assets */
-  for (const shortId of idCommon) {
-    const info1 = idToInfo1[shortId];
-    const info2 = idToInfo2[shortId];
-    const infoArray = toAssetInfoArray(info2);
-    const isDeleted = infoArray.some(it => it.deletedAt);
-    (isDeleted ? deletedOnTarget : duplcated)[shortId] = {
-      from: toAssetInfoArray(info1),
-      to: toAssetInfoArray(info2),
-    };
-  }
-  const isNeedAction =
-    [toAdd, duplcated, deletedOnTarget].reduce<number>((sum, it) => {
-      return sum + Object.keys(it ?? {}).length;
-    }, 0) > 0;
-  return {toAdd, duplcated, deletedOnTarget, isNeedAction};
+
+  const allActions = {
+    copyFiles: Object.values(toAdd).map(it => {
+      const asset = getOneAssetInfo(it);
+      const {sha1, shortId, relativePath} = asset;
+      return {
+        from: {
+          rootDir: from.rootDir,
+          asset,
+        },
+        to: {
+          rootDir: to.rootDir,
+          asset: {
+            sha1,
+            shortId,
+            relativePath,
+          },
+        },
+      };
+    }),
+  };
+  return allActions;
 }
 
 export async function importNewAssets(
@@ -98,7 +97,7 @@ export async function importNewAssets(
     }
     return await importNewAssets(from, to);
   }
-  const allAction = await getActionForImportNewAssets(
+  const allActions = await getActionForImportNewAssets(
     {assetInfoList: stateChangeInfo1.assetInfoListMeta, rootDir: from.rootDir},
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
@@ -107,7 +106,7 @@ export async function importNewAssets(
     ? getSequelizeInstKey(from.dbConfig.sequelize)
     : from.rootDir;
   const toTargetKey = to?.dbConfig?.sequelize ? getSequelizeInstKey(to.dbConfig.sequelize) : to.rootDir;
-  if (!allAction.isNeedAction) {
+  if (!needActionToAssetsAndMeta(allActions)) {
     logColorful({color: 'red'}, `No importNewAssets action between ${fromTargetKey} and ${toTargetKey}`);
     return;
   }
@@ -118,7 +117,7 @@ export async function importNewAssets(
   );
   fs.writeFileSync(
     logFile,
-    `export const target='${toTargetKey}';export const action=${JSON.stringify(allAction)}`
+    `export const target='${toTargetKey}';export const action=${JSON.stringify(allActions)}`
   );
   if (needConfirm) {
     await goOnOrNot({
@@ -129,30 +128,11 @@ export async function importNewAssets(
       defaultValue: true,
     });
   }
-  const {toAdd = {}} = allAction;
+  // const {toAdd = {}} = allAction;
 
   const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
   await doActionToAssetsAndMeta(to.rootDir, {
-    allActions: {
-      copyFiles: Object.values(toAdd).map(it => {
-        const asset = getOneAssetInfo(it);
-        const {sha1, shortId, relativePath} = asset;
-        return {
-          from: {
-            rootDir: from.rootDir,
-            asset,
-          },
-          to: {
-            rootDir: to.rootDir,
-            asset: {
-              sha1,
-              shortId,
-              relativePath,
-            },
-          },
-        };
-      }),
-    },
+    allActions,
     getMetaHandler,
   });
 }

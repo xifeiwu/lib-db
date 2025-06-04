@@ -1,15 +1,5 @@
 import {PartialExcept} from '../../service/external';
-import {AssetInfoFull, ShortIdToAssetInfo} from './asset';
-
-/**
- * What should do to import new assets from dir to target dir
- */
-export interface ImportNewAssetsAction {
-  toAdd: ShortIdToAssetInfo;
-  duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}>;
-  deletedOnTarget: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}>;
-  isNeedAction: boolean;
-}
+import {AssetInfoFull} from './asset';
 
 type AssetInfoGetFromCopy = PartialExcept<Partial<AssetInfoFull>, 'sha1' | 'shortId' | 'relativePath'>;
 export interface CopyAction {
@@ -24,10 +14,9 @@ export interface CopyAction {
 }
 
 export interface ActionToAssetsAndMeta {
-  copyFiles: Array<CopyAction>;
-  moveFiles: Array<CopyAction>;
-  deleteFiles: Array<string>;
-  // isNeedAction: boolean;
+  copyFiles?: Array<CopyAction>;
+  moveFiles?: Array<CopyAction>;
+  deleteFiles?: Array<string>;
 }
 
 export type GetMetaHandler = (rootDir: string) => Promise<{
