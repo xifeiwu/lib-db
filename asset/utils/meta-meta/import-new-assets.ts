@@ -16,7 +16,14 @@ import {
   toAssetInfoArray,
   toFullAssetInfo,
 } from '../../raw-data';
-import {AssetInfoFull, AssetInfoPartial, DirAssetsStateChange, ImportNewAssetsAction, ShortIdToAssetInfo, SyncUpAssetAction} from '../../types';
+import {
+  AssetInfoFull,
+  AssetInfoPartial,
+  DirAssetsStateChange,
+  ImportNewAssetsAction,
+  ShortIdToAssetInfo,
+  SyncUpAssetAction,
+} from '../../types';
 
 /**
  * What should do to import new assets from dir to target dir

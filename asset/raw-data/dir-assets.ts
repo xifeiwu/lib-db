@@ -232,7 +232,7 @@ export function saveDirMetaToFile(rootDir: string, assetMeta: AssetInfoFull[] | 
   if (fs.existsSync(metaFile)) {
     fs.renameSync(
       metaFile,
-      getPathWithBasenaneSuffix(metaFile, formatDate(new Date(), '-yyyy-MM-dd-hh:mm:ss'))
+      getPathWithBasenaneSuffix(metaFile, formatDate(new Date(), '-yyyy-MM-ddThh:mm:ss'))
     );
   }
   fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta)}`);
