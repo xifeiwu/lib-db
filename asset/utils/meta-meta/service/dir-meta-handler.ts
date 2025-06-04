@@ -1,5 +1,5 @@
-import {AssetInfoFull, CopyAction, GetMetaHandler, SyncUpAssetAction} from '../../../types';
-import {assetInfoTreeToList, getMetaOfDir, getPartialAssetInfo, saveDirMetaToFile} from '../../../raw-data';
+import {AssetInfoFull, GetMetaHandler} from '../../../types';
+import {assetInfoTreeToList, getMetaOfDir, saveDirMetaToFile} from '../../../raw-data';
 import {AssetDbConfig} from '../../../types';
 
 export const getMetaHandlerToDb = (dbConfig: AssetDbConfig) => {
