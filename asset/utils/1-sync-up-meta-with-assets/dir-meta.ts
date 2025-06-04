@@ -9,12 +9,11 @@ import {
 import {
   getAssetsPartailInfoListOfDir,
   assetInfoTreeToList,
-  getActionToMetaByStateChange,
-  diffAssetInfoList,
   getAssetFullInfoTreeOfDir,
   saveDirMetaToFile,
   getMetaOfDir,
 } from '../../raw-data';
+import {getActionToMetaByStateChange, diffAssetInfoList} from './service';
 
 export async function ininAssetMetaToDir(rootDir: string) {
   const infoTree = await getAssetFullInfoTreeOfDir(rootDir);

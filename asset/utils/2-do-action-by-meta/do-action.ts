@@ -77,7 +77,7 @@ export async function getMetaHandlerToDir(rootDir: string) {
   return {insertOrUpdateItem, removeItem, getItems, saveState};
 }
 
-export async function doSyncUpAsstAction(
+export async function doSyncUpAssetsAction(
   rootDir: string,
   allActions: Partial<SyncUpAssetAction>,
   options?: {

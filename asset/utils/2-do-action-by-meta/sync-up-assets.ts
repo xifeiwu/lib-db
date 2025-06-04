@@ -2,11 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {getMetaDir, syncUpFilesByMeta} from '../../raw-data';
+import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {doSyncUpAsstAction} from './do-action';
+import {doSyncUpAssetsAction} from './do-action';
 import {AssetDbConfig} from '../../types';
+import {syncUpFilesByMeta} from './compare';
 
 export async function syncUpAssetsBetweenDifferentDir(
   from: {rootDir: string; dbConfig?: AssetDbConfig},
@@ -60,5 +61,5 @@ export async function syncUpAssetsBetweenDifferentDir(
   if (!allAction.isNeedAction) {
     return false;
   }
-  await doSyncUpAsstAction(to.rootDir, allAction);
+  await doSyncUpAssetsAction(to.rootDir, allAction);
 }

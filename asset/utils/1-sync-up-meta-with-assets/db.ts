@@ -1,11 +1,7 @@
 import {AssetStateChangeInfo} from '../../types';
-import {
-  getAssetsPartailInfoListOfDir,
-  getActionToMetaByStateChange,
-  diffAssetInfoList,
-  getAssetFullInfoListOfDir,
-} from '../../raw-data';
+import {getAssetsPartailInfoListOfDir, getAssetFullInfoListOfDir} from '../../raw-data';
 import {AssetDbConfig} from '../../types/db';
+import {getActionToMetaByStateChange, diffAssetInfoList} from './service';
 
 export async function ininAssetMetaToDb(rootDir: string, dbConfig: AssetDbConfig) {
   const {AssetFolder, Asset} = dbConfig;

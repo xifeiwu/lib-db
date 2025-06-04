@@ -2,12 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {getActionForImportNewAssets, getMetaDir} from '../../raw-data';
+import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {doSyncUpAsstAction} from './do-action';
+import {doSyncUpAssetsAction} from './do-action';
 import {getOneAssetInfo} from '../../raw-data';
 import {AssetDbConfig} from '../../types';
+import { getActionForImportNewAssets } from './compare';
 
 export async function importNewAssets(
   from: {rootDir: string; dbConfig?: AssetDbConfig},
@@ -62,7 +63,7 @@ export async function importNewAssets(
     });
   }
   const {toAdd = {}} = allAction;
-  await doSyncUpAsstAction(
+  await doSyncUpAssetsAction(
     to.rootDir,
     {
       copyFiles: Object.values(toAdd).map(it => {
