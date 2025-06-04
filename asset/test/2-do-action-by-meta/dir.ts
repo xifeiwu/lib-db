@@ -1,6 +1,6 @@
 import {initAssetMeta, getAssetStateChange} from '../../utils';
-import {importNewAssets} from '../../utils/2-do-action-by-meta/import-new-assets';
-import {syncUpAssetsBetweenDifferentDir} from '../../utils/2-do-action-by-meta/sync-up-assets';
+import {importNewAssets} from '../../utils/meta-meta/import-new-assets';
+import {syncUpAssetsBetweenDir} from '../../utils/meta-meta/sync-up-assets';
 import {DATA_DIR, DATA_DIR_2} from '../service';
 import {initAsset, updateAssetsForAllCases} from '../utils';
 import {logColorful} from '../../../service/external';
@@ -29,6 +29,6 @@ export async function runImportNewAssets() {
 
 export async function runSyncUpAssets() {
   await prepareMeta();
-  await syncUpAssetsBetweenDifferentDir({rootDir: DATA_DIR}, {rootDir: DATA_DIR_2});
+  await syncUpAssetsBetweenDir({rootDir: DATA_DIR}, {rootDir: DATA_DIR_2});
   await checkStateChange();
 }

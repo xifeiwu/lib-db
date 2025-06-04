@@ -1,14 +1,89 @@
 import fs from 'fs';
 import path from 'path';
-import {applyStateChange, getAssetStateChange} from '../1-sync-up-meta-with-assets';
+import {applyStateChange, getAssetStateChange} from '../assets-meta';
 import {goOnOrNot, logColorful} from '../../../../node';
 import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {doSyncUpAssetsAction} from './do-action';
+import {doSyncUpAssetsAction} from './service';
 import {getOneAssetInfo} from '../../raw-data';
 import {AssetDbConfig} from '../../types';
-import { getActionForImportNewAssets } from './compare';
+import {
+  diffAssets,
+  getAssetInfoByShortId,
+  getRelativePathToAssetInfo,
+  getShortIdToAssetInfo,
+  toAssetInfoArray,
+  toFullAssetInfo,
+} from '../../raw-data';
+import {AssetInfoFull, AssetInfoPartial, DirAssetsStateChange, ImportNewAssetsAction, ShortIdToAssetInfo, SyncUpAssetAction} from '../../types';
+
+/**
+ * What should do to import new assets from dir to target dir
+ * NOTICE:
+ * 1. This happened cross different dirs, so use shortId as id
+ * 2. Make sure assets meta is sync up with assets in dir
+ * @param from
+ * @param to
+ */
+export async function getActionForImportNewAssets(
+  from: {assetInfoList: AssetInfoFull[]; rootDir: string},
+  to: {assetInfoList: AssetInfoFull[]; rootDir: string}
+): Promise<ImportNewAssetsAction> {
+  const idToInfo1 = getShortIdToAssetInfo(from.assetInfoList);
+  const idToInfo2 = getShortIdToAssetInfo(to.assetInfoList);
+  const idAll = Array.from(new Set([...Object.keys(idToInfo1), ...Object.keys(idToInfo2)]));
+  const id1Only: string[] = [];
+  const id2Only: string[] = [];
+  const idCommon: string[] = [];
+  for (const id of idAll) {
+    let cnt = 0;
+    cnt |= idToInfo1[id] ? 1 : 0;
+    cnt |= idToInfo2[id] ? 2 : 0;
+    if (cnt === 1) {
+      id1Only.push(id);
+    } else if (cnt === 2) {
+      id2Only.push(id);
+    } else if (cnt === 3) {
+      idCommon.push(id);
+    } else {
+      throw new Error(`id should not equal to ${id}`);
+    }
+  }
+  const toAdd: ShortIdToAssetInfo = {};
+  const duplcated: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
+  const deletedOnTarget: Record<string, {from: AssetInfoFull[]; to?: AssetInfoFull[]}> = {};
+  /** Handle asset in files but not in db */
+  for (const shortId of id1Only) {
+    const assetInfo = idToInfo1[shortId];
+    if (Array.isArray(assetInfo)) {
+      if (assetInfo.length === 1) {
+        throw new Error(`length should not equal 1`);
+      }
+      // Only add first one when there are duplicated files
+      toAdd[shortId] = assetInfo[0];
+      duplcated[shortId] = {from: assetInfo};
+    } else {
+      toAdd[shortId] = assetInfo;
+    }
+  }
+  /** Handle common assets */
+  for (const shortId of idCommon) {
+    const info1 = idToInfo1[shortId];
+    const info2 = idToInfo2[shortId];
+    const infoArray = toAssetInfoArray(info2);
+    const isDeleted = infoArray.some(it => it.deletedAt);
+    (isDeleted ? deletedOnTarget : duplcated)[shortId] = {
+      from: toAssetInfoArray(info1),
+      to: toAssetInfoArray(info2),
+    };
+  }
+  const isNeedAction =
+    [toAdd, duplcated, deletedOnTarget].reduce<number>((sum, it) => {
+      return sum + Object.keys(it ?? {}).length;
+    }, 0) > 0;
+  return {toAdd, duplcated, deletedOnTarget, isNeedAction};
+}
 
 export async function importNewAssets(
   from: {rootDir: string; dbConfig?: AssetDbConfig},

@@ -1,3 +1,3 @@
-export * from './1-sync-up-meta-with-assets';
-export * from './2-do-action-by-meta';
+export * from './assets-meta';
+export * from './meta-meta';
 export * from './short-id';
