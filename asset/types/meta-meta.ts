@@ -40,5 +40,8 @@ export type GetMetaHandler = (rootDir: string) => Promise<{
 export interface DoSyncUpAssetActionOptions {
   allActions: Partial<SyncUpAssetAction>;
   getMetaHandler: GetMetaHandler;
+  /** do change to asset or not?  */
+  notChangeAsset?: boolean;
   dirPrefix?: string;
+  logging?: boolean;
 }

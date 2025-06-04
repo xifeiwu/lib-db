@@ -5,7 +5,7 @@ import {goOnOrNot, logColorful} from '../../../../node';
 import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {doSyncUpAssetsAction, getMetaHandlerToDb, getMetaHandlerToDir} from './service';
+import {doActionToAssetsAndMeta, getMetaHandlerToDb, getMetaHandlerToDir} from './service';
 import {getOneAssetInfo} from '../../raw-data';
 import {AssetDbConfig, GetMetaHandler} from '../../types';
 import {getShortIdToAssetInfo, toAssetInfoArray} from '../../raw-data';
@@ -133,7 +133,7 @@ export async function importNewAssets(
   const {toAdd = {}} = allAction;
 
   const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
-  await doSyncUpAssetsAction(to.rootDir, {
+  await doActionToAssetsAndMeta(to.rootDir, {
     allActions: {
       copyFiles: Object.values(toAdd).map(it => {
         const asset = getOneAssetInfo(it);

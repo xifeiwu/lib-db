@@ -5,7 +5,7 @@ import {goOnOrNot, logColorful} from '../../../../node';
 import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {doSyncUpAssetsAction, getMetaHandlerToDb, getMetaHandlerToDir} from './service';
+import {doActionToAssetsAndMeta, getMetaHandlerToDb, getMetaHandlerToDir} from './service';
 import {AssetDbConfig, GetMetaHandler} from '../../types';
 import {getRelativePathToAssetInfo, getShortIdToAssetInfo, toAssetInfoArray} from '../../raw-data';
 import {AssetInfoFull, SyncUpAssetAction} from '../../types';
@@ -172,5 +172,5 @@ export async function syncUpAssetsBetweenDir(
   }
 
   const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
-  await doSyncUpAssetsAction(to.rootDir, {allActions, getMetaHandler});
+  await doActionToAssetsAndMeta(to.rootDir, {allActions, getMetaHandler});
 }
