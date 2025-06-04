@@ -40,4 +40,5 @@ export {
   recursiveDeleteFile,
   rerequire,
   getPathWithBasenaneSuffix,
+  goOnOrNot,
 } from '../../node';

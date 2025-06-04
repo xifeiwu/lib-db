@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import {CopyAction, DoSyncUpAssetActionOptions} from '../../../types';
-import {getPartialAssetInfo} from '../../../raw-data';
-import {logColorful} from '../../../../service/external';
+import {CopyAction, DoSyncUpAssetActionOptions} from '../../types';
+import {logColorful} from '../../../service/external';
+import {getPartialAssetInfo} from '../asset-info';
 
 export async function doActionToAssetsAndMeta(rootDir: string, config?: DoSyncUpAssetActionOptions) {
   const {allActions, notChangeAsset, getMetaHandler, dirPrefix = '', logging} = config ?? {};

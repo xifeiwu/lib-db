@@ -1,13 +1,18 @@
 import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../assets-meta';
-import {goOnOrNot, logColorful} from '../../../../node';
-import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
-import {formatDate} from '../../../service/external';
-import {doActionToAssetsAndMeta, getMetaHandlerToDb, getMetaHandlerToDir} from './service';
+import {formatDate, goOnOrNot, logColorful} from '../../../service/external';
 import {AssetDbConfig, GetMetaHandler} from '../../types';
-import {getRelativePathToAssetInfo, getShortIdToAssetInfo, toAssetInfoArray} from '../../raw-data';
+import {
+  getRelativePathToAssetInfo,
+  getShortIdToAssetInfo,
+  toAssetInfoArray,
+  doActionToAssetsAndMeta,
+  getMetaHandlerToDb,
+  getMetaHandlerToDir,
+  getMetaDir,
+} from '../../raw-data';
 import {AssetInfoFull, SyncUpAssetAction} from '../../types';
 
 /**
