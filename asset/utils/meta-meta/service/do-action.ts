@@ -1,16 +1,8 @@
 import fs from 'fs';
 import path from 'path';
-import {
-  AssetInfoFull,
-  CopyAction,
-  DoSyncUpAssetActionOptions,
-  GetMetaHandler,
-  SyncUpAssetAction,
-} from '../../../types';
-import {assetInfoTreeToList, getMetaOfDir, getPartialAssetInfo, saveDirMetaToFile} from '../../../raw-data';
+import {CopyAction, DoSyncUpAssetActionOptions} from '../../../types';
+import {getPartialAssetInfo} from '../../../raw-data';
 import {logColorful} from '../../../../service/external';
-import {AssetDbConfig} from '../../../types';
-import {getMetaHandlerToDb, getMetaHandlerToDir} from '../service';
 
 export async function doSyncUpAssetsAction(rootDir: string, config?: DoSyncUpAssetActionOptions) {
   const {allActions, getMetaHandler, dirPrefix = ''} = config ?? {};

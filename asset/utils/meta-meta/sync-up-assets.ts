@@ -5,8 +5,8 @@ import {goOnOrNot, logColorful} from '../../../../node';
 import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {doSyncUpAssetsAction} from './service';
-import {AssetDbConfig} from '../../types';
+import {doSyncUpAssetsAction, getMetaHandlerToDb, getMetaHandlerToDir} from './service';
+import {AssetDbConfig, GetMetaHandler} from '../../types';
 import {getRelativePathToAssetInfo, getShortIdToAssetInfo, toAssetInfoArray} from '../../raw-data';
 import {AssetInfoFull, SyncUpAssetAction} from '../../types';
 
@@ -139,7 +139,7 @@ export async function syncUpAssetsBetweenDir(
     }
     return await syncUpAssetsBetweenDir(from, to);
   }
-  const allAction = await getActionForSyncUpFiles(
+  const allActions = await getActionForSyncUpFiles(
     {assetInfoList: stateChangeInfo1.assetInfoListMeta, rootDir: from.rootDir},
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
@@ -147,7 +147,7 @@ export async function syncUpAssetsBetweenDir(
     ? getSequelizeInstKey(from.dbConfig.sequelize)
     : from.rootDir;
   const toTargetKey = to?.dbConfig?.sequelize ? getSequelizeInstKey(to.dbConfig.sequelize) : to.rootDir;
-  if (!allAction.isNeedAction) {
+  if (!allActions.isNeedAction) {
     logColorful({color: 'red'}, `No sync up action between ${fromTargetKey} and ${toTargetKey}`);
   }
   const logFile = path.join(
@@ -156,7 +156,7 @@ export async function syncUpAssetsBetweenDir(
   );
   fs.writeFileSync(
     logFile,
-    `export const target='${toTargetKey}';export const action=${JSON.stringify(allAction)}`
+    `export const target='${toTargetKey}';export const action=${JSON.stringify(allActions)}`
   );
   if (needConfirm) {
     await goOnOrNot({
@@ -167,8 +167,10 @@ export async function syncUpAssetsBetweenDir(
       defaultValue: true,
     });
   }
-  if (!allAction.isNeedAction) {
+  if (!allActions.isNeedAction) {
     return false;
   }
-  await doSyncUpAssetsAction(to.rootDir, allAction);
+
+  const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
+  await doSyncUpAssetsAction(to.rootDir, {allActions, getMetaHandler});
 }

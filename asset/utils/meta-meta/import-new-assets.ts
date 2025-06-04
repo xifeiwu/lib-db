@@ -5,18 +5,11 @@ import {goOnOrNot, logColorful} from '../../../../node';
 import {getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
-import {doSyncUpAssetsAction} from './service';
+import {doSyncUpAssetsAction, getMetaHandlerToDb, getMetaHandlerToDir} from './service';
 import {getOneAssetInfo} from '../../raw-data';
-import {AssetDbConfig} from '../../types';
-import {
-  getShortIdToAssetInfo,
-  toAssetInfoArray,
-} from '../../raw-data';
-import {
-  AssetInfoFull,
-  ImportNewAssetsAction,
-  ShortIdToAssetInfo,
-} from '../../types';
+import {AssetDbConfig, GetMetaHandler} from '../../types';
+import {getShortIdToAssetInfo, toAssetInfoArray} from '../../raw-data';
+import {AssetInfoFull, ImportNewAssetsAction, ShortIdToAssetInfo} from '../../types';
 
 /**
  * What should do to import new assets from dir to target dir
@@ -138,9 +131,10 @@ export async function importNewAssets(
     });
   }
   const {toAdd = {}} = allAction;
-  await doSyncUpAssetsAction(
-    to.rootDir,
-    {
+
+  const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
+  await doSyncUpAssetsAction(to.rootDir, {
+    allActions: {
       copyFiles: Object.values(toAdd).map(it => {
         const asset = getOneAssetInfo(it);
         const {sha1, shortId, relativePath} = asset;
@@ -160,6 +154,6 @@ export async function importNewAssets(
         };
       }),
     },
-    {dbConfig: to.dbConfig}
-  );
+    getMetaHandler,
+  });
 }
