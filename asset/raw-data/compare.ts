@@ -8,8 +8,7 @@ import {
   SyncUpAssetAction,
 } from '../types';
 import {getAssetInfoByShortId, getRelativePathToAssetInfo, getShortIdToAssetInfo} from './dir-assets';
-import {toFullAssetInfo} from './asset-info';
-import {toAssetInfoArray} from './service';
+import {toFullAssetInfo, toAssetInfoArray} from './asset-info';
 
 export function compareAssetProp(
   fileValue: Date | boolean | number | string,

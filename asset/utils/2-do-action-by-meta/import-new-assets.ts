@@ -6,7 +6,7 @@ import {getActionForImportNewAssets, getMetaDir} from '../../raw-data';
 import {getSequelizeInstKey} from '../../../service';
 import {formatDate} from '../../../service/external';
 import {doSyncUpAsstAction} from './do-action';
-import {getOneAssetInfo} from '../../raw-data/service';
+import {getOneAssetInfo} from '../../raw-data';
 import {AssetDbConfig} from '../../types';
 
 export async function importNewAssets(

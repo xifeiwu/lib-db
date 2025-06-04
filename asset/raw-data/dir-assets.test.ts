@@ -1,0 +1,20 @@
+import path from 'path';
+import {getAssetFullInfoTreeOfDir, saveDirMetaToFile} from './dir-assets';
+import {logColorful} from '../../service/external';
+export async function runGetDirAssetMeta() {
+  const rootDir = path.resolve(__dirname, '..');
+  const assetInfoTree = await getAssetFullInfoTreeOfDir(rootDir, {
+    goThroughDirOptions: {
+      maxDepth: 3,
+      fileFilter({basename}) {
+        return !basename.startsWith('.');
+      },
+      dirFilter({basename}) {
+        return !basename.startsWith('.');
+      },
+    },
+    reCalcId: true,
+  });
+  logColorful({}, assetInfoTree);
+  // saveDirMetaToFile(rootDir, assetInfoTree);
+}
