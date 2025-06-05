@@ -1,32 +1,7 @@
 import {ActionToAssetsAndMeta, AssetInfoFull, AssetStateChangeInfo, MetaHandlers} from '../../types';
-import {goOnOrNot, logColorful} from '../../../../node';
-import {AssetDbConfig} from '../../types/db';
-import {
-  doActionToAssetsAndMeta,
-  getAssetFullInfoListOfDir,
-  getAssetFullInfoTreeOfDir,
-  getAssetsPartailInfoListOfDir,
-  saveDirMetaToFile,
-} from '../../raw-data';
+import {doActionToAssetsAndMeta, getAssetsPartailInfoListOfDir} from '../../raw-data';
 import {diffAssetInfoList} from './service';
-
-// export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
-//   if (dbConfig) {
-//     const {AssetFolder, Asset} = dbConfig;
-//     const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
-//     for (const Ctor of [AssetFolder, Asset]) {
-//       await Ctor.sync();
-//     }
-//     const [folder] = await AssetFolder.findOrCreate({
-//       where: {dirname: rootDir},
-//       defaults: {dirname: rootDir},
-//     });
-//     await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
-//   } else {
-//     const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
-//     saveDirMetaToFile(rootDir, infoTree);
-//   }
-// }
+import {logColorful, goOnOrNot} from '../../../service/external';
 
 export async function getAssetStateChange(rootDir: string, metaHandlers: MetaHandlers) {
   let assetInfoListMeta: AssetInfoFull[] = await metaHandlers.getAllItems();
@@ -140,5 +115,10 @@ export async function makeSureMetaIsUptodate(
     needConfirm?: boolean;
   }
 ) {
-  return await syncUpAssetsChangeToMeta(rootDir, metaHandlers, options);
+  const {haveMeta, resetMeta} = metaHandlers;
+  if (!haveMeta) {
+    await resetMeta();
+  } else {
+    return await syncUpAssetsChangeToMeta(rootDir, metaHandlers, options);
+  }
 }

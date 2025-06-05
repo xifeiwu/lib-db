@@ -21,6 +21,7 @@ export interface ActionToAssetsAndMeta {
 
 export interface MetaHandlers {
   getMetaLocation: () => string;
+  haveMeta: () => boolean;
   resetMeta: (options?: GetDirAssetOptions) => Promise<AssetInfoFull[]>;
   cleanUpMeta: () => Promise<boolean>;
   insertOrUpdateItem: (assetInfo: AssetInfoFull) => Promise<AssetInfoFull>;

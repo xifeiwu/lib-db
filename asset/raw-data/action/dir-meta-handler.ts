@@ -32,8 +32,11 @@ export const getMetaHandlerToDb = (dbConfig: AssetDbConfig) => {
     }
     const folderId = folder.id;
 
+    function haveMeta() {
+      return Boolean(folder);
+    }
     function checkMeta() {
-      if (!folder) {
+      if (!haveMeta()) {
         throw new Error(`Not found meta, please init it first`);
       }
     }
@@ -124,6 +127,7 @@ export const getMetaHandlerToDb = (dbConfig: AssetDbConfig) => {
     }
     return {
       getMetaLocation,
+      haveMeta,
       resetMeta,
       cleanUpMeta,
       insertOrUpdateItem,
@@ -150,8 +154,11 @@ export const getMetaHandlerToDir: GetMetaHandlers = async (rootDir: string, opti
       await resetMeta();
     }
   }
+  function haveMeta() {
+    return Array.isArray(assetInfoList);
+  }
   function checkMeta() {
-    if (!Array.isArray(assetInfoList)) {
+    if (!haveMeta()) {
       throw new Error(`Not found meta, please init it first`);
     }
   }
@@ -219,6 +226,7 @@ export const getMetaHandlerToDir: GetMetaHandlers = async (rootDir: string, opti
   }
   return {
     getMetaLocation,
+    haveMeta,
     resetMeta,
     cleanUpMeta,
     insertOrUpdateItem,
