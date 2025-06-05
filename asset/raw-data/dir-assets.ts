@@ -2,14 +2,20 @@ import fs from 'fs';
 import path from 'path';
 import {
   getFileInfoTree,
-  GoThroughDirOptions,
   FileInfoTreeItem,
   makeSureDirExist,
   rerequire,
   logColorful,
   getPathWithDtSuffix,
 } from '../../service/external';
-import {AssetInfoFull, GetAssetInfoParams, AssetTree, ShortIdToAssetInfo, AssetInfoPartial} from '../types';
+import {
+  AssetInfoFull,
+  GetAssetInfoParams,
+  AssetTree,
+  ShortIdToAssetInfo,
+  AssetInfoPartial,
+  GetDirAssetOptions,
+} from '../types';
 import {getAssetInfo} from './asset-info';
 
 async function getOneAssetMeta(
@@ -34,14 +40,7 @@ async function getOneAssetMeta(
   return (await getAssetInfo({...getAssetInfoParams, relativePath})) as AssetInfoFull;
 }
 
-interface GetDirAssetTreeOptions {
-  goThroughDirOptions?: GoThroughDirOptions;
-  getAssetInfoParams?: Omit<GetAssetInfoParams, 'rootDir' | 'relativePath'>;
-}
-async function getDirAssetTree(
-  rootDir: string,
-  options?: GetDirAssetTreeOptions
-): Promise<Required<AssetTree>> {
+async function getDirAssetTree(rootDir: string, options?: GetDirAssetOptions): Promise<Required<AssetTree>> {
   const {
     goThroughDirOptions = {
       dirFilter({basename}) {
@@ -64,7 +63,7 @@ async function getDirAssetTree(
 
 export async function getAssetFullInfoTreeOfDir(
   rootDir: string,
-  options?: GetDirAssetTreeOptions
+  options?: GetDirAssetOptions
 ): Promise<Required<AssetTree>> {
   const {getAssetInfoParams = {}, goThroughDirOptions} = options ?? {};
   return await getDirAssetTree(rootDir, {
@@ -78,7 +77,7 @@ export async function getAssetFullInfoTreeOfDir(
  */
 export async function getAssetPartialInfoTreeOfDir(
   rootDir: string,
-  options?: GetDirAssetTreeOptions
+  options?: GetDirAssetOptions
 ): Promise<Required<AssetTree>> {
   const {getAssetInfoParams = {}, goThroughDirOptions} = options ?? {};
   return await getDirAssetTree(rootDir, {
@@ -139,7 +138,7 @@ export function assetInfoListToTree(assetInfoList: AssetInfoPartial[], rootDir: 
  */
 export async function getAssetFullInfoListOfDir(
   rootDir: string,
-  options?: GetDirAssetTreeOptions
+  options?: GetDirAssetOptions
 ): Promise<AssetInfoFull[]> {
   const infoTree = await getAssetFullInfoTreeOfDir(rootDir, options);
   return assetInfoTreeToList(infoTree);
@@ -150,7 +149,7 @@ export async function getAssetFullInfoListOfDir(
  */
 export async function getAssetsPartailInfoListOfDir(
   rootDir: string,
-  options?: GetDirAssetTreeOptions
+  options?: GetDirAssetOptions
 ): Promise<AssetInfoFull[]> {
   const infoTree = await getAssetPartialInfoTreeOfDir(rootDir, options);
   return assetInfoTreeToList(infoTree);
@@ -225,13 +224,20 @@ export function getMetaOfDir(rootDir: string): AssetTree {
   return meta;
 }
 
-export function saveDirMetaToFile(rootDir: string, assetMeta: AssetInfoFull[] | AssetTree) {
+export function saveDirMetaToFile(
+  rootDir: string,
+  assetMeta: AssetInfoFull[] | AssetTree,
+  options?: {
+    toNewFile?: boolean;
+  }
+) {
+  const {toNewFile} = options ?? {};
   if (Array.isArray(assetMeta)) {
     assetMeta = assetInfoListToTree(assetMeta, rootDir);
   }
   const metaFile = getMetaFilePath(rootDir);
-  if (fs.existsSync(metaFile)) {
+  if (toNewFile && fs.existsSync(metaFile)) {
     fs.renameSync(metaFile, getPathWithDtSuffix(metaFile));
   }
-  fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta)}`);
+  fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta, null, 2)}`);
 }

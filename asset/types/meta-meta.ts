@@ -1,5 +1,5 @@
 import {PartialExcept} from '../../service/external';
-import {AssetInfoFull} from './asset';
+import {AssetInfoFull, GetDirAssetOptions} from './asset';
 
 type AssetInfoGetFromCopy = PartialExcept<Partial<AssetInfoFull>, 'sha1' | 'shortId' | 'relativePath'>;
 export interface CopyAction {
@@ -20,7 +20,9 @@ export interface ActionToAssetsAndMeta {
 }
 
 export type GetMetaHandler = (rootDir: string) => Promise<{
+  reInitMeta: (options?: GetDirAssetOptions) => Promise<AssetInfoFull[]>;
   insertOrUpdateItem: (assetInfo: AssetInfoFull) => Promise<AssetInfoFull>;
+  findItems: (assetInfo: Partial<AssetInfoFull>) => Promise<AssetInfoFull[]>;
   removeItem: (relativePath: string) => Promise<AssetInfoFull>;
   getItems: () => Promise<AssetInfoFull[]>;
   saveState: () => Promise<AssetInfoFull[]>;

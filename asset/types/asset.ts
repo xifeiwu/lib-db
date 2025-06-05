@@ -2,7 +2,7 @@
  * Info that can get from asset itself
  */
 import {InferAttributes} from 'sequelize';
-import {PartialExcept, PickPartial} from '../../service/external';
+import {GoThroughDirOptions, PickPartial} from '../../service/external';
 import {Asset} from '../models';
 
 /**
@@ -22,7 +22,7 @@ export type ShortIdToAssetInfo = Record<string, AssetInfoFull | AssetInfoFull[]>
 export type IdToAssetInfo = Record<string, AssetInfoPartial | Array<AssetInfoPartial>>;
 
 export interface GetAssetInfoParams {
-  /** try use fullPath first, if fullPath is undefined, join rootDir and relativePath */
+  /** both rootDir and relativePath should be passed */
   relativePath: string;
   rootDir: string;
   /** recalculate id or not */
@@ -31,4 +31,8 @@ export interface GetAssetInfoParams {
   appendShortId?: boolean;
   /** as cal sha1 will use a lot of time, a log can show what's in process */
   logging?: boolean;
+}
+export interface GetDirAssetOptions {
+  goThroughDirOptions?: GoThroughDirOptions;
+  getAssetInfoParams?: Omit<GetAssetInfoParams, 'rootDir' | 'relativePath'>;
 }
