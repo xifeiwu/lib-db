@@ -1,17 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../assets-meta';
-import {getSequelizeInstKey} from '../../../service';
-import {formatDate, getPathWithDtSuffix, goOnOrNot, logColorful} from '../../../service/external';
-import {AssetDbConfig, GetMetaHandler} from '../../types';
+import {getPathWithDtSuffix, goOnOrNot, logColorful} from '../../../service/external';
+import {MetaHandlers} from '../../types';
 import {
   getRelativePathToAssetInfo,
   getShortIdToAssetInfo,
   toAssetInfoArray,
   doActionToAssetsAndMeta,
-  getMetaHandlerToDb,
-  getMetaHandlerToDir,
   getMetaDir,
+  needActionToAssetsAndMeta,
 } from '../../raw-data';
 import {AssetInfoFull, ActionToAssetsAndMeta} from '../../types';
 
@@ -120,23 +118,23 @@ export async function getActionForSyncUpFiles(
 }
 
 export async function syncUpAssetsBetweenDir(
-  from: {rootDir: string; dbConfig?: AssetDbConfig},
-  to: {rootDir: string; dbConfig?: AssetDbConfig},
+  from: {rootDir: string; metaHandlers: MetaHandlers},
+  to: {rootDir: string; metaHandlers: MetaHandlers},
   options?: {
     needConfirm?: boolean;
   }
 ) {
   const {needConfirm = true} = options ?? {};
-  const stateChangeInfo1 = await getAssetStateChange(from.rootDir, from.dbConfig);
-  const stateChangeInfo2 = await getAssetStateChange(to.rootDir, to.dbConfig);
+  const stateChangeInfo1 = await getAssetStateChange(from.rootDir, from.metaHandlers);
+  const stateChangeInfo2 = await getAssetStateChange(to.rootDir, to.metaHandlers);
   const isNeedAction = stateChangeInfo1.stateChange.isNeedAction || stateChangeInfo2.stateChange.isNeedAction;
   if (isNeedAction) {
     logColorful({color: 'red'}, 'apply change to assets meta as there are some change on assets');
     if (stateChangeInfo1.stateChange.isNeedAction) {
-      await applyStateChange(from.rootDir, stateChangeInfo1, {dbConfig: from.dbConfig, needConfirm});
+      await applyStateChange(from.rootDir, stateChangeInfo1, from.metaHandlers, {needConfirm});
     }
     if (stateChangeInfo2.stateChange.isNeedAction) {
-      await applyStateChange(to.rootDir, stateChangeInfo2, {dbConfig: from.dbConfig, needConfirm});
+      await applyStateChange(to.rootDir, stateChangeInfo2, from.metaHandlers, {needConfirm});
     }
     return await syncUpAssetsBetweenDir(from, to);
   }
@@ -144,24 +142,27 @@ export async function syncUpAssetsBetweenDir(
     {assetInfoList: stateChangeInfo1.assetInfoListMeta, rootDir: from.rootDir},
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
-  const fromTargetKey = from?.dbConfig?.sequelize
-    ? getSequelizeInstKey(from.dbConfig.sequelize)
-    : from.rootDir;
-  const toTargetKey = to?.dbConfig?.sequelize ? getSequelizeInstKey(to.dbConfig.sequelize) : to.rootDir;
+  const fromMetaKey = from.metaHandlers.getMetaLocation();
+  const toMetaKey = to.metaHandlers.getMetaLocation();
+  if (!needActionToAssetsAndMeta(allActions)) {
+    logColorful({color: 'red'}, `No syncUpAssetsBetweenDir action between ${fromMetaKey} and ${toMetaKey}`);
+    return true;
+  }
   const logFile = getPathWithDtSuffix(path.join(getMetaDir(from.rootDir), 'sync-up-assets.ts'));
   fs.writeFileSync(
     logFile,
-    `export const target='${toTargetKey}';\nexport const action=${JSON.stringify(allActions, null, 2)}`
+    `export const target='${toMetaKey}';\nexport const action=${JSON.stringify(allActions, null, 2)}`
   );
+
   if (needConfirm) {
     await goOnOrNot({
       tips: [
-        `Action to take is saved to file ${logFile}, please go through and make sure whether continue of not?`,
+        `syncUpAssetsBetweenDir action between ${fromMetaKey} and ${toMetaKey} is saved to file ${logFile}`,
+        'please go through and make sure whether continue of not?',
       ],
       style: {color: 'red'},
       defaultValue: true,
     });
   }
-  const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
-  await doActionToAssetsAndMeta(to.rootDir, {allActions, getMetaHandler});
+  await doActionToAssetsAndMeta(to.rootDir, allActions, to.metaHandlers);
 }

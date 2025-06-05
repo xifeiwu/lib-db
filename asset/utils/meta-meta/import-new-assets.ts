@@ -1,19 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import {applyStateChange, getAssetStateChange} from '../assets-meta';
-import {goOnOrNot, logColorful} from '../../../../node';
 import {getAssetInfoByShortId, getMetaDir, needActionToAssetsAndMeta} from '../../raw-data';
-import {getSequelizeInstKey} from '../../../service';
-import {formatDate} from '../../../service/external';
-import {
-  getOneAssetInfo,
-  doActionToAssetsAndMeta,
-  getMetaHandlerToDb,
-  getMetaHandlerToDir,
-} from '../../raw-data';
-import {ActionToAssetsAndMeta, AssetDbConfig, GetMetaHandler} from '../../types';
+import {getOneAssetInfo, doActionToAssetsAndMeta} from '../../raw-data';
+import {ActionToAssetsAndMeta, MetaHandlers} from '../../types';
 import {getShortIdToAssetInfo} from '../../raw-data';
 import {AssetInfoFull, ShortIdToAssetInfo} from '../../types';
+import {getPathWithDtSuffix, goOnOrNot, logColorful} from '../../../service/external';
 
 /**
  * What should do to import new assets from dir to target dir
@@ -77,23 +70,23 @@ export async function getActionForImportNewAssets(
 }
 
 export async function importNewAssets(
-  from: {rootDir: string; dbConfig?: AssetDbConfig},
-  to: {rootDir: string; dbConfig?: AssetDbConfig},
+  from: {rootDir: string; metaHandlers: MetaHandlers},
+  to: {rootDir: string; metaHandlers: MetaHandlers},
   options?: {
     needConfirm?: boolean;
   }
 ) {
   const {needConfirm = true} = options ?? {};
-  const stateChangeInfo1 = await getAssetStateChange(from.rootDir, from.dbConfig);
-  const stateChangeInfo2 = await getAssetStateChange(to.rootDir, to.dbConfig);
+  const stateChangeInfo1 = await getAssetStateChange(from.rootDir, from.metaHandlers);
+  const stateChangeInfo2 = await getAssetStateChange(to.rootDir, to.metaHandlers);
   const isNeedAction = stateChangeInfo1.stateChange.isNeedAction || stateChangeInfo2.stateChange.isNeedAction;
   if (isNeedAction) {
-    logColorful({color: 'red'}, 'apply change to assets meta as there are some change on assets');
+    logColorful({color: 'red'}, 'apply change to meta as there are some change on assets');
     if (stateChangeInfo1.stateChange.isNeedAction) {
-      await applyStateChange(from.rootDir, stateChangeInfo1, {dbConfig: from.dbConfig, needConfirm});
+      await applyStateChange(from.rootDir, stateChangeInfo1, from.metaHandlers, {needConfirm});
     }
     if (stateChangeInfo2.stateChange.isNeedAction) {
-      await applyStateChange(to.rootDir, stateChangeInfo2, {dbConfig: from.dbConfig, needConfirm});
+      await applyStateChange(to.rootDir, stateChangeInfo2, to.metaHandlers, {needConfirm});
     }
     return await importNewAssets(from, to);
   }
@@ -102,37 +95,27 @@ export async function importNewAssets(
     {assetInfoList: stateChangeInfo2.assetInfoListMeta, rootDir: to.rootDir}
   );
 
-  const fromTargetKey = from?.dbConfig?.sequelize
-    ? getSequelizeInstKey(from.dbConfig.sequelize)
-    : from.rootDir;
-  const toTargetKey = to?.dbConfig?.sequelize ? getSequelizeInstKey(to.dbConfig.sequelize) : to.rootDir;
+  const fromMetaKey = from.metaHandlers.getMetaLocation();
+  const toMetaKey = to.metaHandlers.getMetaLocation();
   if (!needActionToAssetsAndMeta(allActions)) {
-    logColorful({color: 'red'}, `No importNewAssets action between ${fromTargetKey} and ${toTargetKey}`);
-    return;
+    logColorful({color: 'red'}, `No importNewAssets action between ${fromMetaKey} and ${toMetaKey}`);
+    return true;
   }
 
-  const logFile = path.join(
-    getMetaDir(from.rootDir),
-    `import-new-asset-${formatDate(new Date(), 'yyyy-MM-dd-hh:mm:ss.ts')}`
-  );
+  const logFile = getPathWithDtSuffix(path.join(getMetaDir(from.rootDir), 'import-new-asset.ts'));
   fs.writeFileSync(
     logFile,
-    `export const target='${toTargetKey}';export const action=${JSON.stringify(allActions)}`
+    `export const target='${toMetaKey}';\nexport const action=${JSON.stringify(allActions, null, 2)}`
   );
   if (needConfirm) {
     await goOnOrNot({
       tips: [
-        `Action to take is saved to file ${logFile}, please go through and make sure whether continue of not?`,
+        `importNewAssets action between ${fromMetaKey} and ${toMetaKey} is saved to file ${logFile}?`,
+        'please go through and make sure whether continue of not',
       ],
       style: {color: 'red'},
       defaultValue: true,
     });
   }
-  // const {toAdd = {}} = allAction;
-
-  const getMetaHandler: GetMetaHandler = to.dbConfig ? getMetaHandlerToDb(to.dbConfig) : getMetaHandlerToDir;
-  await doActionToAssetsAndMeta(to.rootDir, {
-    allActions,
-    getMetaHandler,
-  });
+  await doActionToAssetsAndMeta(to.rootDir, allActions, to.metaHandlers);
 }

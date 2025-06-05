@@ -7,6 +7,7 @@ import {
   rerequire,
   logColorful,
   getPathWithDtSuffix,
+  makeSureDirExistForFile,
 } from '../../service/external';
 import {
   AssetInfoFull,
@@ -239,5 +240,6 @@ export function saveDirMetaToFile(
   if (toNewFile && fs.existsSync(metaFile)) {
     fs.renameSync(metaFile, getPathWithDtSuffix(metaFile));
   }
+  makeSureDirExistForFile(metaFile);
   fs.writeFileSync(metaFile, `export const meta = ${JSON.stringify(assetMeta, null, 2)}`);
 }

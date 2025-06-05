@@ -19,18 +19,24 @@ export interface ActionToAssetsAndMeta {
   deleteFiles?: Array<string>;
 }
 
-export type GetMetaHandler = (rootDir: string) => Promise<{
-  reInitMeta: (options?: GetDirAssetOptions) => Promise<AssetInfoFull[]>;
+export interface MetaHandlers {
+  getMetaLocation: () => string;
+  resetMeta: (options?: GetDirAssetOptions) => Promise<AssetInfoFull[]>;
+  cleanUpMeta: () => Promise<boolean>;
   insertOrUpdateItem: (assetInfo: AssetInfoFull) => Promise<AssetInfoFull>;
   findItems: (assetInfo: Partial<AssetInfoFull>) => Promise<AssetInfoFull[]>;
   removeItem: (relativePath: string) => Promise<AssetInfoFull>;
-  getItems: () => Promise<AssetInfoFull[]>;
+  getAllItems: (options?: {paranoid?: boolean}) => Promise<AssetInfoFull[]>;
   saveState: () => Promise<AssetInfoFull[]>;
-}>;
+}
+export type GetMetaHandlers = (
+  rootDir: string,
+  options?: {initMetaIfNotExist?: boolean}
+) => Promise<MetaHandlers>;
 
 export interface DoSyncUpAssetActionOptions {
-  allActions: Partial<ActionToAssetsAndMeta>;
-  getMetaHandler: GetMetaHandler;
+  // allActions: Partial<ActionToAssetsAndMeta>;
+  // metaHandlers: MetaHandlers;
   /** do change to asset or not?  */
   notChangeAsset?: boolean;
   dirPrefix?: string;

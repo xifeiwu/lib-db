@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {ActionToAssetsAndMeta, CopyAction, DoSyncUpAssetActionOptions} from '../../types';
+import {ActionToAssetsAndMeta, CopyAction, DoSyncUpAssetActionOptions, MetaHandlers} from '../../types';
 import {logColorful} from '../../../service/external';
 import {getPartialAssetInfo} from '../asset-info';
 
@@ -12,13 +12,18 @@ export function needActionToAssetsAndMeta(allActions: ActionToAssetsAndMeta) {
     }, 0) > 0;
   return isNeedAction;
 }
-export async function doActionToAssetsAndMeta(rootDir: string, config?: DoSyncUpAssetActionOptions) {
-  const {allActions, notChangeAsset, getMetaHandler, dirPrefix = '', logging} = config ?? {};
+export async function doActionToAssetsAndMeta(
+  rootDir: string,
+  allActions: Partial<ActionToAssetsAndMeta>,
+  metaHandlers: MetaHandlers,
+  options?: DoSyncUpAssetActionOptions
+) {
+  const {notChangeAsset, dirPrefix = '', logging} = options ?? {};
   if (!needActionToAssetsAndMeta(allActions)) {
     return false;
   }
   const {copyFiles = [], moveFiles = [], deleteFiles = []} = allActions;
-  const {insertOrUpdateItem, removeItem, saveState} = await getMetaHandler(rootDir);
+  const {insertOrUpdateItem, removeItem} = metaHandlers;
   const referMoveCntMap: Record<string, number> = {};
   for (const aciton of moveFiles) {
     const {
@@ -81,7 +86,5 @@ export async function doActionToAssetsAndMeta(rootDir: string, config?: DoSyncUp
     }
   } catch (err) {
     console.log(err);
-  } finally {
-    Boolean(saveState) && saveState();
   }
 }

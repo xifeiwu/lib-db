@@ -42,4 +42,5 @@ export {
   getPathWithBasenaneSuffix,
   goOnOrNot,
   getPathWithDtSuffix,
+  makeSureDirExistForFile,
 } from '../../node';

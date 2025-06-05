@@ -1,18 +1,11 @@
-import fs from 'fs';
-import {ActionToAssetsAndMeta, AssetInfoFull, AssetStateChangeInfo, GetMetaHandler} from '../../types';
+import {ActionToAssetsAndMeta, AssetInfoFull, AssetStateChangeInfo, MetaHandlers} from '../../types';
 import {goOnOrNot, logColorful} from '../../../../node';
-import {getSequelizeInstKey} from '../../../service';
 import {AssetDbConfig} from '../../types/db';
 import {
-  assetInfoTreeToList,
   doActionToAssetsAndMeta,
   getAssetFullInfoListOfDir,
   getAssetFullInfoTreeOfDir,
   getAssetsPartailInfoListOfDir,
-  getMetaFilePath,
-  getMetaHandlerToDb,
-  getMetaHandlerToDir,
-  getMetaOfDir,
   saveDirMetaToFile,
 } from '../../raw-data';
 import {diffAssetInfoList} from './service';
@@ -35,21 +28,9 @@ export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
   }
 }
 
-export async function getAssetStateChange(rootDir: string, dbConfig?: AssetDbConfig) {
-  let assetInfoListMeta: AssetInfoFull[] = [];
+export async function getAssetStateChange(rootDir: string, metaHandlers: MetaHandlers) {
+  let assetInfoListMeta: AssetInfoFull[] = await metaHandlers.getAllItems();
   let latestAssetInfoList: AssetInfoFull[] = await getAssetsPartailInfoListOfDir(rootDir);
-  if (dbConfig) {
-    const {AssetFolder, Asset} = dbConfig;
-    const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
-    if (!folder) {
-      throw new Error(`Can't found folder instance by dirname: ${rootDir}`);
-    }
-    const folderId = folder.id;
-    assetInfoListMeta = await Asset.findAll({where: {folderId}, raw: true});
-  } else {
-    const meta = getMetaOfDir(rootDir);
-    assetInfoListMeta = assetInfoTreeToList(meta);
-  }
   return {
     assetInfoListMeta,
     latestAssetInfoList,
@@ -60,21 +41,18 @@ export async function getAssetStateChange(rootDir: string, dbConfig?: AssetDbCon
 export async function applyStateChange(
   rootDir: string,
   stateChangeInfo: AssetStateChangeInfo,
+  metaHandlers: MetaHandlers,
   options?: {
-    dbConfig?: AssetDbConfig;
     needConfirm?: boolean;
   }
 ) {
-  const {dbConfig, needConfirm = true} = options ?? {};
+  const {getMetaLocation} = metaHandlers;
+  const {needConfirm = false} = options ?? {};
   const {stateChange} = stateChangeInfo;
   if (needConfirm) {
     logColorful({}, stateChange);
     await goOnOrNot({
-      tips: [
-        `Will apply these state change to asset meta(${
-          dbConfig?.sequelize ? getSequelizeInstKey(dbConfig.sequelize) : rootDir
-        })`,
-      ],
+      tips: [`Will apply these state change to asset meta(${getMetaLocation()})`],
       style: {color: 'red'},
       defaultValue: true,
     });
@@ -128,21 +106,20 @@ export async function applyStateChange(
   );
   allActions.deleteFiles.push(...deleted.map(it => it.relativePath));
 
-  const getMetaHandler: GetMetaHandler = dbConfig ? getMetaHandlerToDb(dbConfig) : getMetaHandlerToDir;
-  await doActionToAssetsAndMeta(rootDir, {allActions, getMetaHandler, notChangeAsset: true});
+  await doActionToAssetsAndMeta(rootDir, {allActions, metaHandlers, notChangeAsset: true});
 }
 
 async function syncUpAssetsChangeToMeta(
   rootDir: string,
+  metaHandlers: MetaHandlers,
   options?: {
-    dbConfig?: AssetDbConfig;
     needConfirm?: boolean;
   }
 ) {
-  const {dbConfig, needConfirm} = options ?? {};
-  const stateChangeInfo = await getAssetStateChange(rootDir, dbConfig);
+  const {needConfirm} = options ?? {};
+  const stateChangeInfo = await getAssetStateChange(rootDir, metaHandlers);
   if (!stateChangeInfo.stateChange.isNeedAction) {
-    return false;
+    return true;
   }
   if (needConfirm) {
     logColorful({}, stateChangeInfo.stateChange);
@@ -152,33 +129,16 @@ async function syncUpAssetsChangeToMeta(
       defaultValue: true,
     });
   }
-  await applyStateChange(rootDir, stateChangeInfo, options);
+  await applyStateChange(rootDir, stateChangeInfo, metaHandlers);
   return true;
 }
 
 export async function makeSureMetaIsUptodate(
   rootDir: string,
+  metaHandlers: MetaHandlers,
   options?: {
-    dbConfig?: AssetDbConfig;
     needConfirm?: boolean;
   }
 ) {
-  let initMeta = false;
-  if (options?.dbConfig) {
-    const {AssetFolder} = options.dbConfig;
-    const folder = await AssetFolder.findOne({where: {dirname: rootDir}});
-    if (!folder) {
-      initMeta = true;
-    }
-  } else {
-    const metaFile = getMetaFilePath(rootDir);
-    if (!fs.existsSync(metaFile)) {
-      initMeta = true;
-    }
-  }
-  if (initMeta) {
-    return await initAssetMeta(rootDir, options?.dbConfig);
-  } else {
-    await syncUpAssetsChangeToMeta(rootDir, options);
-  }
+  return await syncUpAssetsChangeToMeta(rootDir, metaHandlers, options);
 }
