@@ -147,7 +147,7 @@ export const getMetaHandlerToDir: GetMetaHandlers = async (rootDir: string, opti
     console.error(err);
 
     if (initMetaIfNotExist) {
-      await reInitMeta();
+      await resetMeta();
     }
   }
   function checkMeta() {
@@ -160,7 +160,7 @@ export const getMetaHandlerToDir: GetMetaHandlers = async (rootDir: string, opti
     return getMetaFilePath(rootDir);
   }
 
-  async function reInitMeta(options?: GetDirAssetOptions) {
+  async function resetMeta(options?: GetDirAssetOptions) {
     assetInfoList = await getAssetFullInfoListOfDir(rootDir, options);
     saveDirMetaToFile(rootDir, assetInfoList, {toNewFile: true});
     return assetInfoList;
@@ -219,7 +219,7 @@ export const getMetaHandlerToDir: GetMetaHandlers = async (rootDir: string, opti
   }
   return {
     getMetaLocation,
-    resetMeta: reInitMeta,
+    resetMeta,
     cleanUpMeta,
     insertOrUpdateItem,
     findItems,

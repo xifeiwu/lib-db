@@ -1,34 +1,15 @@
 import {logColorful} from '../../service/external';
 import {applyStateChange, getAssetStateChange} from '../utils';
-import {Asset, AssetFolder, DATA_DIR, getDefaultSequelize} from './service';
+import {DATA_DIR} from './service';
 import {createNewFileThatDeleted, initAsset, updateAssetsForAllCases} from './utils';
-import {AssetDbConfig, MetaHandlers} from '../types';
-import {getMetaHandlerToDb, getMetaHandlerToDir} from '../raw-data';
+import {getMetaHandlers} from './service/meta-handler';
 
 const rootDir = DATA_DIR;
 // const useDb = false;
 const useDb = true;
 
-const metaHandlerMap: Record<string, MetaHandlers> = {};
-async function getMetaHandlers(rootDir: string, useDb?: boolean) {
-  const key = useDb ? 'db' : rootDir;
-  if (!metaHandlerMap[key]) {
-    let metaHandlers: MetaHandlers;
-    if (useDb) {
-      const sequelize = await getDefaultSequelize();
-      const dbConfig: AssetDbConfig = {AssetFolder, Asset, sequelize};
-      metaHandlers = await getMetaHandlerToDb(dbConfig)(rootDir);
-    } else {
-      metaHandlers = await getMetaHandlerToDir(rootDir);
-    }
-    metaHandlerMap[key] = metaHandlers;
-  }
-  return metaHandlerMap[key];
-}
-
 export async function getAndApplyDirAssetStateChange() {
   await initialAssetMeta();
-  // const sequelize = await getDefaultSequelize();
   for (const [funcName, func] of Object.entries({updateAssetsForAllCases, createNewFileThatDeleted})) {
     logColorful({color: 'red'}, `run case ${funcName}`);
     func(rootDir);

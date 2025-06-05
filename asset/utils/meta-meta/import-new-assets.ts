@@ -107,12 +107,17 @@ export async function importNewAssets(
     logFile,
     `export const target='${toMetaKey}';\nexport const action=${JSON.stringify(allActions, null, 2)}`
   );
+  logColorful(
+    {color: 'red'},
+    'importNewAssets actions from',
+    fromMetaKey,
+    'to',
+    toMetaKey,
+    `is saved to file ${logFile}.`
+  );
   if (needConfirm) {
     await goOnOrNot({
-      tips: [
-        `importNewAssets action between ${fromMetaKey} and ${toMetaKey} is saved to file ${logFile}?`,
-        'please go through and make sure whether continue of not',
-      ],
+      tips: ['please go through log file and make sure whether continue of not'],
       style: {color: 'red'},
       defaultValue: true,
     });

@@ -134,7 +134,7 @@ export async function syncUpAssetsBetweenDir(
       await applyStateChange(from.rootDir, stateChangeInfo1, from.metaHandlers, {needConfirm});
     }
     if (stateChangeInfo2.stateChange.isNeedAction) {
-      await applyStateChange(to.rootDir, stateChangeInfo2, from.metaHandlers, {needConfirm});
+      await applyStateChange(to.rootDir, stateChangeInfo2, to.metaHandlers, {needConfirm});
     }
     return await syncUpAssetsBetweenDir(from, to);
   }
@@ -154,12 +154,18 @@ export async function syncUpAssetsBetweenDir(
     `export const target='${toMetaKey}';\nexport const action=${JSON.stringify(allActions, null, 2)}`
   );
 
+  logColorful(
+    {color: 'red'},
+    'syncUpAssetsBetweenDir actions from',
+    fromMetaKey,
+    'to',
+    toMetaKey,
+    'is saved to file',
+    logFile
+  );
   if (needConfirm) {
     await goOnOrNot({
-      tips: [
-        `syncUpAssetsBetweenDir action between ${fromMetaKey} and ${toMetaKey} is saved to file ${logFile}`,
-        'please go through and make sure whether continue of not?',
-      ],
+      tips: ['please go through log file and make sure whether continue of not'],
       style: {color: 'red'},
       defaultValue: true,
     });

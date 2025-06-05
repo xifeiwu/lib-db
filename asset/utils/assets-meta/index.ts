@@ -10,23 +10,23 @@ import {
 } from '../../raw-data';
 import {diffAssetInfoList} from './service';
 
-export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
-  if (dbConfig) {
-    const {AssetFolder, Asset} = dbConfig;
-    const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
-    for (const Ctor of [AssetFolder, Asset]) {
-      await Ctor.sync();
-    }
-    const [folder] = await AssetFolder.findOrCreate({
-      where: {dirname: rootDir},
-      defaults: {dirname: rootDir},
-    });
-    await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
-  } else {
-    const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
-    saveDirMetaToFile(rootDir, infoTree);
-  }
-}
+// export async function initAssetMeta(rootDir: string, dbConfig?: AssetDbConfig) {
+//   if (dbConfig) {
+//     const {AssetFolder, Asset} = dbConfig;
+//     const assetInfoList = await getAssetFullInfoListOfDir(rootDir);
+//     for (const Ctor of [AssetFolder, Asset]) {
+//       await Ctor.sync();
+//     }
+//     const [folder] = await AssetFolder.findOrCreate({
+//       where: {dirname: rootDir},
+//       defaults: {dirname: rootDir},
+//     });
+//     await Asset.bulkCreate(assetInfoList.map(it => ({...it, folderId: folder.id})));
+//   } else {
+//     const infoTree = await getAssetFullInfoTreeOfDir(rootDir);
+//     saveDirMetaToFile(rootDir, infoTree);
+//   }
+// }
 
 export async function getAssetStateChange(rootDir: string, metaHandlers: MetaHandlers) {
   let assetInfoListMeta: AssetInfoFull[] = await metaHandlers.getAllItems();
@@ -106,7 +106,7 @@ export async function applyStateChange(
   );
   allActions.deleteFiles.push(...deleted.map(it => it.relativePath));
 
-  await doActionToAssetsAndMeta(rootDir, {allActions, metaHandlers, notChangeAsset: true});
+  await doActionToAssetsAndMeta(rootDir, allActions, metaHandlers, {notChangeAsset: true});
 }
 
 async function syncUpAssetsChangeToMeta(
