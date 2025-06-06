@@ -1,8 +1,10 @@
-import {getAssetStateChange} from '../utils';
-import {importNewAssets} from '../utils/meta-meta/import-new-assets';
-import {syncUpAssetsBetweenDir} from '../utils/meta-meta/sync-up-assets';
 import {DATA_DIR, DATA_DIR_2, getMetaHandlers} from './service';
-import {logColorful} from '../../service/external';
+import {
+  logColorful,
+  importNewAssets,
+  syncUpAssetsBetweenDir,
+  getAssetStateChange,
+} from '../../service/external';
 import {initAsset, updateAssetsForAllCases} from './utils';
 
 async function getTwoHandlers() {

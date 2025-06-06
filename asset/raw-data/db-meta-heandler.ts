@@ -1,18 +1,14 @@
-import fs from 'fs';
-import {getSequelizeInstKey} from '../../../service';
-import {AssetFolder} from '../../models';
-import {AssetInfoFull, GetMetaHandlers, AssetDbConfig, GetDirAssetOptions} from '../../types';
+import {getSequelizeInstKey} from '../../service';
+import {AssetFolder} from '../models';
+import {AssetDbConfig} from './types';
 import {
-  assetInfoTreeToList,
   getAssetFullInfoListOfDir,
-  getMetaDir,
-  getMetaFilePath,
-  getMetaOfDir,
-  saveDirMetaToFile,
-} from '../dir-assets';
-import {recursiveDeleteFile} from '../../../service/external';
+  AssetInfoFull,
+  GetMetaHandlers,
+  GetDirAssetOptions,
+} from '../../service/external';
 
-export const getMetaHandlerToDb = (dbConfig: AssetDbConfig) => {
+export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
   const getMetaHandler: GetMetaHandlers = async (rootDir: string, options) => {
     const {initMetaIfNotExist} = options ?? {};
     const {AssetFolder, Asset, sequelize} = dbConfig;
@@ -126,6 +122,7 @@ export const getMetaHandlerToDb = (dbConfig: AssetDbConfig) => {
       return await getAllItems();
     }
     return {
+      rootDir,
       getMetaLocation,
       haveMeta,
       resetMeta,
@@ -138,101 +135,4 @@ export const getMetaHandlerToDb = (dbConfig: AssetDbConfig) => {
     };
   };
   return getMetaHandler;
-};
-
-export const getMetaHandlerToDir: GetMetaHandlers = async (rootDir: string, options) => {
-  const {initMetaIfNotExist} = options ?? {};
-  let assetInfoList: AssetInfoFull[];
-
-  try {
-    const meta = getMetaOfDir(rootDir);
-    assetInfoList = assetInfoTreeToList(meta);
-  } catch (err) {
-    console.error(err);
-
-    if (initMetaIfNotExist) {
-      await resetMeta();
-    }
-  }
-  function haveMeta() {
-    return Array.isArray(assetInfoList);
-  }
-  function checkMeta() {
-    if (!haveMeta()) {
-      throw new Error(`Not found meta, please init it first`);
-    }
-  }
-
-  function getMetaLocation() {
-    return getMetaFilePath(rootDir);
-  }
-
-  async function resetMeta(options?: GetDirAssetOptions) {
-    assetInfoList = await getAssetFullInfoListOfDir(rootDir, options);
-    saveDirMetaToFile(rootDir, assetInfoList, {toNewFile: true});
-    return assetInfoList;
-  }
-  async function cleanUpMeta() {
-    assetInfoList = [];
-    const metaDir = getMetaDir(rootDir);
-    if (fs.existsSync(metaDir)) {
-      recursiveDeleteFile(metaDir);
-    }
-    return true;
-  }
-
-  async function insertOrUpdateItem(assetInfo: AssetInfoFull) {
-    checkMeta();
-    let target = assetInfoList.find(it => it.relativePath === assetInfo.relativePath);
-    if (target) {
-      Object.entries(assetInfo).forEach(([key, value]) => {
-        target[key] = value;
-      });
-    } else {
-      assetInfoList.push(assetInfo);
-      target = assetInfo;
-    }
-    saveState();
-    return target;
-  }
-
-  async function findItems(filter: Partial<AssetInfoFull>) {
-    checkMeta();
-    const match = (item: AssetInfoFull) => {
-      return Object.entries(filter).every(([key, value]) => {
-        return value === item[key];
-      });
-    };
-    return assetInfoList.filter(match);
-  }
-
-  async function removeItem(relativePath: string) {
-    checkMeta();
-    const index = assetInfoList.findIndex(it => it.relativePath === relativePath);
-    const item = assetInfoList[index];
-    assetInfoList.splice(index, 1);
-    saveState();
-    return item;
-  }
-
-  async function getAllItems(options: {paranoid?: boolean}) {
-    checkMeta();
-    return assetInfoList;
-  }
-  async function saveState() {
-    checkMeta();
-    saveDirMetaToFile(rootDir, assetInfoList);
-    return assetInfoList;
-  }
-  return {
-    getMetaLocation,
-    haveMeta,
-    resetMeta,
-    cleanUpMeta,
-    insertOrUpdateItem,
-    findItems,
-    removeItem,
-    getAllItems,
-    saveState,
-  };
 };
