@@ -18,11 +18,11 @@ export async function getAndApplyDirAssetStateChange() {
 
 export async function getAndApplyStateChange() {
   const metaHandlers = await getMetaHandlers(rootDir, useDb);
-  const stateChangeInfo = await getAssetStateChange(rootDir, metaHandlers);
+  const stateChangeInfo = await getAssetStateChange(metaHandlers);
   logColorful({}, stateChangeInfo.stateChange);
-  await applyStateChange(rootDir, stateChangeInfo, metaHandlers);
+  await applyStateChange(stateChangeInfo, metaHandlers);
   {
-    const {stateChange} = await getAssetStateChange(rootDir, metaHandlers);
+    const {stateChange} = await getAssetStateChange(metaHandlers);
     logColorful({}, stateChange);
   }
 }

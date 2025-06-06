@@ -24,19 +24,15 @@ export async function prepareMeta() {
 
 export async function checkStateChange() {
   const {metaHandlers1, metaHandlers2} = await getTwoHandlers();
-  const stateChangeInfo1 = await getAssetStateChange(DATA_DIR, metaHandlers1);
+  const stateChangeInfo1 = await getAssetStateChange(metaHandlers1);
   logColorful({}, stateChangeInfo1.stateChange);
-  const stateChangeInfo2 = await getAssetStateChange(DATA_DIR_2, metaHandlers2);
+  const stateChangeInfo2 = await getAssetStateChange(metaHandlers2);
   logColorful({}, stateChangeInfo2.stateChange);
 }
 export async function runImportNewAssets() {
   const {metaHandlers1, metaHandlers2} = await getTwoHandlers();
   await prepareMeta();
-  await importNewAssets(
-    {rootDir: DATA_DIR_2, metaHandlers: metaHandlers2},
-    {rootDir: DATA_DIR, metaHandlers: metaHandlers1},
-    {needConfirm: true}
-  );
+  await importNewAssets({metaHandlers: metaHandlers2}, {metaHandlers: metaHandlers1}, {needConfirm: true});
   await checkStateChange();
 }
 
@@ -44,8 +40,8 @@ export async function runSyncUpAssets() {
   const {metaHandlers1, metaHandlers2} = await getTwoHandlers();
   // await prepareMeta();
   await syncUpAssetsBetweenDir(
-    {rootDir: DATA_DIR, metaHandlers: metaHandlers1},
-    {rootDir: DATA_DIR_2, metaHandlers: metaHandlers2},
+    {metaHandlers: metaHandlers1},
+    {metaHandlers: metaHandlers2},
     {needConfirm: true}
   );
   await checkStateChange();
