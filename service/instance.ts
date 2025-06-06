@@ -5,13 +5,11 @@ import {
   isFunction,
   getDbConfig,
   isString,
-  logColorful,
   selectOption,
   toCamelCase,
 } from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
 import {DbSource, MysqlDbSource, SequelizeOptionsShortCut, SqliteDbSource} from './types';
-import {DIR_PROJECT} from './utils';
 const mysqlDbConfig: {
   [key in MysqlDbSource]: MysqlConfig;
 } = {
@@ -91,13 +89,17 @@ function appendDbOptions(dbSource: DbSource, options?: SequelizeOptions) {
  * bookmark_summary -> BookmarkSummary
  * bookmark_summary -> BookmarkSummaryOnMysql, BookmarkSummaryOnSqlite
  */
-function getModelMatch(options: SequelizeOptions) {
-  const {dialect} = options;
+export function getModelMatch(options?: SequelizeOptions) {
   const modelMatch: ModelMatch = (filename: string, member: string) => {
     const basename = filename.replace(/\.model/, '');
     const classname = toCamelCase(basename, {includeFirstLetter: true});
-    const classnameWithDbSuffix = `${classname}On${toCamelCase(dialect, {includeFirstLetter: true})}`;
-    return [classname, classnameWithDbSuffix].includes(member);
+    const matchCases = [classname];
+    if (options) {
+      const {dialect} = options;
+      const classnameWithDbSuffix = `${classname}On${toCamelCase(dialect, {includeFirstLetter: true})}`;
+      matchCases.push(classnameWithDbSuffix);
+    }
+    return matchCases.includes(member);
   };
   return modelMatch;
 }
@@ -119,7 +121,10 @@ function appendGlobForModelFile(dirPath: string) {
  *
  * NOTICE: For modelDir, only file ends with `*.model.ts` are treated as Model.
  */
-export function getSequelizeOptions(options?: SequelizeOptions, shortCut?: SequelizeOptionsShortCut) {
+export function getSequelizeOptions(
+  options?: SequelizeOptions,
+  shortCut?: SequelizeOptionsShortCut
+): SequelizeOptions {
   // options = options ?? {};
   let sequelizeOptions = {...(options ?? {})};
   if (shortCut?.dbSource) {
@@ -142,7 +147,7 @@ export function getSequelizeOptions(options?: SequelizeOptions, shortCut?: Seque
 export async function getSequelizeOptionsByShortCut(
   options?: SequelizeOptions,
   shortCut?: SequelizeOptionsShortCut
-) {
+): Promise<SequelizeOptions> {
   let {dbSource, models} = shortCut ?? {};
   if (!dbSourceList.includes(dbSource)) {
     const {label} = await selectOption<{label: DbSource}>(
@@ -207,8 +212,11 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
   return getInstance(options, {dbSource, models});
 }
 
-export function getSequelizeInstKey(inst: Sequelize) {
-  const {dialect, storage, host, database} = inst.options;
+export function getSequelizeOptionsKey(sequelizeOptions: SequelizeOptions) {
+  const {dialect, storage, host, database} = sequelizeOptions;
   const key = dialect === 'sqlite' ? storage : `${host}/${database}`;
   return `${dialect}:${key}`;
+}
+export function getSequelizeInstKey(inst: Sequelize) {
+  return getSequelizeOptionsKey(inst.options);
 }

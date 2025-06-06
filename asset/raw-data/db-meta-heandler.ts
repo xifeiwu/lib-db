@@ -1,4 +1,4 @@
-import {getSequelizeInstKey} from '../../service';
+import {getSequelizeInstKey, getSequelizeOptionsKey} from '../../service';
 import {AssetFolder} from '../models';
 import {AssetDbConfig} from './types';
 import {
@@ -30,6 +30,9 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
 
     function haveMeta() {
       return Boolean(folder);
+    }
+    function getKey() {
+      return getSequelizeOptionsKey(sequelize.options);
     }
     function checkMeta() {
       if (!haveMeta()) {
@@ -123,6 +126,7 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
     }
     return {
       rootDir,
+      getKey,
       getMetaLocation,
       haveMeta,
       resetMeta,
