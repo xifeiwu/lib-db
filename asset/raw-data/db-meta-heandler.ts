@@ -1,3 +1,4 @@
+import fs from 'fs';
 import {getSequelizeInstKey, getSequelizeOptionsKey} from '../../service';
 import {AssetFolder} from '../models';
 import {AssetDbConfig} from './types';
@@ -10,6 +11,9 @@ import {
 
 export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
   const getMetaHandler: GetMetaHandlers = async (rootDir: string, options) => {
+    if (!fs.existsSync(rootDir)) {
+      throw new Error(`rootDir not exist: ${rootDir}`);
+    }
     const {initMetaIfNotExist} = options ?? {};
     const {AssetFolder, Asset, sequelize} = dbConfig;
     let folder: AssetFolder;
