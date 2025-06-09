@@ -10,11 +10,11 @@ import {
 } from '../../service/external';
 
 export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
-  const getMetaHandler: GetMetaHandlers = async (rootDir: string, options) => {
+  const getMetaHandler: GetMetaHandlers = async (rootDir: string, globalOptions) => {
     if (!fs.existsSync(rootDir)) {
       throw new Error(`rootDir not exist: ${rootDir}`);
     }
-    const {initMetaIfNotExist} = options ?? {};
+    const {initMetaIfNotExist, getAssetInfoParams, goThroughDirOptions} = globalOptions ?? {};
     const {AssetFolder, Asset, sequelize} = dbConfig;
     let folder: AssetFolder;
     try {
@@ -27,7 +27,7 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
       /** Table not exist or db connection is lost */
       console.error(err);
       if (initMetaIfNotExist) {
-        await resetMeta();
+        await resetMeta({getAssetInfoParams, goThroughDirOptions});
       }
     }
     const folderId = folder.id;
@@ -47,7 +47,7 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
       return getSequelizeInstKey(sequelize);
     }
     async function resetMeta(options?: GetDirAssetOptions) {
-      const assetInfoList = await getAssetFullInfoListOfDir(rootDir, options);
+      const assetInfoList = await getAssetFullInfoListOfDir(rootDir, options ?? globalOptions);
       for (const Ctor of [AssetFolder, Asset]) {
         await Ctor.sync();
       }
