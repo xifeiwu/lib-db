@@ -30,7 +30,6 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
         await resetMeta({getAssetInfoParams, goThroughDirOptions});
       }
     }
-    const folderId = folder.id;
 
     function haveMeta() {
       return Boolean(folder);
@@ -76,14 +75,14 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
       let item = await Asset.findOne({
         where: {
           relativePath: assetInfo.relativePath,
-          folderId,
+          folderId: folder.id,
         },
         paranoid: false,
       });
       if (!item) {
         item = await Asset.create({
           ...assetInfo,
-          folderId,
+          folderId: folder.id,
         });
       } else {
         if (item.deletedAt) {
@@ -91,7 +90,7 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
         }
         await item.update({
           ...assetInfo,
-          folderId,
+          folderId: folder.id,
         });
       }
 
@@ -108,7 +107,7 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
       const {paranoid = true} = options ?? {};
       return Asset.findAll({
         where: {
-          folderId,
+          folderId: folder.id,
         },
         paranoid,
         raw: true,
@@ -118,7 +117,7 @@ export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
     async function removeItem(relativePath: string) {
       checkMeta();
       const asset = await Asset.findOne({
-        where: {relativePath, folderId},
+        where: {relativePath, folderId: folder.id},
       });
       await asset.destroy();
       return asset.toJSON();
