@@ -3,7 +3,7 @@
  */
 import {formatDate, isBoolean, isString} from './external';
 
-type RecordProps = Record<string, string | number | boolean | null>;
+type RecordProps = Record<string, string | number | boolean | Date | null>;
 interface ConvertOptions {
   includeKeys?: string[];
   excludeKeys?: string[];
@@ -62,6 +62,13 @@ function valueConvert(props: RecordProps, options?: ConvertOptions) {
 //   1,
 //   'Full',
 // );
+/**
+ * @deprecated as should use logic in lib/fe
+ * @param tableName
+ * @param props
+ * @param convertOptions
+ * @returns
+ */
 export function toInsertSql(tableName: string, props: RecordProps, convertOptions?: ConvertOptions) {
   const results = valueConvert(props, convertOptions);
   const keys = results.map(it => it[0]);
@@ -71,6 +78,10 @@ export function toInsertSql(tableName: string, props: RecordProps, convertOption
 }
 
 // UPDATE `customerPortal_userprofile` SET `user_role_id`=8,`hidden_from_customer`=true WHERE `id` = 2055730
+/**
+ * @deprecated
+ * @returns
+ */
 export function toUpdateSql(
   tableName: string,
   tableValues: {props: RecordProps; convertOptions?: ConvertOptions},
@@ -94,6 +105,9 @@ interface BulkConvertOptions extends ConvertOptions {
   /** Should include all keys */
   propsModel: RecordProps;
 }
+/**
+ * @deprecated
+ */
 export function toBulkInsertSql(
   tableName: string,
   propsList: Array<RecordProps>,
