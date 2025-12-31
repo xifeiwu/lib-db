@@ -16,6 +16,7 @@ const mysqlDbConfig: {
   local_explorer_explore: getDbConfig({site: 'local', username: 'explorer', database: 'explore'}),
   local_explorer_employees: getDbConfig({site: 'local', username: 'explorer', database: 'employees'}),
   local_project_assist: getDbConfig({site: 'local', username: 'project', database: 'assist'}),
+  local_portaldb_lion: getDbConfig({site: 'local', username: 'portaldb', database: 'portaldb_lion'})
 };
 const dbSources: {
   [db in DbSource]: null;
@@ -26,6 +27,7 @@ const dbSources: {
   local_explorer_employees: null,
   assist: null,
   local_project_assist: null,
+  local_portaldb_lion: null,
 };
 const dbSourceList = Object.keys(dbSources);
 
