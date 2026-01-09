@@ -1,32 +1,18 @@
 ## Intro
 
-This module contains commonly used functionality of db, it may used as submodule of ths host project.
+This module contains commonly logic for db opration, and some useful Models and common operations for these Models.
 It depends on lib fe and node.
+The host project's dependencies should include dependencies of this project.
 
 ## Structure
 
-├── README.md
-├── index.ts
-├── models                  Commonly used Models
-├── operation               Common Operation for Models
-├── package.json
-├── service                 Common logic used for db operation, models, operation of models or test
-├── test                    Test againest Model Design or Model Operation Api
-└── tsconfig.json
-
-## Notice
-
-1. Depends on lib/node
-1. The host project should set dependencies of this project in it's dependencies
+Besides dir servcie, test, utils, other dirs a cluster of Models and operations based on these Models, this project served as utils for other projects that have db operation.
 
 ## Sqlite vs Mysql
 
 SQLite does not support 'INTEGER' with UNSIGNED or ZEROFILL. Plain 'INTEGER' will be used instead.
 SQLite does not support size parameter, like `varchar(6)`, `boolean(2)`
 SQLite will treate SMALLINT, MEDIUMINT, INTEGER as INTEGER.
-
-## Summary
-
 
 ## Structure
 

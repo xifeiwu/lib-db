@@ -159,7 +159,7 @@ export async function getSequelizeOptionsByShortCut(
         };
       }),
       {
-        tip: 'Please select target db',
+        tips: ['Please select target db'],
       }
     );
     dbSource = label;
@@ -193,7 +193,7 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
         };
       }),
       {
-        tip: 'Please select target db',
+        tips: ['Please select target db'],
       }
     );
     dbSource = label;
