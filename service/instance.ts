@@ -9,40 +9,40 @@ import {
   toCamelCase,
 } from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
-import {DbSource, MysqlDbSource, SequelizeOptionsShortCut, SqliteDbSource} from './types';
-const mysqlDbConfig: {
-  [key in MysqlDbSource]: MysqlConfig;
+import {DbKey, MysqlDbKey, SequelizeOptionsShortCut, SqliteDbKey} from './types';
+const mysqlDbKeyToConfig: {
+  [key in MysqlDbKey]: MysqlConfig;
 } = {
-  local_explorer_explore: getDbConfig({site: 'local', username: 'explorer', database: 'explore'}),
-  local_explorer_employees: getDbConfig({site: 'local', username: 'explorer', database: 'employees'}),
-  local_project_assist: getDbConfig({site: 'local', username: 'project', database: 'assist'}),
-  local_portaldb_lion: getDbConfig({site: 'local', username: 'portaldb', database: 'portaldb_lion'})
+  local_explore_explore: getDbConfig({service: 'local', username: 'explore', database: 'explore'}),
+  local_explore_employees: getDbConfig({service: 'local', username: 'explore', database: 'employees'}),
+  local_project_assist: getDbConfig({service: 'local', username: 'project', database: 'assist'}),
+  // local_portaldb_lion: getDbConfig({site: 'local', username: 'portaldb', database: 'portaldb_lion'})
 };
 const dbSources: {
-  [db in DbSource]: null;
+  [db in DbKey]: null;
 } = {
   explore: null,
-  local_explorer_explore: null,
+  local_explore_explore: null,
   asset: null,
-  local_explorer_employees: null,
+  local_explore_employees: null,
   assist: null,
   local_project_assist: null,
-  local_portaldb_lion: null,
+  // local_portaldb_lion: null,
 };
-const dbSourceList = Object.keys(dbSources);
+const dbKeyList = Object.keys(dbSources);
 
 /** config for sqlite */
 export const defaultSqliteDbDir = path.resolve(process.env.HOME, 'sqlite-db');
 
-function appendMysqlDbOptions(dbSource: MysqlDbSource, options?: SequelizeOptions) {
+function mergeOptionsWithMysqlDbKey(dbKey: MysqlDbKey, options?: SequelizeOptions) {
   options = options ?? {};
   const {dialect} = options;
   if (dialect && dialect !== 'mysql') {
     throw new Error(`Can get mysql instance only, the dialect passed is ${dialect}`);
   }
-  const dbConfig = mysqlDbConfig[dbSource];
+  const dbConfig = mysqlDbKeyToConfig[dbKey];
   if (!dbConfig) {
-    throw new Error(`Not found MysqlDbOptions for dbSource: ${dbSource}`);
+    throw new Error(`Not found MysqlDbOptions for dbSource: ${dbKey}`);
   }
   const finalOptions = {
     ...options,
@@ -54,7 +54,7 @@ function appendMysqlDbOptions(dbSource: MysqlDbSource, options?: SequelizeOption
   return finalOptions;
 }
 
-function appendSqliteDbOptions(dbSource: SqliteDbSource, options?: SequelizeOptions) {
+function mergeOptionsWithSqliteDbKey(dbKey: SqliteDbKey, options?: SequelizeOptions) {
   options = options ?? {};
   const {dialect} = options;
   if (dialect && dialect !== 'sqlite') {
@@ -64,7 +64,7 @@ function appendSqliteDbOptions(dbSource: SqliteDbSource, options?: SequelizeOpti
   // if (!sqliteDbList.includes(dbSource)) {
   //   throw new Error(`No in sqliteDbList: ${dbSource}`);
   // }
-  const finalStorage = path.resolve(defaultSqliteDbDir, dbSource);
+  const finalStorage = path.resolve(defaultSqliteDbDir, dbKey);
   // if (!fs.existsSync(finalStorage)) {
   //   fs.writeFileSync(finalStorage, Buffer.alloc(0));
   // }
@@ -78,11 +78,11 @@ function appendSqliteDbOptions(dbSource: SqliteDbSource, options?: SequelizeOpti
   return options;
 }
 
-function appendDbOptions(dbSource: DbSource, options?: SequelizeOptions) {
-  if (mysqlDbConfig[dbSource]) {
-    return appendMysqlDbOptions(dbSource as MysqlDbSource, options);
+function mergeOptionsWithDbKey(dbSource: DbKey, options?: SequelizeOptions) {
+  if (mysqlDbKeyToConfig[dbSource]) {
+    return mergeOptionsWithMysqlDbKey(dbSource as MysqlDbKey, options);
   } else {
-    return appendSqliteDbOptions(dbSource as SqliteDbSource, options);
+    return mergeOptionsWithSqliteDbKey(dbSource as SqliteDbKey, options);
   }
 }
 
@@ -129,8 +129,8 @@ export function getSequelizeOptions(
 ): SequelizeOptions {
   // options = options ?? {};
   let sequelizeOptions = {...(options ?? {})};
-  if (shortCut?.dbSource) {
-    sequelizeOptions = appendDbOptions(shortCut.dbSource, sequelizeOptions);
+  if (shortCut?.dbKey) {
+    sequelizeOptions = mergeOptionsWithDbKey(shortCut.dbKey, sequelizeOptions);
   }
   if (Array.isArray(shortCut?.models)) {
     const {models = []} = sequelizeOptions ?? {};
@@ -150,12 +150,12 @@ export async function getSequelizeOptionsByShortCut(
   options?: SequelizeOptions,
   shortCut?: SequelizeOptionsShortCut
 ): Promise<SequelizeOptions> {
-  let {dbSource, models} = shortCut ?? {};
-  if (!dbSourceList.includes(dbSource)) {
-    const {label} = await selectOption<{label: DbSource}>(
-      dbSourceList.map(it => {
+  let {dbKey: dbSource, models} = shortCut ?? {};
+  if (!dbKeyList.includes(dbSource)) {
+    const {label} = await selectOption<{label: DbKey}>(
+      dbKeyList.map(it => {
         return {
-          label: it as DbSource,
+          label: it as DbKey,
         };
       }),
       {
@@ -164,7 +164,7 @@ export async function getSequelizeOptionsByShortCut(
     );
     dbSource = label;
   }
-  return getSequelizeOptions(options, {dbSource, models});
+  return getSequelizeOptions(options, {dbKey: dbSource, models});
 }
 
 export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOptionsShortCut) {
@@ -184,12 +184,12 @@ export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOpti
 export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut, options?: SequelizeOptions) {
   // const deepMerge = customDeepMerge({mergeArraySolution: 'concat'});
   // options = deepMerge({}, {models: [appendGlobForModelFile()]});
-  let {dbSource, models} = shortCut ?? {};
-  if (!dbSourceList.includes(dbSource)) {
-    const {label} = await selectOption<{label: DbSource}>(
-      dbSourceList.map(it => {
+  let {dbKey: dbSource, models} = shortCut ?? {};
+  if (!dbKeyList.includes(dbSource)) {
+    const {label} = await selectOption<{label: DbKey}>(
+      dbKeyList.map(it => {
         return {
-          label: it as DbSource,
+          label: it as DbKey,
         };
       }),
       {
@@ -211,7 +211,7 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
     }
   }
 
-  return getInstance(options, {dbSource, models});
+  return getInstance(options, {dbKey: dbSource, models});
 }
 
 export function getSequelizeOptionsKey(sequelizeOptions: SequelizeOptions) {

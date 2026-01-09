@@ -39,10 +39,12 @@ export {
   writeFileSync,
   recursiveDeleteFile,
   rerequire,
-  getPathWithBasenaneSuffix,
   goOnOrNot,
   getPathWithDtSuffix,
   makeSureDirExistForFile,
+  getDbConfigList,
+  getDbConfigListOfService,
+  getUserInfoOfDbService,
 } from '../../node';
 export {
   getAssetFullInfoListOfDir,
