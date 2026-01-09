@@ -190,7 +190,7 @@ async function saveItem(
 }
 
 export async function testNumber() {
-  const sequelize = await getInstanceByShortCut({dbSource: 'explore', models: [DataTypeExploreOnSqlite]}, {logging: true});
+  const sequelize = await getInstanceByShortCut({dbKey: 'explore', models: [DataTypeExploreOnSqlite]}, {logging: true});
   await syncTableDataTypeExploreOnSqlite({force: true});
   let index = 1;
   for (const [key, cases] of Object.entries(allTestCases)) {

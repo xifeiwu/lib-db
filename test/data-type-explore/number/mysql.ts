@@ -237,7 +237,7 @@ async function saveItem(
 
 export async function testNumber() {
   const sequelize = await getInstanceByShortCut(
-    {dbSource: 'local_explorer_explore', models: [DIR_MODELS]},
+    {dbKey: 'local_explorer_explore', models: [DIR_MODELS]},
     {logging: false}
   );
   await syncTableDataTypeExploreOnMysql({force: true});
