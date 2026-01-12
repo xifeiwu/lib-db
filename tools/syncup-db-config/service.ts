@@ -1,11 +1,7 @@
-import {SequelizeOptions} from 'sequelize-typescript';
 import {
   getDbConfig,
-  getDbConfigListOfService,
-  getUserInfoOfDbService,
   goOnOrNot,
   logColorful,
-  MysqlConfig,
 } from '../../service/external';
 import {Sequelize} from 'sequelize';
 

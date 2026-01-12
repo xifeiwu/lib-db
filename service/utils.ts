@@ -5,6 +5,19 @@ import {Sequelize, SequelizeOptions, Model} from 'sequelize-typescript';
 export const DIR_PROJECT = path.resolve(__dirname, '..');
 export const DIR_MODELS = path.join(DIR_PROJECT, 'models');
 
+/**
+ * Check authentication
+ */
+export async function checkAuthByConfig(dbConfig: SequelizeOptions) {
+  const sequelize = new Sequelize(dbConfig);
+  try {
+    await sequelize.authenticate();
+  } catch (err) {
+    return null;
+  }
+  return sequelize;
+}
+
 const disableForeignKeyCheckCmd: Partial<{
   [dialect in SequelizeOptions['dialect']]: string;
 }> = {
@@ -23,7 +36,7 @@ function getQueryInterface(sequelize: Sequelize) {
 }
 /**
  * Show all the tables of db sequelize connected to
- * @param sequelize 
+ * @param sequelize
  */
 export async function showCreateTable(sequelize: Sequelize) {
   const queryInterface = await getQueryInterface(sequelize);
