@@ -72,7 +72,7 @@ export async function checkAndFix(options?: {dropUserNotExistedInConfigList?: bo
     }
     // userHandledList.push(username);
     const {databaseList} = dbUserInfo;
-    const dbHavePrivileges = (user.databaseList ?? []).map(it => it.name);
+    const dbHavePrivileges = (user?.databaseList ?? []).map(it => it.name);
     const dbShouldHavePermission = (databaseList as string[]).filter(it => !dbHavePrivileges.includes(it));
     const dbNotInConfig = dbHavePrivileges.filter(it => !databaseList.includes(it));
     if (dbShouldHavePermission.length > 0) {
