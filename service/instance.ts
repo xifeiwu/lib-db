@@ -1,13 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {
-  MysqlConfig,
-  isFunction,
-  getDbConfig,
-  isString,
-  selectOption,
-  toCamelCase,
-} from './external';
+import {MysqlConfig, isFunction, getDbConfig, isString, selectOption, toCamelCase} from './external';
 import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
 import {DbKey, MysqlDbKey, SequelizeOptionsShortCut, SqliteDbKey} from './types';
 const mysqlDbKeyToConfig: {
@@ -181,22 +174,10 @@ export function getInstance(options?: SequelizeOptions, shortCut?: SequelizeOpti
  * 2. get db info by param dbSource provided.
  * 3. can also set SequelizeOptions using the second param
  */
-export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut, options?: SequelizeOptions) {
-  // const deepMerge = customDeepMerge({mergeArraySolution: 'concat'});
-  // options = deepMerge({}, {models: [appendGlobForModelFile()]});
-  let {dbKey: dbSource, models} = shortCut ?? {};
-  if (!dbKeyList.includes(dbSource)) {
-    const {label} = await selectOption<{label: DbKey}>(
-      dbKeyList.map(it => {
-        return {
-          label: it as DbKey,
-        };
-      }),
-      {
-        tips: ['Please select target db'],
-      }
-    );
-    dbSource = label;
+export function getInstanceByShortCut(shortCut: SequelizeOptionsShortCut, options?: SequelizeOptions) {
+  let {dbKey, models} = shortCut ?? {};
+  if (!dbKeyList.includes(dbKey)) {
+    throw new Error(`dbKey not in dbKeyList: ${dbKeyList}`);
   }
   if (Array.isArray(models)) {
     const allAreString = models.every(it => isString(it));
@@ -210,8 +191,31 @@ export async function getInstanceByShortCut(shortCut?: SequelizeOptionsShortCut,
       });
     }
   }
+  return getInstance(options, {dbKey: dbKey, models});
+}
 
-  return getInstance(options, {dbKey: dbSource, models});
+/**
+ * Get instance by shortCut asynchronously
+ */
+export async function getInstanceByShortCutAsync(
+  shortCut?: SequelizeOptionsShortCut,
+  options?: SequelizeOptions
+) {
+  let {dbKey, ...rest} = shortCut ?? {};
+  if (!dbKeyList.includes(dbKey)) {
+    const {label} = await selectOption<{label: DbKey}>(
+      dbKeyList.map(it => {
+        return {
+          label: it as DbKey,
+        };
+      }),
+      {
+        tips: ['Please select target db'],
+      }
+    );
+    dbKey = label;
+  }
+  return await getInstanceByShortCut({dbKey, ...rest}, options);
 }
 
 export function getSequelizeOptionsKey(sequelizeOptions: SequelizeOptions) {
