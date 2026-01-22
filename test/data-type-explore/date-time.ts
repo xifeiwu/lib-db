@@ -1,9 +1,9 @@
 import assert, {equal} from 'assert';
-import {DataType} from './models/data-type.model';
-import {getInstance} from './service';
-import {formatDate} from '@modules/lib/fe';
-import {logColorful} from '@modules/lib/node';
-import { forceSync } from '@modules/sequelize-models';
+import {DataType} from '../models/data-type-explore.model';
+import {getInstance} from '../service';
+import {formatDate} from '../../js';
+import {logColorful} from '../../node';
+import { forceSync } from '../../sequelize-models';
 
 /**
  * For DateTime type: Date, number, datetime string
