@@ -18,7 +18,7 @@ export {
   getSequentialBase64String,
   set,
   byteToWord,
-} from '../../fe/common';
+} from '../../js/common';
 export {
   getDbConfig,
   getFileList,
