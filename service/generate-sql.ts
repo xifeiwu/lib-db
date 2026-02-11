@@ -63,7 +63,7 @@ function valueConvert(props: RecordProps, options?: ConvertOptions) {
 //   'Full',
 // );
 /**
- * @deprecated as should use logic in lib/fe
+ * @deprecated as should use logic in lib/js
  * @param tableName
  * @param props
  * @param convertOptions
