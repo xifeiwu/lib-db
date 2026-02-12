@@ -57,4 +57,4 @@ export {
   AssetInfoFull,
   GetMetaHandlers,
   GetDirAssetOptions,
-} from '../../node/lib/manage-assets';
+} from '../../node/lib/assets-manage';
