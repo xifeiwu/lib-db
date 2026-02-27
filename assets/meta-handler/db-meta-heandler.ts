@@ -1,7 +1,7 @@
 import fs from 'fs';
 import {getSequelizeOptionsKey} from '../../service';
 import {AssetFolder} from '../models';
-import {AssetDbConfig} from './types';
+import {DbMetaHandlerConfig} from './types';
 import {
   getAssetFullInfoListOfDir,
   AssetInfoFull,
@@ -11,7 +11,7 @@ import {
 } from '../../service/external';
 import {CreateOrUpdateItemOptions} from '../../../node/lib/assets-manage';
 
-export const getDbMetaHandler = (dbConfig: AssetDbConfig) => {
+export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
   const getMetaHandler: GetMetaHandlers = async (rootDir: string) => {
     if (!fs.existsSync(rootDir)) {
       throw new Error(`rootDir not exist: ${rootDir}`);

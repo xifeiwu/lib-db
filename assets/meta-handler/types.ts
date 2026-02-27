@@ -1,8 +1,8 @@
 import {ModelCtor, Sequelize} from 'sequelize-typescript';
-import {Asset, AssetFolder} from '../models';
+import {AssetBase, AssetFolderBase} from '../service';
 
-export interface AssetDbConfig {
-  Asset: ModelCtor<Asset>;
-  AssetFolder: ModelCtor<AssetFolder>;
+export interface DbMetaHandlerConfig {
+  Asset: ModelCtor<AssetBase>;
+  AssetFolder: ModelCtor<AssetFolderBase>;
   sequelize: Sequelize;
 }
