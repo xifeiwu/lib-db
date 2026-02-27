@@ -34,19 +34,34 @@ const enableForeignKeyCheckCmd: Partial<{
 function getQueryInterface(sequelize: Sequelize) {
   return sequelize.getQueryInterface();
 }
+
+export async function getDbTableList(sequelize: Sequelize) {
+  const qi = sequelize.getQueryInterface();
+  const tables = await qi.showAllTables(); // array of table names
+  return tables;
+}
+
+export async function showCreateTable(sequelize: Sequelize, tableName: string) {
+  // const qi = sequelize.getQueryInterface();
+  // const desc = await qi.describeTable('file_level');
+  const [rows] = await sequelize.query(`SHOW CREATE TABLE \`${tableName}\``);
+  return rows[0]['Create Table'];
+}
+
 /**
  * Show all the tables of db sequelize connected to
  * @param sequelize
  */
-export async function showCreateTable(sequelize: Sequelize) {
-  const queryInterface = await getQueryInterface(sequelize);
-  const allTables = await queryInterface.showAllTables();
-  for (let table of allTables) {
-    // const sql = await queryInterface.describeTable(table);
-    const sql = await sequelize.query(`show create table ${table}`, {plain: true});
-    console.log(sql);
-  }
-}
+// export async function showCreateTable(sequelize: Sequelize) {
+//   const queryInterface = await getQueryInterface(sequelize);
+//   const allTables = await queryInterface.showAllTables();
+//   for (let table of allTables) {
+//     // const sql = await queryInterface.describeTable(table);
+//     const sql = await sequelize.query(`show create table ${table}`, {plain: true});
+//     console.log(sql);
+//   }
+// }
+
 /**
  * Force sync tables without worry about foreign key dependency
  * @param sequelize
