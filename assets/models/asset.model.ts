@@ -1,6 +1,4 @@
-import {DataTypes} from 'sequelize';
-import {BelongsTo, Column, DataType, ForeignKey, Is, Model, Table} from 'sequelize-typescript';
-import {shouldBetween0And100} from '../../service';
+import {BelongsTo, Column, DataType, ForeignKey, Table} from 'sequelize-typescript';
 import {AssetFolder} from './asset-folder.model';
 import {AssetBase} from '../service';
 

@@ -1,4 +1,4 @@
-import {BelongsTo, Column, DataType, ForeignKey, HasMany, Model, Table} from 'sequelize-typescript';
+import {HasMany, Table} from 'sequelize-typescript';
 import {Asset} from './asset.model';
 import {AssetFolderBase} from '../service';
 

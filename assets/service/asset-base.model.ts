@@ -21,7 +21,7 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
   })
   declare sha1: string;
   @Column({
-    primaryKey: true,
+    // primaryKey: true,
     field: 'short_id',
     type: 'char(6)',
     allowNull: false,
