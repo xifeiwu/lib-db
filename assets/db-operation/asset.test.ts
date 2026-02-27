@@ -5,7 +5,7 @@ import {Asset} from '../models';
 import {getInstanceByShortCut} from '../../service';
 import {getFileInfoList, logColorful} from '../../service/external';
 import {Sequelize, SyncOptions} from 'sequelize';
-import {getFullAssetInfo} from '../raw-data';
+import {getFullAssetInfo} from '../meta-handler';
 
 @Table({
   tableName: 'asset_document',
