@@ -4,7 +4,10 @@ import {Column, DataType, Model, Table} from 'sequelize-typescript';
   tableName: 'level',
   timestamps: true,
 })
-export class LevelBase<T extends Model<T> = any> extends Model<T> {
+export class LevelBase<
+  TModelAttributes extends {} = any,
+  TCreationAttributes extends {} = TModelAttributes,
+> extends Model<TModelAttributes, TCreationAttributes> {
   @Column({
     type: DataType.INTEGER,
     autoIncrement: true,

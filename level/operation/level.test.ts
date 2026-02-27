@@ -13,7 +13,7 @@ import {generateLevelByDbData, insertLevelItem} from '../raw-data';
   timestamps: true,
   paranoid: true,
 })
-class FileStructure extends LevelBase<FileStructure> {
+class FileStructure extends LevelBase {
   @HasMany(() => FileStructure, {
     foreignKey: 'pid',
     onDelete: 'SET NULL',

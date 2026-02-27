@@ -9,7 +9,7 @@ import {LevelBase} from '../service/level-base.model';
   tableName: 'level',
   timestamps: true,
 })
-export class Level extends LevelBase<Level> {
+export class Level extends LevelBase {
   @HasMany(() => Level, {
     foreignKey: 'pid',
     onDelete: 'SET NULL',
