@@ -73,6 +73,7 @@ export async function paranoid() {
     const {paranoid} = param;
     /** make sure asset state is recovered */
     {
+      /** make sure asset can be found */
       const asset = await AssetModel.findOne({
         where: {
           relativePath: targetFile,
@@ -88,7 +89,27 @@ export async function paranoid() {
         },
         paranoid: false,
       });
+      /** The update is successful */
       assert.equal(asset2.accessCount, accessCount + 1);
+      /**
+       * restore() does two important things:
+       * 1. Sets deletedAt to null with paranoid: false scope
+       * 2. Runs restore hooks and keeps updatedAt consistent
+       * If you manually set deletedAt = null, you must do it with paranoid: false (or unscoped()),
+       * and you’ll skip restore hooks unless you enable them.
+       * await Asset.update(
+       *   {deletedAt: null},
+       *   {where: {relativePath, folderId}, paranoid: false}
+       * );
+       */
+      await asset2.restore();
+      const asset3 = await AssetModel.findOne({
+        where: {
+          relativePath: targetFile,
+        },
+      });
+      /** The record is not deleted */
+      assert(asset3 instanceof AssetModel);
     }
 
     const originalCount = await AssetModel.count();
@@ -110,42 +131,7 @@ export async function paranoid() {
       });
       assert.equal(asset, null);
     }
-
-    // await AssetModel.create(await getFullAssetInfo({rootDir: ROOT_DIR, relativePath: targetFile}));
-
-    // const theAsset = await AssetModel.findOne({
-    //   where: {
-    //     relativePath: targetFile,
-    //   },
-    // });
-    // await theAsset.destroy();
-    // const asset1 = await AssetModel.findOne({
-    //   where: {
-    //     relativePath: targetFile,
-    //   },
-    // });
-    // assert.equal(asset1, null);
-    // const asset2 = await AssetModel.findOne({
-    //   where: {
-    //     relativePath: targetFile,
-    //   },
-    //   paranoid: false,
-    // });
-    // if (forceDelete) {
-    //   assert(asset2 instanceof AssetModel);
-    // } else {
-    //   assert.equal(asset2, null);
-    // }
-    // const count2 = await AssetModel.count();
-    // assert.equal(count, count2 + 1);
-    // const count3 = await AssetModel.count({paranoid: false});
-    // if (forceDelete) {
-    //   assert.equal(count, count3);
-    // } else {
-    //   assert.equal(count, count3 + 1);
-    // }
   }
-  // await runOnce(AssetBase, {isParanoid: false});
   await runOnce(Asset, {paranoid: true});
   await sequelize.close();
 }
