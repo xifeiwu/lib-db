@@ -14,12 +14,12 @@ const mysqlDbKeyToConfig: {
 const dbSources: {
   [db in DbKey]: null;
 } = {
-  explore: null,
   local_explore_explore: null,
-  asset: null,
+  explore: null,
   local_explore_employees: null,
-  assist: null,
+  asset: null,
   local_project_assist: null,
+  assist: null,
   // local_portaldb_lion: null,
 };
 const dbKeyList = Object.keys(dbSources);
