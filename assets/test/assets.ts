@@ -25,9 +25,9 @@ function getFileListInDocumentsDir() {
     dirFilter({basename}) {
       return !basename.startsWith('.');
     },
-    // fileFilter({basename}) {
-    //   return basename.endsWith('.pdf');
-    // },
+    fileFilter({basename}) {
+      return basename.endsWith('.pdf');
+    },
     includeDir: false,
   });
   return fileInfoList;

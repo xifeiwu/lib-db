@@ -11,6 +11,10 @@ import {AssetFolderBase} from './asset-folder-base.model';
   tableName: 'asset',
   timestamps: true,
   paranoid: true,
+  indexes: [
+    {name: 'asset_sha1_idx', fields: ['sha1']},
+    {name: 'asset_short_id_idx', fields: ['short_id']},
+  ],
 })
 export class AssetBase<T extends Model<T> = any> extends Model<T> {
   @Column({
@@ -94,16 +98,18 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
   })
   declare description: string;
 
-  // @ForeignKey(() => AssetFolder)
+  // @ForeignKey(() => AssetFolderBase)
   // @Column({
   //   type: DataType.INTEGER,
   //   field: 'folder_id',
   //   primaryKey: true,
   // })
   declare folderId: number;
-  // @BelongsTo(() => AssetFolder, {
+  // @BelongsTo(() => AssetFolderBase, {
   //   foreignKey: 'folderId',
   //   targetKey: 'id',
+  //   onDelete: 'CASCADE',
+  //   onUpdate: 'CASCADE',
   // })
   declare folder: AssetFolderBase;
 }

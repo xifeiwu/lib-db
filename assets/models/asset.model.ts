@@ -22,6 +22,8 @@ export class Asset extends AssetBase<Asset> {
   @BelongsTo(() => AssetFolder, {
     foreignKey: 'folderId',
     targetKey: 'id',
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE',
   })
   declare folder: AssetFolder;
 }
