@@ -12,7 +12,8 @@ import {LevelBase} from '../service';
 export class FileLevel extends LevelBase {
   @HasMany(() => FileLevel, {
     foreignKey: 'pid',
-    onDelete: 'SET NULL',
+    // onDelete: 'SET NULL',
+    onDelete: 'CASCADE',
     onUpdate: 'CASCADE',
   })
   declare children: FileLevel[];

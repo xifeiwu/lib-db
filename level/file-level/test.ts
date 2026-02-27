@@ -6,7 +6,7 @@ import {Sequelize} from 'sequelize-typescript';
 import {getInstanceByShortCutAsync} from '../../service';
 import {SyncOptions} from 'sequelize';
 import path from 'path';
-import {getFileInfoTree} from '../../service/external';
+import {getFileInfoTree, logColorful} from '../../service/external';
 
 const models = [FileLevel];
 async function syncLevelTables(options?: SyncOptions) {

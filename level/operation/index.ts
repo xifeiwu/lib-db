@@ -1,6 +1,9 @@
 import {ModelStatic} from 'sequelize';
 import {LevelItemProps, LevelBase} from '../service';
 
+/**
+ * Can't insert level items by bulk create, as pid of level item depends on the id of parent instance
+ */
 export async function insertLevelItem(Level: ModelStatic<LevelBase>, item: LevelItemProps, pid?: number) {
   const {name, children} = item;
   const inst = await Level.create({name, pid});
@@ -43,4 +46,14 @@ export async function generateLevelItemFromDb(Level: ModelStatic<LevelBase>) {
     }
   }
   return rootList;
+}
+
+export function toLevelItemList(item: LevelItemProps): Array<Omit<LevelItemProps, 'children'>> {
+  const result: Array<Omit<LevelItemProps, 'children'>> = [];
+  const {children, ...rest} = item;
+  result.push(rest);
+  if (Array.isArray(children)) {
+    result.push(...children.map(toLevelItemList).flat());
+  }
+  return result;
 }

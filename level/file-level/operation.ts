@@ -4,7 +4,8 @@ import {LevelBase, LevelItemProps} from '../service';
 import {FileLevel} from './file-level.model';
 
 export function convertFileTreeToLevelItem(fileItem: FileInfoTreeItem): LevelItemProps {
-  const {basename: name, children} = fileItem;
+  // use relativePath/basename as name
+  const {relativePath: name, children} = fileItem;
   const levelItem: LevelItemProps = {name};
   if (Array.isArray(children)) {
     levelItem.children = children.map(convertFileTreeToLevelItem);
