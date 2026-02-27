@@ -5,7 +5,7 @@ import {getInstanceByShortCutAsync} from '../../service';
 import {Asset, AssetFolder} from '../models';
 import {getFileInfoList, getFileList, getFullAssetInfo, logColorful} from '../../service/external';
 import {InferAttributes, ModelStatic} from 'sequelize';
-import {AssetBase} from 'asset/service';
+import {AssetBase} from 'assets/service';
 
 const models = [AssetFolder, Asset];
 let inst: Sequelize;
