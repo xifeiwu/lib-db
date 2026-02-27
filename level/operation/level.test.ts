@@ -1,7 +1,7 @@
 import path from 'path';
+import assert from 'assert';
 import {FileInfoTreeItem, getFileInfoTree} from '../../service/external';
 import {Level, LevelBase} from '../models';
-import {assert} from 'console';
 import {HasMany, Table, BelongsTo} from 'sequelize-typescript';
 import {Sequelize, SyncOptions} from 'sequelize';
 import {getInstanceByShortCut} from '../../service';

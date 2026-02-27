@@ -1,12 +1,12 @@
 ## Intro
 
 This module contains commonly logic for db opration, and some useful Models and common operations for these Models.
-It depends on lib fe and node.
-The host project's dependencies should include dependencies of this project.
+It depends on lib js, node and types/common.
+The host project's dependencies should also include dependencies of this project.
 
 ## Structure
 
-Besides dir servcie, test, utils, other dirs a cluster of Models and operations based on these Models, this project served as utils for other projects that have db operation.
+Besides dir service, test, utils, other dirs a cluster of Models and operations based on these Models, this project served as utils for other projects that have db operation.
 
 ## Sqlite vs Mysql
 
