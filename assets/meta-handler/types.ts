@@ -3,6 +3,6 @@ import {AssetBase, AssetFolderBase} from '../service';
 
 export interface DbMetaHandlerConfig {
   Asset: ModelCtor<AssetBase>;
-  AssetFolder: ModelCtor<AssetFolderBase>;
+  Folder: ModelCtor<AssetFolderBase>;
   sequelize: Sequelize;
 }

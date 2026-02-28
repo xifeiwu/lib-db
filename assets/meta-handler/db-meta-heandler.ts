@@ -16,7 +16,7 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
     if (!fs.existsSync(rootDir)) {
       throw new Error(`rootDir not exist: ${rootDir}`);
     }
-    const {AssetFolder, Asset, sequelize} = dbConfig;
+    const {Folder, Asset, sequelize} = dbConfig;
     let folder: AssetFolderBase;
 
     function getKey() {
@@ -24,11 +24,11 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
     }
     async function resetMeta(options?: GetDirAssetOptions) {
       const assetInfoList = await getAssetFullInfoListOfDir(rootDir, options);
-      for (const Ctor of [AssetFolder, Asset]) {
+      for (const Ctor of [Folder, Asset]) {
         /** Create table if not exist */
         await Ctor.sync();
       }
-      const [theFolder] = await AssetFolder.findOrCreate({
+      const [theFolder] = await Folder.findOrCreate({
         where: {dirname: rootDir},
         defaults: {dirname: rootDir},
       });
@@ -45,7 +45,7 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
 
     async function initMeta(options?: GetDirAssetOptions) {
       try {
-        let [theFolder] = await AssetFolder.findOrCreate({
+        let [theFolder] = await Folder.findOrCreate({
           where: {dirname: rootDir},
           defaults: {dirname: rootDir},
         });
@@ -76,7 +76,7 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
     }
 
     async function cleanUpMeta() {
-      for (const Ctor of [Asset, AssetFolder]) {
+      for (const Ctor of [Asset, Folder]) {
         await Ctor.sync({force: true});
       }
       return true;

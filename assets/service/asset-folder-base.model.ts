@@ -15,6 +15,7 @@ export class AssetFolderBase<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: 'varchar(512)',
     comment: 'root dirname',
+    unique: true,
   })
   declare dirname: string;
 
