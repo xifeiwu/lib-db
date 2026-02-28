@@ -42,8 +42,6 @@ export async function getDbTableList(sequelize: Sequelize) {
 }
 
 export async function showCreateTable(sequelize: Sequelize, tableName: string) {
-  // const qi = sequelize.getQueryInterface();
-  // const desc = await qi.describeTable('file_level');
   const [rows] = await sequelize.query(`SHOW CREATE TABLE \`${tableName}\``);
   return rows[0]['Create Table'];
 }

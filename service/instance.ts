@@ -22,7 +22,7 @@ const dbSources: {
   assist: null,
   // local_portaldb_lion: null,
 };
-const dbKeyList = Object.keys(dbSources);
+export const dbKeyList = Object.keys(dbSources);
 
 /** config for sqlite */
 export const defaultSqliteDbDir = path.resolve(process.env.HOME, 'sqlite-db');
