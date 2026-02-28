@@ -10,6 +10,10 @@ import {AssetBase} from '../service';
   tableName: 'asset',
   timestamps: true,
   paranoid: true,
+  indexes: [
+    {fields: ['sha1']},
+    {fields: ['short_id']},
+  ],
 })
 export class Asset extends AssetBase<Asset> {
   @ForeignKey(() => AssetFolder)

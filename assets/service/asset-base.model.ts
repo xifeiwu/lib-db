@@ -8,13 +8,9 @@ import {AssetFolderBase} from './asset-folder-base.model';
  * 1. The Base Model should also be added to models list for Sequelize initialization, or the model based on it will not work.
  */
 @Table({
-  tableName: 'asset',
+  tableName: 'asset-base',
   timestamps: true,
   paranoid: true,
-  indexes: [
-    {name: 'asset_sha1_idx', fields: ['sha1']},
-    {name: 'asset_short_id_idx', fields: ['short_id']},
-  ],
 })
 export class AssetBase<T extends Model<T> = any> extends Model<T> {
   @Column({
