@@ -48,12 +48,7 @@ export {
 } from '../../node';
 export {
   getAssetFullInfoListOfDir,
-  getDirMetaHandler,
   MetaHandlers,
-  applyStateChange,
-  getAssetStateChange,
-  importNewAssets,
-  syncUpAssetsBetweenDir,
   AssetInfoFull,
   GetMetaHandlers,
   GetDirAssetOptions,
