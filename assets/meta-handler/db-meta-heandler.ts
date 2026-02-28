@@ -1,6 +1,5 @@
 import fs from 'fs';
 import {getSequelizeOptionsKey} from '../../service';
-import {AssetFolder} from '../models';
 import {DbMetaHandlerConfig} from './types';
 import {
   getAssetFullInfoListOfDir,
@@ -10,6 +9,7 @@ import {
   goOnOrNot,
 } from '../../service/external';
 import {CreateOrUpdateItemOptions} from '../../../node/lib/assets-manage';
+import type {AssetFolderBase} from '../service';
 
 export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
   const getMetaHandler: GetMetaHandlers = async (rootDir: string) => {
@@ -17,7 +17,7 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
       throw new Error(`rootDir not exist: ${rootDir}`);
     }
     const {AssetFolder, Asset, sequelize} = dbConfig;
-    let folder: AssetFolder;
+    let folder: AssetFolderBase;
 
     function getKey() {
       return getSequelizeOptionsKey(sequelize.options);
