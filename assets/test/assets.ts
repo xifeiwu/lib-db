@@ -44,10 +44,10 @@ export async function reInitAssets() {
   }
   const [folder] = await AssetFolder.findOrCreate({
     where: {
-      dirname: ROOT_DIR,
+      dirpath: ROOT_DIR,
     },
     defaults: {
-      dirname: ROOT_DIR,
+      dirpath: ROOT_DIR,
     },
   });
   const fileInfoList = await Promise.all(

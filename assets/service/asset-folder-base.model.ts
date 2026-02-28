@@ -15,9 +15,10 @@ export class AssetFolderBase<T extends Model<T> = any> extends Model<T> {
   @Column({
     type: 'varchar(512)',
     comment: 'root dirname',
+    allowNull: false,
     unique: true,
   })
-  declare dirname: string;
+  declare fullpath: string;
 
   // @HasMany(() => Asset)
   declare assets: AssetBase[];
