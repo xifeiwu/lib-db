@@ -29,8 +29,8 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
         await Ctor.sync();
       }
       const [theFolder] = await Folder.findOrCreate({
-        where: {dirname: rootDir},
-        defaults: {dirname: rootDir},
+        where: {fullpath: rootDir},
+        defaults: {fullpath: rootDir},
       });
       folder = theFolder;
       await Asset.destroy({
@@ -46,8 +46,8 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
     async function initMeta(options?: GetDirAssetOptions) {
       try {
         let [theFolder] = await Folder.findOrCreate({
-          where: {dirname: rootDir},
-          defaults: {dirname: rootDir},
+          where: {fullpath: rootDir},
+          defaults: {fullpath: rootDir},
         });
         folder = theFolder;
       } catch (err) {
