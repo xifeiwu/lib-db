@@ -183,7 +183,6 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
       getItemList,
       removeItem,
       removeItems,
-      archiveMeta: () => {},
     };
   };
   return getMetaHandler;
