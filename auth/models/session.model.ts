@@ -1,5 +1,5 @@
 import {AllowNull, BeforeUpdate, Column, DataType, Model, Table} from 'sequelize-typescript';
-import {isNumber} from '../service/external';
+import {isNumber} from '../../service/external';
 import {InferAttributes} from 'sequelize';
 
 @Table({

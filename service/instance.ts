@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import {MysqlConfig, isFunction, getDbConfig, isString, selectOption, toCamelCase} from './external';
-import {ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
+import {ModelCtor, ModelMatch, Sequelize, SequelizeOptions} from 'sequelize-typescript';
 import {DbKey, MysqlDbKey, SequelizeOptionsShortCut, SqliteDbKey} from './types';
 const mysqlDbKeyToConfig: {
   [key in MysqlDbKey]: MysqlConfig;
@@ -179,19 +179,20 @@ export function getInstanceByShortCut(shortCut: SequelizeOptionsShortCut, option
   if (!dbKeyList.includes(dbKey)) {
     throw new Error(`dbKey not in dbKeyList: ${dbKeyList}`);
   }
-  if (Array.isArray(models)) {
-    const allAreString = models.every(it => isString(it));
-    const allAreClass = models.every(it => isFunction(it));
+  let filteredModels = models?.filter(it => it);
+  if (Array.isArray(filteredModels) && filteredModels.length > 0) {
+    const allAreString = filteredModels.every(it => isString(it));
+    const allAreClass = filteredModels.every(it => isFunction(it));
     if (!allAreString && !allAreClass) {
       throw new Error(`In param models array, path string can not exist together with ModelCtor`);
     }
     if (allAreString) {
-      models = models.map(it => {
-        return appendGlobForModelFile(it);
+      filteredModels = filteredModels.map(it => {
+        return appendGlobForModelFile(it as string);
       });
     }
   }
-  return getInstance(options, {dbKey: dbKey, models});
+  return getInstance(options, {dbKey: dbKey, models: filteredModels as string[] | ModelCtor[]});
 }
 
 /**
