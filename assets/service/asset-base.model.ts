@@ -1,6 +1,5 @@
 import {DataTypes} from 'sequelize';
 import {BelongsTo, Column, DataType, ForeignKey, Is, Model, Table} from 'sequelize-typescript';
-import {shouldBetween0And100} from '../../service';
 import {AssetFolderBase} from './asset-folder-base.model';
 
 /**
@@ -35,13 +34,6 @@ export class AssetBase<T extends Model<T> = any> extends Model<T> {
     allowNull: false,
   })
   declare relativePath: string;
-  @Is('shouldBetween0And100', shouldBetween0And100)
-  @Column({
-    type: DataTypes.TINYINT,
-    defaultValue: 0,
-    comment: 'asset quality',
-  })
-  declare quality: number;
   @Column({
     type: 'varchar(16)',
     field: 'extname',
