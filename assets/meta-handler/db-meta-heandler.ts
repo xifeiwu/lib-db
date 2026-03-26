@@ -8,7 +8,7 @@ import {
   GetDirAssetOptions,
   goOnOrNot,
 } from '../../service/external';
-import {CreateOrUpdateItemOptions} from '../../../node/lib/assets-manage';
+import {CreateOrUpdateItemOptions} from '../../../node/lib/assets-management';
 import type {AssetFolderBase} from '../service';
 
 export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
