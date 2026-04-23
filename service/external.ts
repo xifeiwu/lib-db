@@ -8,7 +8,6 @@ export {
   deepEqual,
   getRandomBase64String,
   isFunction,
-  htmlBody2Ast,
   formatDate,
   PickPartial,
   PartialExcept,
@@ -17,8 +16,9 @@ export {
   runFuncTestCases,
   getSequentialBase64String,
   set,
-  byteToWord,
-} from '../../js/common';
+} from '../../js';
+export {byteToWord} from '../../js/lib/humanize';
+export {htmlBody2Ast} from '../../js/lib/html-parser';
 export {
   getDbConfig,
   getFileList,
