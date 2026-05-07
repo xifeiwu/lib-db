@@ -51,6 +51,6 @@ export {
   MetaHandlers,
   AssetInfoFull,
   GetMetaHandlers,
-  GetDirAssetOptions,
+  GetMetaOptions,
   getFullAssetInfo,
 } from '../../node/lib/assets-management';

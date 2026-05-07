@@ -5,7 +5,7 @@ import {
   getAssetFullInfoListOfDir,
   AssetInfoFull,
   GetMetaHandlers,
-  GetDirAssetOptions,
+  GetMetaOptions,
   goOnOrNot,
 } from '../../service/external';
 import {CreateOrUpdateItemOptions} from '../../../node/lib/assets-management';
@@ -67,8 +67,13 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
       }
     }
 
-    async function getMeta(options?: GetDirAssetOptions) {
-      await initMeta(options);
+    async function getMeta(options?: GetMetaOptions) {
+      const {reset, ...dirAssetOptions} = options ?? {};
+      if (reset) {
+        await resetMeta(dirAssetOptions);
+      } else {
+        await initMeta(dirAssetOptions);
+      }
       return {
         rootDir,
         assetInfoList: await getItemList(),
@@ -169,8 +174,6 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
     return {
       rootDir,
       getKey,
-      resetMeta,
-      initMeta,
       getMeta,
       cleanUpMeta,
       createOrUpdateItem,
