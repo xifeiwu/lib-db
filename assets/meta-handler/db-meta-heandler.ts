@@ -68,13 +68,15 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
         await resetMeta(options);
       }
     }
-
-    async function getMeta(options?: GetDirAssetOptions) {
+    async function initOrResetMeta(options?: GetDirAssetOptions) {
       if (reset) {
         await resetMeta(options ?? initMetaOptions);
       } else {
         await initMeta(options ?? initMetaOptions);
       }
+    }
+
+    async function getMeta(options?: GetDirAssetOptions) {
       return {
         rootDir,
         assetInfoList: await getItemList(),
@@ -172,7 +174,7 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
       return results;
     }
 
-    await getMeta();
+    await initOrResetMeta();
     return {
       rootDir,
       getKey,
