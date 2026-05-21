@@ -5,13 +5,14 @@ import {
   getAssetFullInfoListOfDir,
   AssetInfoFull,
   GetMetaHandlers,
-  GetMetaOptions,
   goOnOrNot,
+  GetDirAssetOptions,
 } from '../../service/external';
 import {CreateOrUpdateItemOptions} from '../../../node/lib/assets-management';
 import type {AssetFolderBase} from '../service';
 
 export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
+  const {reset, runDirectly, initMetaOptions} = dbConfig;
   const getMetaHandler: GetMetaHandlers = async (rootDir: string) => {
     if (!fs.existsSync(rootDir)) {
       throw new Error(`rootDir not exist: ${rootDir}`);
@@ -55,6 +56,7 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
       }
       if (!folder) {
         if (
+          runDirectly !== true &&
           !(await goOnOrNot({
             tips: [`Meta not found for dir: ${rootDir}, do you want to create it now?`],
             style: {color: 'red'},
@@ -67,12 +69,11 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
       }
     }
 
-    async function getMeta(options?: GetMetaOptions) {
-      const {reset, ...dirAssetOptions} = options ?? {};
+    async function getMeta(options?: GetDirAssetOptions) {
       if (reset) {
-        await resetMeta(dirAssetOptions);
+        await resetMeta(options ?? initMetaOptions);
       } else {
-        await initMeta(dirAssetOptions);
+        await initMeta(options ?? initMetaOptions);
       }
       return {
         rootDir,
@@ -171,6 +172,7 @@ export const getDbMetaHandler = (dbConfig: DbMetaHandlerConfig) => {
       return results;
     }
 
+    await getMeta();
     return {
       rootDir,
       getKey,
